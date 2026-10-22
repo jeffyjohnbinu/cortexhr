@@ -257,14 +257,9 @@ Evidence files include:
 
 These artifacts support review of the implementation and its evaluation results.
 
-## 8. Limitations and What I Would Do Next
 
-- Review model performance and calibration as additional representative workforce data becomes available.
-- Investigate false positives and false negatives to improve the usefulness of attendance anomaly detection.
-- Monitor data quality and feature consistency as new data is introduced.
-- Extend evaluation and documentation as subsequent phases add requirements.
 
-## 9. Phase 1 Status
+## 8. Phase 1 Status
 
 Phase 1 covers Tasks 1–5, with source code, notebooks, automated tests, documentation, and evaluation outputs organized under `phases/phase1_all_files/`.
 
