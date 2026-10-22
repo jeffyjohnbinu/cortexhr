@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Testing and notebooks
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Editors and operating system
+.vscode/
+.DS_Store
+Thumbs.db

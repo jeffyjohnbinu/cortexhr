@@ -1,0 +1,8 @@
+../tests/test_features.py::test_three_raw_rows_become_model_ready_numbers PASSED [ 14%]
+../tests/test_features.py::test_target_is_never_an_input_or_an_output PASSED [ 28%]
+../tests/test_features.py::test_no_leakage_column_reaches_the_model PASSED [ 42%]
+../tests/test_features.py::test_monthly_window_never_reads_the_future PASSED [ 57%]
+../tests/test_features.py::test_fit_on_training_rows_only PASSED         [ 71%]
+../tests/test_features.py::test_duplicates_and_pay_typos_are_handled PASSED [ 85%]
+../tests/test_features.py::test_unfitted_pipeline_refuses_to_transform PASSED [100%]
+============================== 7 passed in 2.40s ===============================

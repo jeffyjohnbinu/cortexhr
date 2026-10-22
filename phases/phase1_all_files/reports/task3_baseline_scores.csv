@@ -1,0 +1,5 @@
+,roc_auc_mean,pr_auc_mean,precision_mean,recall_mean,f1_mean,accuracy_mean,roc_auc_sd
+Dummy (always stays),0.5,0.146,0.0,0.0,0.0,0.854,0.0
+Logistic Regression (class_weight=balanced),0.707,0.316,0.254,0.619,0.36,0.678,0.009
+"Decision Tree (depth 4, balanced)",0.648,0.253,0.241,0.498,0.323,0.695,0.025
+Decision Tree (no depth limit),0.557,0.172,0.232,0.263,0.246,0.765,0.034

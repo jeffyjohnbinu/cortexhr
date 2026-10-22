@@ -1,0 +1,19 @@
+notebook 01_data_audit                    OK    6.4s
+notebook 02_feature_pipeline              OK   25.5s
+notebook 02_baselines                     OK   25.6s
+notebook 03_metrics_and_risk_bands        OK   10.1s
+notebook 04_attendance_anomaly            OK   22.8s
+notebook 05_mini_challenge_baseline       OK    5.3s
+pytest: 20 passed in 18.91s
+task1 audit problems listed: 18
+task3 Dummy (always stays): ROC-AUC 0.5 (benchmark 0.5)
+task3 Logistic Regression (class_weight=balanced): ROC-AUC 0.707 (benchmark 0.713)
+task3 Decision Tree (depth 4, balanced): ROC-AUC 0.648 (benchmark 0.65)
+task4 High: 238 people, leaver rate 36.6%, share of leavers 24.9%
+task4 Medium: 477 people, leaver rate 22.6%, share of leavers 30.9%
+task4 Low: 1668 people, leaver rate 9.2%, share of leavers 44.1%
+task5 IsolationForest only (3%): precision 0.407, recall 0.6
+task5 Rules only (R1 + R2): precision 0.608, recall 0.393
+task5 Combined (model OR rules): precision 0.378, recall 0.6
+task5 Benchmark sheet (Isolation Forest, 3%): precision 0.403, recall 0.593
+total run time: 116s

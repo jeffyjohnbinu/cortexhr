@@ -1,0 +1,20 @@
+| # | Problem | Where | Rows | What I will do | Severity |
+|---|---|---|---|---|---|
+| 1 | Leakage: post-outcome columns (exit_date, resignation_date, exit_reason, exit_interview_done, fnf_settlement_amount) | 5 columns | 349 | Drop all 5 before any model. Each alone scores ROC-AUC 0.96 to 1.00. Keep exit_date only to verify the label. | Critical |
+| 2 | Leakage: voluntary_left_within_12m is a second label (same outcome by type) | voluntary_left_within_12m | 321 | Drop as an input. Single-column ROC-AUC 0.96. | Critical |
+| 3 | Class imbalance: only 14.6% of rows are leavers | left_within_12m | 349 | Stratified folds, class_weight='balanced', judge with ROC-AUC / PR-AUC / top-10% recall, never accuracy (always-stay = 85.4%). | High |
+| 4 | Exact duplicate rows (same employee, same snapshot) | rows 2384 to 2389 repeat rows 27, 101, 102, 151, 251, 315 | 6 | Drop the 6 later copies. Also split folds by employee_id so a person never sits in train and test. | High |
+| 5 | Negative tenure (observation date before join date) | tenure_months | 4 | Rows 109, 126, 313, 340. Set tenure to NaN and flag, or drop. Do not clip to 0. | High |
+| 6 | Annual pay typed 10x too high (comp_ratio no longer matches) | annual_fixed_pay | 3 | Rows 15, 217, 345. Recompute pay as pay/10 (confirm with comp_ratio x role midpoint) or set NaN. Found with a role-consistency check, not a plain threshold. | High |
+| 7 | Attendance rate above 100% | attendance_rate_3m | 2 | Rows 431, 1234 (value 1.12). Cap at 1.0 or set NaN. | Medium |
+| 8 | Experience smaller than tenure (impossible: experience = prior experience + tenure) | total_experience_years vs tenure_months | 150 | All 150 rows are historical_extension. Recompute as max(experience, tenure/12) or distrust the column. | Medium |
+| 9 | Negative total_experience_years | total_experience_years | 10 | Set NaN then impute. These rows are part of the 150 above. | Medium |
+| 10 | Share of days from home outside 0 to 1 (negative: 190, above 1: 23) | wfh_share_3m | 213 | Clip to [0, 1]. Pattern is noise around the work_mode level, not real values. | Medium |
+| 11 | Inconsistent category spellings (BENGALURU, Bangalore, Madras, delhi ncr ...) | work_location | 13 | Map to one canonical name. Without this, one city becomes several one-hot columns. | Medium |
+| 12 | Missing values, random: commute_distance_km (55), highest_education (15) | commute_distance_km, highest_education | 70 | Median impute commute (+ missing flag), 'Unknown' for education. Fit imputer on training folds only. | Medium |
+| 13 | Missing values, structural (the blank means something) | last_raise_pct 202, months_since_last_promotion 1,459, last_performance_rating 182, last_engagement_score 528 | 2,371 | Do not just impute. Add 'no raise', 'never promoted', 'not appraised', 'no survey answer' flags, then fill. | Medium |
+| 14 | One record with extreme values: attendance 20%, 1.8 hours/day, 51 paid leave days | row 144 | 1 | Check against the attendance sheet. Probably long leave: keep but flag, or drop if it cannot be explained. | Low |
+| 15 | Extreme but plausible tails: overtime 50 h/month, comp_ratio below 0.6 or above 1.5, raise above 25% | avg_overtime_hours_per_month_3m, comp_ratio, last_raise_pct | 17 | Keep (real HR tails). Use scaling that tolerates outliers and review, do not delete. | Low |
+| 16 | Two populations mixed: 389 real snapshots versus 2,000 simulated historical rows (attendance mean 0.955 vs 0.902, performance rating blank 19.5% vs 5.3%) | source | 2,389 | Never use source as a feature. Report scores by source too. Expect real-only performance to be noisier. | Medium |
+| 17 | Overlapping education labels (MBA / MBA Finance / MBA HR, B.Sc / B.Sc Computer Science ...) | highest_education | 2,374 | Group into a smaller set (level + field) before one-hot encoding. | Low |
+| 18 | Data dictionary mismatch: source is documented as Biometric / Web Check-in / HR System, actual values are 2 dataset-origin labels | source | 2,389 | Trust the data, note the dictionary mismatch in the report. | Low |

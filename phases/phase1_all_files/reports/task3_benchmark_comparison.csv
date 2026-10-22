@@ -1,0 +1,4 @@
+model,my ROC-AUC,benchmark ROC-AUC,gap,my PR-AUC,benchmark PR-AUC,my recall,benchmark recall,my precision,benchmark precision,my accuracy,benchmark accuracy
+Dummy (always stays),0.5,0.5,0.0,0.146,0.146,0.0,0.0,0.0,0.0,0.854,0.854
+Logistic Regression (class_weight=balanced),0.707,0.713,-0.006,0.316,0.332,0.619,0.63,0.254,0.26,0.678,0.683
+"Decision Tree (depth 4, balanced)",0.648,0.65,-0.002,0.253,0.256,0.498,0.524,0.241,0.234,0.695,0.676

@@ -1,0 +1,4 @@
+risk_band,people,leavers,leaver_rate,share_of_all_leavers,lift_vs_average
+High,238,87,0.366,0.249,2.5
+Medium,477,108,0.226,0.309,1.54
+Low,1668,154,0.092,0.441,0.63

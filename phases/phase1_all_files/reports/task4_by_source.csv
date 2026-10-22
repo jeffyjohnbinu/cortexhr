@@ -1,0 +1,3 @@
+,rows,leaver_rate,ROC-AUC (calibrated score)
+real snapshot,383,0.131,0.701
+simulated history,2000,0.149,0.711

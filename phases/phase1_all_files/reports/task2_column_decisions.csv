@@ -1,0 +1,24 @@
+column,decision,why
+exit_date,DROP,leakage: known only after the person leaves
+resignation_date,DROP,leakage: known only after the person leaves
+exit_reason,DROP,leakage: known only after the person leaves
+exit_interview_done,DROP,leakage: known only after the person leaves
+fnf_settlement_amount,DROP,leakage: known only after the person leaves
+voluntary_left_within_12m,DROP,leakage: known only after the person leaves
+left_within_12m,TARGET,never an input; split off as y
+row_id,DROP,id
+employee_id,DROP,id (kept outside the model as the group key for splits)
+observation_date,DROP,"date: used only to pick the monthly window, then dropped"
+role_id,DROP,"48 values on 2,383 rows, overlaps department + job_level"
+source,DROP,"dataset origin, not a property of a person (real vs simulated)"
+annual_fixed_pay,TRANSFORM,"3 typo rows blanked in the loader, then log1p (very right-skewed), median impute, scale"
+work_location,TRANSFORM,"16 spellings mapped to 9 cities, then one-hot"
+highest_education,TRANSFORM,"27 labels grouped to 4 levels (Bachelor, Master, Diploma, Professional), one-hot"
+tenure_months,TRANSFORM,"negative values become blank, then median impute"
+total_experience_years,TRANSFORM,negative values blanked; never below tenure
+attendance_rate_3m / wfh_share_3m,TRANSFORM,clipped to the legal range 0 to 1
+"last_raise_pct, months_since_last_promotion, last_performance_rating, last_engagement_score",TRANSFORM,"blank means something: add 0/1 flag (no_raise_yet, never_promoted, not_appraised, no_survey_response), then median impute"
+"department_id, work_mode, employment_type",KEEP,"one-hot, unknown categories ignored at scoring time"
+"other numeric columns (job_level, comp_ratio, raises_received, ... see features.BASE_NUMERIC)",KEEP,median impute + scale
+12 monthly attendance / payroll summaries,NEW,mean / min / trend / sums over the 3 months up to the observation month
+raise_drought_ratio,NEW,months since last raise divided by tenure
