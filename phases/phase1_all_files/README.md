@@ -1,23 +1,233 @@
-# cortexhr: Phase 1 (Tasks 1 to 5, review and report)
+# CortexHR: Phase 1 AI/ML Track
 
-Contents
-- `run_all.py` runs the tests and every notebook from scratch and writes `reports/phase1_checks.txt`; `notebooks/05_mini_challenge_baseline.ipynb` the timed mini challenge; `docs/self_check.md`; `report/AIML_YourName_Phase1_Report.docx` the Phase 1 report to fill in
-- `anomaly.py` Task 5 detector, `notebooks/04_attendance_anomaly.ipynb`, `docs/task5_summary.md`, `reports/task5_*`, `tests/test_anomaly.py`
-- `evaluation.py` Task 4 helpers, `notebooks/03_metrics_and_risk_bands.ipynb`, `docs/task4_summary.md`, `docs/manager_note.md` (the one-page note), `reports/task4_*`
-- `notebooks/02_baselines.ipynb` Task 3 baselines, `docs/task3_summary.md` Task 3 answers, `reports/task3_*` scores and out-of-fold probabilities
-- `features.py` Task 2: `build_pipeline()`; `tests/test_features.py` checks (`pytest -v tests/`, 20 in total)
-- `notebooks/02_feature_pipeline.ipynb` Task 2 walkthrough, `docs/task2_summary.md` Task 2 answers
-- `03_Data/csv/` also holds the monthly attendance and payroll tables
-- `notebooks/01_data_audit.ipynb` runs top to bottom, every number in the audit is computed there
-- `reports/audit_table.md` and `.csv` the audit table (problem, where, rows, what I will do)
-- `reports/figures/` class balance chart, leakage proof chart
-- `docs/task1_summary.md` plain-words answers and honest comparison with the answer key
-- `03_Data/csv/attrition_dataset.csv` the sheet `attrition_dataset` exported from the workbook
+**Project:** CortexHR
+**Phase:** Phase 1, Tasks 1–5
+**Track:** AI/ML
+**Repository:** [cortexhr](https://github.com/jeffyjohnbinu/cortexhr)
+**Git Tag:** `phase-1`
 
-Run it
+## 1. Project Overview
+
+Phase 1 focuses on exploring workforce data, building reusable machine learning features, developing an employee attrition baseline, evaluating model performance, and detecting unusual attendance patterns.
+
+The project is organized into five tasks. Each task includes its implementation, notebook walkthrough, supporting documentation, and evaluation evidence where applicable.
+
+## 2. Repository Structure
+
+```text
+Growman-phases/
+├── .gitignore
+└── phases/
+    └── phase1_all_files/
+        ├── .gitignore
+        ├── README.md
+        ├── requirements.txt
+        ├── run_all.py
+        ├── features.py
+        ├── evaluation.py
+        ├── anomaly.py
+        │
+        ├── 03_Data/
+        │   └── csv/
+        │       ├── attrition_dataset.csv
+        │       ├── attendance_monthly_features.csv
+        │       ├── payroll_monthly_features.csv
+        │       ├── attendance_anomaly_labels.csv
+        │       ├── anomaly_baselines.csv
+        │       └── baseline_benchmarks.csv
+        │
+        ├── notebooks/
+        │   ├── 01_data_audit.ipynb
+        │   ├── 02_feature_pipeline.ipynb
+        │   ├── 02_baselines.ipynb
+        │   ├── 03_metrics_and_risk_bands.ipynb
+        │   ├── 04_attendance_anomaly.ipynb
+        │   └── 05_mini_challenge_baseline.ipynb
+        │
+        ├── docs/
+        │   ├── task1_summary.md
+        │   ├── task2_summary.md
+        │   ├── task3_summary.md
+        │   ├── task4_summary.md
+        │   ├── task5_summary.md
+        │   ├── manager_note.md
+        │   └── self_check.md
+        │
+        ├── reports/
+        │   ├── audit_table.csv
+        │   ├── audit_table.md
+        │   ├── phase1_checks.txt
+        │   ├── pytest_output.txt
+        │   ├── three_row_test_output.txt
+        │   ├── task2_column_decisions.csv
+        │   ├── task2_feature_names.csv
+        │   ├── task3_baseline_scores.csv
+        │   ├── task3_benchmark_comparison.csv
+        │   ├── task3_oof_probabilities.csv
+        │   ├── task3_tree_overfit.csv
+        │   ├── task4_by_source.csv
+        │   ├── task4_lift_table.csv
+        │   ├── task4_risk_band_table.csv
+        │   ├── task4_scored_with_bands.csv
+        │   ├── task5_flags_frozen.csv
+        │   ├── task5_metrics.csv
+        │   ├── task5_posthoc_v2.csv
+        │   ├── task5_precision_at_k.csv
+        │   ├── task5_recall_by_type.csv
+        │   └── figures/
+        │       ├── class_balance.png
+        │       ├── leakage_auc.png
+        │       ├── task3_baselines_vs_benchmark.png
+        │       ├── task3_tree_overfit.png
+        │       ├── task4_calibration.png
+        │       ├── task4_lift_chart.png
+        │       ├── task4_risk_bands.png
+        │       ├── task5_precision_at_k.png
+        │       └── task5_recall_by_type.png
+        │
+        └── tests/
+            ├── test_features.py
+            ├── test_evaluation.py
+            └── test_anomaly.py
 ```
+
+## 3. Task-by-Task Breakdown
+
+### Task 1: Data Audit and Exploration
+
+**Objective:** Inspect the workforce attrition dataset, identify data quality issues, examine the target distribution, and identify potential data leakage.
+
+**Key files**
+
+- `notebooks/01_data_audit.ipynb`: Data exploration and audit workflow.
+- `03_Data/csv/attrition_dataset.csv`: Attrition dataset.
+- `reports/audit_table.md` and `reports/audit_table.csv`: Audit findings and proposed handling.
+- `reports/figures/class_balance.png`: Target class distribution.
+- `reports/figures/leakage_auc.png`: Leakage investigation evidence.
+- `docs/task1_summary.md`: Summary and answers.
+
+### Task 2: Feature Engineering and Data Pipeline
+
+**Objective:** Build a reusable feature preparation pipeline for workforce data.
+
+**Key files**
+
+- `features.py`: Reusable `build_pipeline()` implementation.
+- `notebooks/02_feature_pipeline.ipynb`: Pipeline walkthrough.
+- `tests/test_features.py`: Feature pipeline tests.
+- `reports/task2_column_decisions.csv`: Column handling decisions.
+- `reports/task2_feature_names.csv`: Generated feature names.
+- `docs/task2_summary.md`: Task summary.
+
+### Task 3: Attrition Baseline Models
+
+**Objective:** Train and compare baseline models for employee attrition prediction.
+
+**Key files**
+
+- `notebooks/02_baselines.ipynb`: Model training and comparison.
+- `features.py`: Shared feature preparation pipeline.
+- `03_Data/csv/baseline_benchmarks.csv`: Benchmark reference data.
+- `reports/task3_baseline_scores.csv`: Baseline model scores.
+- `reports/task3_benchmark_comparison.csv`: Benchmark comparison.
+- `reports/task3_oof_probabilities.csv`: Out-of-fold predictions.
+- `reports/task3_tree_overfit.csv`: Decision-tree overfitting analysis.
+- `reports/figures/task3_baselines_vs_benchmark.png`: Model comparison chart.
+- `reports/figures/task3_tree_overfit.png`: Overfitting chart.
+- `docs/task3_summary.md`: Task summary.
+
+### Task 4: Evaluation Metrics and Risk Bands
+
+**Objective:** Evaluate predictive performance using appropriate metrics, examine calibration and lift, and group predictions into risk bands.
+
+**Key files**
+
+- `evaluation.py`: Evaluation helpers.
+- `notebooks/03_metrics_and_risk_bands.ipynb`: Evaluation workflow.
+- `reports/task4_by_source.csv`: Results by data source.
+- `reports/task4_lift_table.csv`: Lift analysis.
+- `reports/task4_risk_band_table.csv`: Risk-band summary.
+- `reports/task4_scored_with_bands.csv`: Predictions with assigned risk bands.
+- `reports/figures/task4_calibration.png`: Calibration results.
+- `reports/figures/task4_lift_chart.png`: Lift chart.
+- `reports/figures/task4_risk_bands.png`: Risk-band chart.
+- `docs/task4_summary.md`: Task summary.
+- `docs/manager_note.md`: Manager-facing interpretation and limitations.
+
+### Task 5: Attendance Anomaly Detection
+
+**Objective:** Identify unusual attendance records using an unsupervised anomaly detector and evaluate the results against available anomaly labels.
+
+**Key files**
+
+- `anomaly.py`: Anomaly detection implementation.
+- `notebooks/04_attendance_anomaly.ipynb`: Detector development and evaluation.
+- `03_Data/csv/attendance_monthly_features.csv`: Attendance feature data.
+- `03_Data/csv/attendance_anomaly_labels.csv`: Available anomaly labels.
+- `03_Data/csv/anomaly_baselines.csv`: Baseline reference data.
+- `tests/test_anomaly.py`: Anomaly detector tests.
+- `reports/task5_flags_frozen.csv`: Frozen anomaly predictions.
+- `reports/task5_metrics.csv`: Evaluation metrics.
+- `reports/task5_posthoc_v2.csv`: Post-hoc diagnostic analysis.
+- `reports/task5_precision_at_k.csv`: Precision-at-k results.
+- `reports/task5_recall_by_type.csv`: Recall by anomaly type.
+- `reports/figures/task5_precision_at_k.png`: Precision chart.
+- `reports/figures/task5_recall_by_type.png`: Recall chart.
+- `docs/task5_summary.md`: Task summary.
+
+## 4. Testing and Reproducibility
+
+The project includes a runner to execute the test suite and notebook workflows.
+
+Create and activate a virtual environment on Windows:
+
+```cmd
 python -m venv .venv
-.venv\Scripts\activate          # Windows;  macOS/Linux: source .venv/bin/activate
+.venv\Scripts\activate
 pip install -r requirements.txt
+```
+
+Run the tests:
+
+```cmd
+python -m pytest -v tests/
+```
+
+Run the project checks and notebook workflows:
+
+```cmd
+python run_all.py
+```
+
+The validation summary is written to `reports/phase1_checks.txt`. Additional test output is available in `reports/pytest_output.txt`.
+
+To open a notebook individually:
+
+```cmd
 jupyter lab notebooks/01_data_audit.ipynb
 ```
+
+## 5. Main Implementation Files
+
+| File               | Purpose                                                 |
+| ------------------ | ------------------------------------------------------- |
+| `features.py`      | Feature engineering and reusable preprocessing pipeline |
+| `evaluation.py`    | Model evaluation and risk-band helpers                  |
+| `anomaly.py`       | Attendance anomaly detection                            |
+| `run_all.py`       | Test and notebook execution workflow                    |
+| `requirements.txt` | Python dependencies                                     |
+| `tests/`           | Automated tests                                         |
+| `notebooks/`       | Task implementation and analysis                        |
+| `docs/`            | Task summaries and manager-facing documentation         |
+| `reports/`         | Evaluation outputs, tables, logs, and figures           |
+| `03_Data/csv/`     | Dataset and benchmark CSV files                         |
+
+## 6 . Phase 1 Status
+
+Phase 1 contains implementation and supporting materials for Tasks 1–5, including notebooks, source code, tests, documentation, and evaluation outputs.
+
+**GitHub repository:** [https://github.com/jeffyjohnbinu/cortexhr](https://github.com/jeffyjohnbinu/cortexhr)
+
+**Phase tag:** `phase-1`
+
+Future phases can be added under the parent `Growman-phases/phases/` directory while keeping the project in the same repository.
