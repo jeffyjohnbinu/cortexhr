@@ -1,101 +1,133 @@
 # CortexHR | AI/ML Workforce Analytics
 
-CortexHR is a phase-wise AI/ML project focused on workforce analytics. It includes data quality auditing, feature engineering, employee attrition prediction, model evaluation, risk-band analysis, and attendance anomaly detection.
+CortexHR is an AI/ML workforce analytics project developed for **Zenith Nova Technologies, part of Aura Workforce**. It helps explore workforce data quality, prepare reusable machine-learning features, predict employee attrition, evaluate model performance, analyze employee risk bands, and detect unusual attendance patterns. The project is organized by phase, with Phase 1 covering Tasks 1–5 and a structure ready for future phases.
 
-This repository is organized to hold **Phase 1 and future project phases** in one place.
+## Live demo
 
-## Project Structure
+No live demo URL is currently specified. The project can be run locally using the instructions below.
 
-```text
-cortexhr/
-├── .gitignore
-├── README.md
-└── phases/
-    └── phase1_all_files/
-        ├── 03_Data/
-        │   └── csv/
-        ├── docs/
-        ├── notebooks/
-        ├── reports/
-        │   └── figures/
-        ├── tests/
-        ├── anomaly.py
-        ├── evaluation.py
-        ├── features.py
-        ├── requirements.txt
-        ├── run_all.py
-        └── README.md
+## Features
+
+- **Workforce data auditing:** Identifies data-quality issues, duplicate records, invalid values, and potential target leakage.
+- **Feature engineering:** Builds a reusable preprocessing pipeline for workforce analytics.
+- **Attrition prediction:** Trains and compares baseline machine-learning models for employee attrition.
+- **Model evaluation:** Evaluates performance using classification metrics and ROC-AUC.
+- **Risk-band analysis:** Groups predictions into risk bands and analyzes lift and model calibration.
+- **Attendance anomaly detection:** Detects unusual attendance records and evaluates anomaly-detection performance.
+- **Automated testing:** Includes tests and validation workflows to support reproducibility.
+- **Phase-based organization:** Keeps notebooks, source code, tests, documentation, and reports organized under `phases/`.
+
+## Tech stack
+
+- **Language:** Python
+- **Data processing:** Pandas, NumPy
+- **Machine learning:** Scikit-learn
+- **Development:** Jupyter Notebook
+- **Testing:** Pytest
+- **Version control:** Git and GitHub
+
+## Run it locally
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/jeffyjohnbinu/cortexhr.git
+   ```
+
+2. Navigate to the Phase 1 project directory:
+
+   ```bash
+   cd cortexhr/phases/phase1_all_files
+   ```
+
+3. Create a virtual environment:
+
+   ```bash
+   python -m venv .venv
+   ```
+
+4. Activate the environment on Windows:
+
+   ```bat
+   .venv\Scripts\activate
+   ```
+
+   On macOS or Linux:
+
+   ```bash
+   source .venv/bin/activate
+   ```
+
+5. Install the required dependencies:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+
+6. Run the automated tests:
+
+   ```bash
+   python -m pytest -v tests/
+   ```
+
+7. Run the project validation workflow:
+
+   ```bash
+   python run_all.py
+   ```
+
+8. Review the generated validation summary, if produced successfully:
+
+   ```text
+   reports/phase1_checks.txt
+   ```
+
+For more details, see the [Phase 1 README](https://github.com/jeffyjohnbinu/cortexhr/blob/main/phases/phase1_all_files/README.md).
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Workforce Data] --> B[Data Audit]
+    B --> C[Feature Engineering]
+    C --> D[Attrition Baseline Models]
+    D --> E[Model Evaluation]
+    E --> F[Calibration and Risk Bands]
+    A --> G[Attendance Data Preparation]
+    G --> H[Anomaly Detection]
+    H --> I[Anomaly Evaluation]
+    E --> J[Reports and Visualizations]
+    F --> J
+    I --> J
+    J --> K[Tests and Validation Evidence]
 ```
 
-## Phase 1: Tasks 1–5
+The workflow covers workforce data auditing, preprocessing, attrition modelling, model evaluation, and attendance anomaly detection. Reports, tests, and validation outputs provide supporting evidence for the Phase 1 deliverables.
 
-Phase 1 contains the following work:
+## How I verified it works
 
-| Task   | Focus                                                   |
-| ------ | ------------------------------------------------------- |
-| Task 1 | Workforce data audit and data quality analysis          |
-| Task 2 | Feature engineering and reusable preprocessing pipeline |
-| Task 3 | Employee attrition baseline models                      |
-| Task 4 | Model evaluation, calibration, lift, and risk bands     |
-| Task 5 | Attendance anomaly detection and evaluation             |
+Phase 1 includes automated tests, project validation outputs, evaluation tables, and task-specific reports.
 
-### Phase 1 Deliverables
+- **Data audit:** Reviewed dataset quality, duplicate records, invalid values, and potential leakage.
+- **Feature pipeline:** Implemented reusable preprocessing and feature-engineering components.
+- **Attrition modelling:** Compared baseline models using evaluation metrics.
+- **Model evaluation:** Generated model performance, calibration, lift, and risk-band outputs.
+- **Attendance anomaly detection:** Evaluated detected anomalies against available evaluation labels.
+- **Automated validation:** Included Pytest tests and the `run_all.py` workflow.
 
-- Jupyter notebooks for the task workflows
-- Python implementation modules
-- Automated tests
-- Task summaries and documentation
-- Evaluation tables, metrics, and visualizations
-- Reproducibility and validation outputs
+Evidence files include `reports/pytest_output.txt`, `reports/phase1_checks.txt`, `reports/three_row_test_output.txt`, and task-specific evaluation reports where available.
 
-**Detailed documentation:** [Phase 1 README](phases/phase1_all_files/README.md)
+## Limitations and what I would do next
 
-## Technologies
-
-- Python
-- Pandas and NumPy
-- Scikit-learn
-- Jupyter Notebook
-- Pytest
-- Git and GitHub
-
-## Getting Started
-
-Open a terminal and navigate to the Phase 1 project directory:
-
-```cmd
-cd phases/phase1_all_files
-```
-
-Create and activate a virtual environment on Windows:
-
-```cmd
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-Run the automated tests:
-
-```cmd
-python -m pytest -v tests/
-```
-
-Run the project validation workflow:
-
-```cmd
-python run_all.py
-```
-
-Review the generated validation summary in `reports/phase1_checks.txt`.
-
-## Repository Organization
-
-All phases are maintained in this repository. Future phases can be added under `phases/` while preserving the existing Phase 1 implementation and documentation.
+- **Improve model generalization:** Validate models on additional workforce datasets and monitor performance over time.
+- **Refine anomaly detection:** Investigate false positives and missed anomalies, then tune detection thresholds.
+- **Improve explainability:** Provide clearer reasons behind attrition risk scores and attendance anomaly flags.
+- **Extend workforce analytics:** Add payroll anomaly detection and integrate the results into a unified review workflow.
+- **Strengthen deployment readiness:** Develop a service interface and monitoring workflow for future phases.
 
 ---
 
-**Project:** CortexHR
-**Track:** AI/ML
-**Current completed phase:** Phase 1, Tasks 1–5
-**Phase 1 Git tag:** `phase-1`
+**Project:** CortexHR  
+**Track:** AI/ML  
+**Completed phase:** Phase 1, Tasks 1–5  
+**Git tag:** `phase-1`
