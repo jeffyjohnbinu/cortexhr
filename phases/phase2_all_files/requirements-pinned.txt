@@ -1,0 +1,26 @@
+# Intended versions for CortexHR (Phase 2, Task 10). Use:  pip install -r requirements-pinned.txt
+#
+# STATUS: these five pins are the versions the project owner intends to use. They have NOT been installed or tested in the offline
+# sandbox where Task 10 was written and checked (that sandbox had Python 3.12.3, pandas 3.0.2, numpy 2.4.4, scikit-learn 1.8.0 and no
+# FastAPI or Pydantic). Whether this exact set installs and passes `python -m pytest -q` is still to be confirmed on the target machine.
+#
+# Python 3.10.x is also required but is not a pip package: create the environment with Python 3.10 first (for example `python3.10 -m venv .venv`).
+#
+# Only the five packages named by the project owner are pinned. The others are the same names as in requirements.txt, left unpinned on
+# purpose: no version was specified for them and none has been guessed.
+
+fastapi==0.140.0
+pydantic==2.13.4
+pandas==2.3.3
+numpy==2.2.6
+scikit-learn==1.5.2
+
+# not pinned (no version specified):
+matplotlib
+openpyxl
+jupyterlab
+nbformat
+pytest
+uvicorn
+joblib
+httpx

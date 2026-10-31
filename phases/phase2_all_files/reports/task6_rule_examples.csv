@@ -1,0 +1,7 @@
+payroll_item_id,anomaly_type,rules_fired,gross_pay,total_deductions,net_pay
+PI-000154,OVERTIME_SPIKE,R6_overtime_breaks_policy,101799.4,2000.0,99799.4
+PI-000388,ROLE_MISMATCH,R5_net_does_not_add_up,322207.8,2000.0,316007.8
+PI-000493,NEGATIVE_NET,R2_net_pay_not_positive,193442.81,237902.78,-44459.97
+PI-D00008,DOUBLE_PAYMENT,R1_duplicate_payment,178808.0,20865.08,157942.92
+PI-000585,STALE_SALARY,"R3_gross_does_not_add_up, R5_net_does_not_add_up",126527.28,13273.11,114846.94
+PI-001866,ZERO_PAY,"R2_net_pay_not_positive, R3_gross_does_not_add_up, R4_deductions_do_not_add_up",0.0,0.0,0.0

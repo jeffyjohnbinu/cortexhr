@@ -1,0 +1,27 @@
+test_id,text,expected_intent,pred,conf,fallback
+TST-084,my team name,my_department,team_members,0.914,False
+TST-045,how many days notice do I need to serve,notice_period_policy,wfh_policy,0.759,False
+TST-013,what are the rules on taking leave,hr_policy_leave,working_hours,0.687,False
+TST-039,who do I ask for benefits help,who_to_contact,help,0.654,False
+TST-008,ok thanks bye,goodbye,thanks,0.593,False
+TST-130,list your features,help,chitchat,0.527,False
+TST-123,who is leading the ipl,out_of_scope,my_manager,0.408,True
+TST-113,evaluate this cv for Accountant,resume_score_request,salary_band_query,0.4,True
+TST-129,what can this bot do,help,chitchat,0.336,True
+TST-096,which days were flagged for me,unusual_attendance,payroll_flags,0.334,True
+TST-022,do we get Holi off,holiday_list,insurance_benefits,0.307,True
+TST-126,what should I call you,chitchat,salary_band_query,0.297,True
+TST-001,yo,greet,chitchat,0.269,True
+TST-075,is salary slip of this month out,payslip_status,payslip_date,0.26,True
+TST-021,which days is the office closed,holiday_list,wfh_policy,0.237,True
+TST-105,how many employees next quarter,headcount_forecast,hr_policy_leave,0.223,True
+TST-028,when do we get paid,payslip_date,insurance_benefits,0.215,True
+TST-103,list people likely to leave in Operations,attrition_risk_query,headcount_forecast,0.176,True
+TST-085,who works under me,team_members,out_of_scope,0.155,True
+TST-132,show commands,help,salary_of_other,0.146,True
+TST-009,appreciate it,thanks,who_to_contact,0.135,True
+TST-050,when do I become permanent,probation_policy,tax_declaration,0.122,True
+TST-121,will it rain tomorrow,out_of_scope,who_to_contact,0.112,True
+TST-033,how to get my travel money back,reimbursement_policy,payslip_date,0.102,True
+TST-046,how do I quit the company,notice_period_policy,holiday_list,0.095,True
+TST-011,cheers,thanks,pf_info,0.069,True

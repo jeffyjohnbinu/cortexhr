@@ -1,0 +1,5 @@
+,training_grouped_cv_accuracy,test_accuracy_best_guess (reporting only)
+no cleaning at all (raw text),0.8636363636363636,0.8106060606060606
+cleaned only,0.8636363636363636,0.8106060606060606
+cleaned + swap-only typo fixer (final),0.865967365967366,0.8106060606060606
+"cleaned + any-edit typo fixer (v2, the bug)",0.8624708624708625,0.7878787878787878

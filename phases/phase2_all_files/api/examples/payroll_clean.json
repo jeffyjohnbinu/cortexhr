@@ -1,0 +1,12 @@
+{
+  "employee_id": "E00001",
+  "month": "2026-01-01",
+  "monthly_fixed_gross": 100000,
+  "payable_days": 31,
+  "gross_pay": 100000,
+  "total_deductions": 12000,
+  "net_pay": 88000,
+  "pf_employee": 1800,
+  "professional_tax": 200,
+  "tds": 10000
+}

@@ -1,0 +1,13 @@
+pandas
+numpy
+matplotlib
+scikit-learn
+openpyxl
+jupyterlab
+nbformat
+pytest
+fastapi
+uvicorn
+pydantic
+joblib
+httpx

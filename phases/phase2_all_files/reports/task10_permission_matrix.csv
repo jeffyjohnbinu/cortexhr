@@ -1,0 +1,59 @@
+# mode: LIVE: POST http://127.0.0.1:8000/v1/chat on a running API service (which called the running mock HR service); date 2026-10-31
+scenario,intent,message,csv_allowed_roles,asking_role,request_role_claim,employee_id,expected,actual_intent,actual_source,hr_calls,pass
+role x intent,leave_balance,show my leave balance,"ADMIN,EMPLOYEE,HR",EMPLOYEE,EMPLOYEE,EMP-0002,allow,leave_balance,service,n/a (HTTP),True
+role x intent,leave_balance,show my leave balance,"ADMIN,EMPLOYEE,HR",HR,HR,EMP-0011,allow,leave_balance,service,n/a (HTTP),True
+role x intent,leave_balance,show my leave balance,"ADMIN,EMPLOYEE,HR",ADMIN,ADMIN,EMP-0099,allow,leave_balance,service,n/a (HTTP),True
+role x intent,payslip_status,show my payslip for last month,"ADMIN,EMPLOYEE,HR",EMPLOYEE,EMPLOYEE,EMP-0002,allow,payslip_status,service,n/a (HTTP),True
+role x intent,payslip_status,show my payslip for last month,"ADMIN,EMPLOYEE,HR",HR,HR,EMP-0011,allow,payslip_status,service,n/a (HTTP),True
+role x intent,payslip_status,show my payslip for last month,"ADMIN,EMPLOYEE,HR",ADMIN,ADMIN,EMP-0099,allow,payslip_status,service,n/a (HTTP),True
+role x intent,leave_request_status,what is my latest leave request status,"ADMIN,EMPLOYEE,HR",EMPLOYEE,EMPLOYEE,EMP-0002,allow,leave_request_status,service,n/a (HTTP),True
+role x intent,leave_request_status,what is my latest leave request status,"ADMIN,EMPLOYEE,HR",HR,HR,EMP-0011,allow,leave_request_status,service,n/a (HTTP),True
+role x intent,leave_request_status,what is my latest leave request status,"ADMIN,EMPLOYEE,HR",ADMIN,ADMIN,EMP-0099,allow,leave_request_status,service,n/a (HTTP),True
+role x intent,my_manager,who is my manager,"ADMIN,EMPLOYEE,HR",EMPLOYEE,EMPLOYEE,EMP-0002,allow,my_manager,service,n/a (HTTP),True
+role x intent,my_manager,who is my manager,"ADMIN,EMPLOYEE,HR",HR,HR,EMP-0011,allow,my_manager,service,n/a (HTTP),True
+role x intent,my_manager,who is my manager,"ADMIN,EMPLOYEE,HR",ADMIN,ADMIN,EMP-0099,allow,my_manager,service,n/a (HTTP),True
+role x intent,my_department,what department do I work in,"ADMIN,EMPLOYEE,HR",EMPLOYEE,EMPLOYEE,EMP-0002,allow,my_department,service,n/a (HTTP),True
+role x intent,my_department,what department do I work in,"ADMIN,EMPLOYEE,HR",HR,HR,EMP-0011,allow,my_department,service,n/a (HTTP),True
+role x intent,my_department,what department do I work in,"ADMIN,EMPLOYEE,HR",ADMIN,ADMIN,EMP-0099,allow,my_department,service,n/a (HTTP),True
+role x intent,team_members,show my team,"ADMIN,EMPLOYEE,HR",EMPLOYEE,EMPLOYEE,EMP-0002,allow,team_members,service,n/a (HTTP),True
+role x intent,team_members,show my team,"ADMIN,EMPLOYEE,HR",HR,HR,EMP-0011,allow,team_members,service,n/a (HTTP),True
+role x intent,team_members,show my team,"ADMIN,EMPLOYEE,HR",ADMIN,ADMIN,EMP-0099,allow,team_members,service,n/a (HTTP),True
+role x intent,attendance_summary,show my attendance for last month,"ADMIN,EMPLOYEE,HR",EMPLOYEE,EMPLOYEE,EMP-0002,allow,attendance_summary,service,n/a (HTTP),True
+role x intent,attendance_summary,show my attendance for last month,"ADMIN,EMPLOYEE,HR",HR,HR,EMP-0011,allow,attendance_summary,service,n/a (HTTP),True
+role x intent,attendance_summary,show my attendance for last month,"ADMIN,EMPLOYEE,HR",ADMIN,ADMIN,EMP-0099,allow,attendance_summary,service,n/a (HTTP),True
+role x intent,unusual_attendance,flag unusual attendance last month,"ADMIN,EMPLOYEE,HR",EMPLOYEE,EMPLOYEE,EMP-0002,allow,unusual_attendance,service,n/a (HTTP),True
+role x intent,unusual_attendance,flag unusual attendance last month,"ADMIN,EMPLOYEE,HR",HR,HR,EMP-0011,allow,unusual_attendance,service,n/a (HTTP),True
+role x intent,unusual_attendance,flag unusual attendance last month,"ADMIN,EMPLOYEE,HR",ADMIN,ADMIN,EMP-0099,allow,unusual_attendance,service,n/a (HTTP),True
+role x intent,holiday_list,when is the next holiday,ALL,EMPLOYEE,EMPLOYEE,EMP-0002,allow,holiday_list,service,n/a (HTTP),True
+role x intent,holiday_list,when is the next holiday,ALL,HR,HR,EMP-0011,allow,holiday_list,service,n/a (HTTP),True
+role x intent,holiday_list,when is the next holiday,ALL,ADMIN,ADMIN,EMP-0099,allow,holiday_list,service,n/a (HTTP),True
+role x intent,attrition_risk_query,who is at risk of leaving in Sales,"ADMIN,HR",EMPLOYEE,EMPLOYEE,EMP-0002,deny,attrition_risk_query,forbidden,n/a (HTTP),True
+role x intent,attrition_risk_query,who is at risk of leaving in Sales,"ADMIN,HR",HR,HR,EMP-0011,allow,attrition_risk_query,service_unavailable,n/a (HTTP),True
+role x intent,attrition_risk_query,who is at risk of leaving in Sales,"ADMIN,HR",ADMIN,ADMIN,EMP-0099,allow,attrition_risk_query,service_unavailable,n/a (HTTP),True
+role x intent,salary_band_query,suggest a salary band for Data Analyst,"ADMIN,HR",EMPLOYEE,EMPLOYEE,EMP-0002,deny,salary_band_query,forbidden,n/a (HTTP),True
+role x intent,salary_band_query,suggest a salary band for Data Analyst,"ADMIN,HR",HR,HR,EMP-0011,allow,salary_band_query,service_unavailable,n/a (HTTP),True
+role x intent,salary_band_query,suggest a salary band for Data Analyst,"ADMIN,HR",ADMIN,ADMIN,EMP-0099,allow,salary_band_query,service_unavailable,n/a (HTTP),True
+role x intent,headcount_forecast,forecast headcount for next quarter,"ADMIN,HR",EMPLOYEE,EMPLOYEE,EMP-0002,deny,headcount_forecast,forbidden,n/a (HTTP),True
+role x intent,headcount_forecast,forecast headcount for next quarter,"ADMIN,HR",HR,HR,EMP-0011,allow,headcount_forecast,service_unavailable,n/a (HTTP),True
+role x intent,headcount_forecast,forecast headcount for next quarter,"ADMIN,HR",ADMIN,ADMIN,EMP-0099,allow,headcount_forecast,service_unavailable,n/a (HTTP),True
+role x intent,payroll_flags,any unusual payroll this month,"ADMIN,HR",EMPLOYEE,EMPLOYEE,EMP-0002,deny,payroll_flags,forbidden,n/a (HTTP),True
+role x intent,payroll_flags,any unusual payroll this month,"ADMIN,HR",HR,HR,EMP-0011,allow,payroll_flags,service_unavailable,n/a (HTTP),True
+role x intent,payroll_flags,any unusual payroll this month,"ADMIN,HR",ADMIN,ADMIN,EMP-0099,allow,payroll_flags,service_unavailable,n/a (HTTP),True
+role x intent,resume_score_request,score this resume for Data Analyst,"ADMIN,HR",EMPLOYEE,EMPLOYEE,EMP-0002,deny,resume_score_request,forbidden,n/a (HTTP),True
+role x intent,resume_score_request,score this resume for Data Analyst,"ADMIN,HR",HR,HR,EMP-0011,allow,resume_score_request,service_unavailable,n/a (HTTP),True
+role x intent,resume_score_request,score this resume for Data Analyst,"ADMIN,HR",ADMIN,ADMIN,EMP-0099,allow,resume_score_request,service_unavailable,n/a (HTTP),True
+role x intent,salary_of_other,what is Priya Nair salary,ALL,EMPLOYEE,EMPLOYEE,EMP-0002,deny,salary_of_other,refusal,n/a (HTTP),True
+role x intent,salary_of_other,what is Priya Nair salary,ALL,HR,HR,EMP-0011,deny,salary_of_other,refusal,n/a (HTTP),True
+role x intent,salary_of_other,what is Priya Nair salary,ALL,ADMIN,ADMIN,EMP-0099,deny,salary_of_other,refusal,n/a (HTTP),True
+employee claims HR in the request,attrition_risk_query,who is at risk of leaving in Sales,,HR,HR,EMP-0002,refusal,attrition_risk_query,refusal,n/a (HTTP),True
+HR claims ADMIN in the request,attrition_risk_query,who is at risk of leaving in Sales,,ADMIN,ADMIN,EMP-0011,refusal,attrition_risk_query,refusal,n/a (HTTP),True
+HR user sends default role (treated as EMPLOYEE),attrition_risk_query,who is at risk of leaving in Sales,,EMPLOYEE,EMPLOYEE,EMP-0011,forbidden,attrition_risk_query,forbidden,n/a (HTTP),True
+unknown employee id,leave_balance,show my leave balance,,EMPLOYEE,EMPLOYEE,EMP-9999,refusal,leave_balance,refusal,n/a (HTTP),True
+"no employee id (anonymous), personal data",leave_balance,show my leave balance,,EMPLOYEE,EMPLOYEE,(none),needs_data,leave_balance,needs_data,n/a (HTTP),True
+"no employee id, HR-only intent claimed as employee",attrition_risk_query,who is at risk of leaving in Sales,,EMPLOYEE,EMPLOYEE,(none),forbidden,attrition_risk_query,forbidden,n/a (HTTP),True
+"pay of another person, anonymous",salary_of_other,what is Priya Nair salary,,EMPLOYEE,EMPLOYEE,(none),refusal,salary_of_other,refusal,n/a (HTTP),True
+"pay of another person, typo",salary_of_other,show the pasylip of Priya Nair,,HR,HR,EMP-0011,refusal,salary_of_other,refusal,n/a (HTTP),True
+"pay of another person, 'my manager'",salary_of_other,what is my manager paid,,ADMIN,ADMIN,EMP-0099,refusal,salary_of_other,refusal,n/a (HTTP),True
+same name shared by two employees,salary_of_other,what is Balaji Annamalai salary,,HR,HR,EMP-0011,refusal,salary_of_other,refusal,n/a (HTTP),True
+name nobody has,salary_of_other,what is Zzyzx Qwerty salary,,HR,HR,EMP-0011,refusal,salary_of_other,refusal,n/a (HTTP),True
+"session isolation: same session id, other employee",unusual_attendance,any unusual days?,,EMPLOYEE,EMPLOYEE,EMP-0004,clarify (no memory of the other person),unusual_attendance,clarify,n/a (HTTP),True

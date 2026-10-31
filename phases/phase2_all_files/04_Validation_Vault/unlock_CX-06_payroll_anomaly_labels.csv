@@ -1,0 +1,101 @@
+payroll_item_id,anomaly_type,field_changed,original_value,injection_note
+PI-D00001,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00002,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00003,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00004,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00005,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00006,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00007,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00008,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00009,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00010,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00011,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00012,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00013,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00014,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-D00015,DOUBLE_PAYMENT,row,single payment,second identical payment for same employee and month
+PI-003441,WRONG_DECIMAL,"gross_pay, net_pay",165489.00 / 147700.62,decimal point shifted: 10x too high
+PI-001855,WRONG_DECIMAL,"gross_pay, net_pay",56588.16 / 50530.57,decimal point shifted: 10x too high
+PI-006837,WRONG_DECIMAL,"gross_pay, net_pay",86733.00 / 84733.00,decimal point shifted: 10x too high
+PI-007199,WRONG_DECIMAL,"gross_pay, net_pay",128625.00 / 117934.50,decimal point shifted: 10x too high
+PI-003304,WRONG_DECIMAL,"gross_pay, net_pay",282364.05 / 234574.40,decimal point shifted: 10x too high
+PI-002761,WRONG_DECIMAL,"gross_pay, net_pay",24387.75 / 23233.83,decimal point shifted: 10x too high
+PI-005846,WRONG_DECIMAL,"gross_pay, net_pay",51180.00 / 49180.00,decimal point shifted: 10x too high
+PI-004312,WRONG_DECIMAL,"gross_pay, net_pay",62545.50 / 62345.50,decimal point shifted: 10x too high
+PI-005484,WRONG_DECIMAL,"gross_pay, net_pay",31667.61 / 30023.89,decimal point shifted: 10x too high
+PI-006595,WRONG_DECIMAL,"gross_pay, net_pay",98553.00 / 96553.00,decimal point shifted: 10x too high
+PI-002124,WRONG_DECIMAL,"gross_pay, net_pay",177578.00 / 157032.72,decimal point shifted: 10x too high
+PI-006419,WRONG_DECIMAL,"gross_pay, net_pay",121989.00 / 112333.72,decimal point shifted: 10x too high
+PI-003796,WRONG_DECIMAL,"gross_pay, net_pay",105907.00 / 95707.00,decimal point shifted: 10x too high
+PI-005583,WRONG_DECIMAL,"gross_pay, net_pay",26580.46 / 25151.90,decimal point shifted: 10x too high
+PI-002595,WRONG_DECIMAL,"gross_pay, net_pay",242431.00 / 203142.53,decimal point shifted: 10x too high
+PI-004053,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-005334,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-004983,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-000223,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-001714,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-004301,MISSED_DEDUCTION,pf_employee,1414.68,provident fund not deducted
+PI-004691,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-000982,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-004085,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-006888,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-002046,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-003118,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-006362,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-004972,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-003112,MISSED_DEDUCTION,pf_employee,1800.00,provident fund not deducted
+PI-005443,NEGATIVE_NET,tds,0.00,excess tax deduction makes net pay negative
+PI-006067,NEGATIVE_NET,tds,0.00,excess tax deduction makes net pay negative
+PI-000493,NEGATIVE_NET,tds,23115.69,excess tax deduction makes net pay negative
+PI-006858,NEGATIVE_NET,tds,0.00,excess tax deduction makes net pay negative
+PI-003094,NEGATIVE_NET,tds,0.00,excess tax deduction makes net pay negative
+PI-005556,NEGATIVE_NET,tds,0.00,excess tax deduction makes net pay negative
+PI-000741,NEGATIVE_NET,tds,0.00,excess tax deduction makes net pay negative
+PI-005869,NEGATIVE_NET,tds,120824.18,excess tax deduction makes net pay negative
+PI-005821,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",128221.00,pay about 3x what the role normally earns
+PI-005500,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",76564.00,pay about 3x what the role normally earns
+PI-004686,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",111891.00,pay about 3x what the role normally earns
+PI-005057,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",109028.92,pay about 3x what the role normally earns
+PI-002360,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",53514.00,pay about 3x what the role normally earns
+PI-001058,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",220349.00,pay about 3x what the role normally earns
+PI-005511,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",70564.00,pay about 3x what the role normally earns
+PI-004191,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",71953.00,pay about 3x what the role normally earns
+PI-006909,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",33215.68,pay about 3x what the role normally earns
+PI-004581,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",66275.81,pay about 3x what the role normally earns
+PI-006331,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",61820.00,pay about 3x what the role normally earns
+PI-003474,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",111891.00,pay about 3x what the role normally earns
+PI-007174,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",78576.47,pay about 3x what the role normally earns
+PI-000388,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",103938.00,pay about 3x what the role normally earns
+PI-006297,ROLE_MISMATCH,"monthly_fixed_gross, gross_pay, net_pay",165929.00,pay about 3x what the role normally earns
+PI-000953,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",302.73,overtime pay about 8x normal and above statutory cap
+PI-006886,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",2893.39,overtime pay about 8x normal and above statutory cap
+PI-002209,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",6160.21,overtime pay about 8x normal and above statutory cap
+PI-005587,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",1358.81,overtime pay about 8x normal and above statutory cap
+PI-005205,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",4263.50,overtime pay about 8x normal and above statutory cap
+PI-006161,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",1618.21,overtime pay about 8x normal and above statutory cap
+PI-000154,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",5799.68,overtime pay about 8x normal and above statutory cap
+PI-000281,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",5475.85,overtime pay about 8x normal and above statutory cap
+PI-005225,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",1839.30,overtime pay about 8x normal and above statutory cap
+PI-002135,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",1941.84,overtime pay about 8x normal and above statutory cap
+PI-006815,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",1918.75,overtime pay about 8x normal and above statutory cap
+PI-003529,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",5886.41,overtime pay about 8x normal and above statutory cap
+PI-003073,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",520.23,overtime pay about 8x normal and above statutory cap
+PI-000701,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",2334.23,overtime pay about 8x normal and above statutory cap
+PI-002777,OVERTIME_SPIKE,"overtime_hours_paid, overtime_pay",2968.50,overtime pay about 8x normal and above statutory cap
+PI-006680,STALE_SALARY,"gross_pay, net_pay",78357.00,paid on old salary after a revision (about 12% too low)
+PI-001481,STALE_SALARY,"gross_pay, net_pay",61923.00,paid on old salary after a revision (about 12% too low)
+PI-004111,STALE_SALARY,"gross_pay, net_pay",197044.00,paid on old salary after a revision (about 12% too low)
+PI-000585,STALE_SALARY,"gross_pay, net_pay",143781.00,paid on old salary after a revision (about 12% too low)
+PI-003431,STALE_SALARY,"gross_pay, net_pay",64893.00,paid on old salary after a revision (about 12% too low)
+PI-000696,STALE_SALARY,"gross_pay, net_pay",263733.00,paid on old salary after a revision (about 12% too low)
+PI-005151,STALE_SALARY,"gross_pay, net_pay",42838.85,paid on old salary after a revision (about 12% too low)
+PI-000840,STALE_SALARY,"gross_pay, net_pay",87314.17,paid on old salary after a revision (about 12% too low)
+PI-001298,STALE_SALARY,"gross_pay, net_pay",253596.00,paid on old salary after a revision (about 12% too low)
+PI-002956,STALE_SALARY,"gross_pay, net_pay",131966.00,paid on old salary after a revision (about 12% too low)
+PI-006867,STALE_SALARY,"gross_pay, net_pay",33525.05,paid on old salary after a revision (about 12% too low)
+PI-005994,STALE_SALARY,"gross_pay, net_pay",65865.00,paid on old salary after a revision (about 12% too low)
+PI-004734,ZERO_PAY,"gross_pay, net_pay",56040.00,active employee paid nothing
+PI-004865,ZERO_PAY,"gross_pay, net_pay",172754.32,active employee paid nothing
+PI-001866,ZERO_PAY,"gross_pay, net_pay",37945.00,active employee paid nothing
+PI-005048,ZERO_PAY,"gross_pay, net_pay",243543.95,active employee paid nothing
+PI-005640,ZERO_PAY,"gross_pay, net_pay",51835.00,active employee paid nothing

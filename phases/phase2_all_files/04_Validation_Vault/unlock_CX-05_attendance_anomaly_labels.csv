@@ -1,0 +1,151 @@
+attendance_feature_id,employee_id,month,anomaly_type,injection_note
+AF-04604,EMP-0484,2025-12-01,ABSENCE_STREAK,10 consecutive unpaid absence days
+AF-02143,EMP-0249,2026-07-01,ABSENCE_STREAK,13 consecutive unpaid absence days
+AF-01814,EMP-0208,2026-01-01,ABSENCE_STREAK,9 consecutive unpaid absence days
+AF-00927,EMP-0100,2025-10-01,ABSENCE_STREAK,14 consecutive unpaid absence days
+AF-03762,EMP-0414,2025-12-01,ABSENCE_STREAK,12 consecutive unpaid absence days
+AF-03013,EMP-0338,2025-04-01,ABSENCE_STREAK,7 consecutive unpaid absence days
+AF-06186,EMP-0601,2025-10-01,ABSENCE_STREAK,8 consecutive unpaid absence days
+AF-04174,EMP-0447,2025-12-01,ABSENCE_STREAK,13 consecutive unpaid absence days
+AF-06914,EMP-0656,2026-08-01,ABSENCE_STREAK,11 consecutive unpaid absence days
+AF-04182,EMP-0447,2026-08-01,ABSENCE_STREAK,14 consecutive unpaid absence days
+AF-04406,EMP-0466,2026-09-01,ABSENCE_STREAK,8 consecutive unpaid absence days
+AF-02322,EMP-0274,2025-04-01,ABSENCE_STREAK,9 consecutive unpaid absence days
+AF-06074,EMP-0594,2026-07-01,ABSENCE_STREAK,14 consecutive unpaid absence days
+AF-05264,EMP-0541,2026-02-01,ABSENCE_STREAK,8 consecutive unpaid absence days
+AF-02473,EMP-0285,2026-08-01,ABSENCE_STREAK,13 consecutive unpaid absence days
+AF-01213,EMP-0135,2025-09-01,ABSENCE_STREAK,8 consecutive unpaid absence days
+AF-01667,EMP-0190,2026-03-01,ABSENCE_STREAK,9 consecutive unpaid absence days
+AF-03908,EMP-0426,2026-02-01,ABSENCE_STREAK,13 consecutive unpaid absence days
+AF-02205,EMP-0256,2025-09-01,ABSENCE_STREAK,12 consecutive unpaid absence days
+AF-00122,EMP-0016,2025-04-01,ABSENCE_STREAK,7 consecutive unpaid absence days
+AF-03098,EMP-0347,2025-07-01,ABSENCE_STREAK,13 consecutive unpaid absence days
+AF-07135,EMP-0683,2026-03-01,ABSENCE_STREAK,10 consecutive unpaid absence days
+AF-04665,EMP-0489,2026-07-01,ABSENCE_STREAK,9 consecutive unpaid absence days
+AF-03378,EMP-0376,2025-09-01,ABSENCE_STREAK,8 consecutive unpaid absence days
+AF-03086,EMP-0346,2026-01-01,ABSENCE_STREAK,9 consecutive unpaid absence days
+AF-04715,EMP-0499,2025-07-01,ABSENCE_STREAK,9 consecutive unpaid absence days
+AF-01620,EMP-0188,2025-04-01,ABSENCE_STREAK,14 consecutive unpaid absence days
+AF-00345,EMP-0041,2026-03-01,ABSENCE_STREAK,9 consecutive unpaid absence days
+AF-04263,EMP-0456,2025-12-01,ABSENCE_STREAK,11 consecutive unpaid absence days
+AF-02766,EMP-0314,2026-07-01,ABSENCE_STREAK,11 consecutive unpaid absence days
+AF-04681,EMP-0494,2025-09-01,ABSENCE_STREAK,13 consecutive unpaid absence days
+AF-01106,EMP-0125,2025-10-01,ABSENCE_STREAK,10 consecutive unpaid absence days
+AF-05439,EMP-0553,2026-01-01,ABSENCE_STREAK,10 consecutive unpaid absence days
+AF-06990,EMP-0664,2026-04-01,ABSENCE_STREAK,9 consecutive unpaid absence days
+AF-03424,EMP-0382,2026-07-01,ABSENCE_STREAK,11 consecutive unpaid absence days
+AF-01872,EMP-0218,2025-12-01,ABSENCE_STREAK,11 consecutive unpaid absence days
+AF-01343,EMP-0147,2026-01-01,ABSENCE_STREAK,9 consecutive unpaid absence days
+AF-00851,EMP-0096,2025-06-01,ABSENCE_STREAK,9 consecutive unpaid absence days
+AF-01480,EMP-0158,2026-07-01,ABSENCE_STREAK,11 consecutive unpaid absence days
+AF-00144,EMP-0019,2025-08-01,ABSENCE_STREAK,10 consecutive unpaid absence days
+AF-03170,EMP-0356,2025-07-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-07324,EMP-0730,2026-09-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-02819,EMP-0318,2026-06-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-06443,EMP-0619,2026-08-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-05875,EMP-0582,2026-01-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-06635,EMP-0633,2026-08-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-04333,EMP-0460,2025-10-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-00494,EMP-0056,2025-11-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-05661,EMP-0570,2025-11-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-06802,EMP-0646,2026-06-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-05918,EMP-0585,2025-09-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-02087,EMP-0246,2025-08-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-05447,EMP-0553,2026-09-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-00736,EMP-0087,2026-05-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-03112,EMP-0347,2026-09-01,ZERO_ATTENDANCE,No presence recorded for whole month
+AF-02162,EMP-0250,2026-08-01,IMPOSSIBLE_HOURS,average 18.88 hours per day
+AF-05723,EMP-0573,2026-07-01,IMPOSSIBLE_HOURS,average 16.58 hours per day
+AF-03659,EMP-0405,2026-09-01,IMPOSSIBLE_HOURS,average 15.14 hours per day
+AF-02469,EMP-0285,2026-04-01,IMPOSSIBLE_HOURS,average 14.7 hours per day
+AF-03394,EMP-0377,2025-07-01,IMPOSSIBLE_HOURS,average 18.24 hours per day
+AF-04096,EMP-0441,2025-07-01,IMPOSSIBLE_HOURS,average 18.4 hours per day
+AF-00148,EMP-0019,2025-12-01,IMPOSSIBLE_HOURS,average 15.18 hours per day
+AF-06658,EMP-0635,2026-03-01,IMPOSSIBLE_HOURS,average 16.02 hours per day
+AF-01427,EMP-0155,2025-09-01,IMPOSSIBLE_HOURS,average 14.62 hours per day
+AF-02060,EMP-0244,2026-05-01,IMPOSSIBLE_HOURS,average 17.35 hours per day
+AF-02881,EMP-0328,2025-07-01,IMPOSSIBLE_HOURS,average 17.12 hours per day
+AF-05510,EMP-0557,2026-06-01,IMPOSSIBLE_HOURS,average 17.51 hours per day
+AF-03346,EMP-0374,2026-01-01,IMPOSSIBLE_HOURS,average 18.94 hours per day
+AF-00682,EMP-0077,2026-05-01,IMPOSSIBLE_HOURS,average 17.64 hours per day
+AF-00372,EMP-0046,2025-06-01,IMPOSSIBLE_HOURS,average 16.45 hours per day
+AF-04879,EMP-0512,2025-08-01,IMPOSSIBLE_HOURS,average 17.35 hours per day
+AF-02672,EMP-0306,2026-03-01,IMPOSSIBLE_HOURS,average 17.38 hours per day
+AF-05499,EMP-0557,2025-07-01,IMPOSSIBLE_HOURS,average 17.78 hours per day
+AF-01525,EMP-0174,2025-10-01,IMPOSSIBLE_HOURS,average 18.31 hours per day
+AF-06099,EMP-0596,2025-08-01,IMPOSSIBLE_HOURS,average 15.6 hours per day
+AF-03910,EMP-0426,2026-04-01,IMPOSSIBLE_HOURS,average 15.32 hours per day
+AF-00181,EMP-0026,2025-09-01,IMPOSSIBLE_HOURS,average 14.77 hours per day
+AF-05090,EMP-0529,2025-07-01,IMPOSSIBLE_HOURS,average 18.32 hours per day
+AF-01788,EMP-0207,2025-05-01,IMPOSSIBLE_HOURS,average 16.68 hours per day
+AF-05317,EMP-0545,2025-08-01,IMPOSSIBLE_HOURS,average 15.03 hours per day
+AF-06090,EMP-0595,2026-05-01,IMPOSSIBLE_HOURS,average 14.86 hours per day
+AF-00396,EMP-0047,2025-12-01,IMPOSSIBLE_HOURS,average 15.13 hours per day
+AF-00275,EMP-0034,2026-01-01,IMPOSSIBLE_HOURS,average 17.47 hours per day
+AF-04864,EMP-0510,2026-03-01,IMPOSSIBLE_HOURS,average 16.34 hours per day
+AF-02483,EMP-0286,2025-12-01,IMPOSSIBLE_HOURS,average 18.43 hours per day
+AF-00415,EMP-0048,2026-01-01,IMPOSSIBLE_HOURS,average 18.52 hours per day
+AF-04235,EMP-0453,2025-09-01,IMPOSSIBLE_HOURS,average 17.29 hours per day
+AF-04958,EMP-0517,2025-09-01,IMPOSSIBLE_HOURS,average 14.7 hours per day
+AF-04346,EMP-0461,2026-03-01,IMPOSSIBLE_HOURS,average 17.13 hours per day
+AF-00389,EMP-0047,2025-05-01,IMPOSSIBLE_HOURS,average 14.55 hours per day
+AF-00073,EMP-0012,2025-04-01,LATE_SPIKE,13 late arrivals in a month
+AF-04614,EMP-0485,2025-04-01,LATE_SPIKE,19 late arrivals in a month
+AF-01812,EMP-0208,2025-11-01,LATE_SPIKE,17 late arrivals in a month
+AF-01073,EMP-0121,2026-01-01,LATE_SPIKE,17 late arrivals in a month
+AF-00601,EMP-0066,2025-10-01,LATE_SPIKE,15 late arrivals in a month
+AF-03519,EMP-0396,2025-07-01,LATE_SPIKE,13 late arrivals in a month
+AF-02862,EMP-0325,2025-06-01,LATE_SPIKE,15 late arrivals in a month
+AF-00836,EMP-0095,2025-09-01,LATE_SPIKE,16 late arrivals in a month
+AF-02250,EMP-0261,2026-06-01,LATE_SPIKE,18 late arrivals in a month
+AF-05296,EMP-0544,2025-05-01,LATE_SPIKE,14 late arrivals in a month
+AF-05549,EMP-0562,2025-07-01,LATE_SPIKE,18 late arrivals in a month
+AF-02032,EMP-0242,2025-07-01,LATE_SPIKE,19 late arrivals in a month
+AF-05125,EMP-0531,2025-06-01,LATE_SPIKE,15 late arrivals in a month
+AF-01906,EMP-0228,2025-10-01,LATE_SPIKE,16 late arrivals in a month
+AF-02338,EMP-0275,2025-04-01,LATE_SPIKE,20 late arrivals in a month
+AF-00398,EMP-0047,2026-02-01,LATE_SPIKE,14 late arrivals in a month
+AF-02196,EMP-0255,2026-06-01,LATE_SPIKE,14 late arrivals in a month
+AF-06571,EMP-0628,2025-12-01,LATE_SPIKE,20 late arrivals in a month
+AF-05443,EMP-0553,2026-05-01,LATE_SPIKE,15 late arrivals in a month
+AF-05887,EMP-0583,2025-07-01,LATE_SPIKE,13 late arrivals in a month
+AF-02350,EMP-0275,2026-04-01,LATE_SPIKE,20 late arrivals in a month
+AF-01862,EMP-0217,2025-04-01,LATE_SPIKE,17 late arrivals in a month
+AF-06853,EMP-0650,2026-09-01,LATE_SPIKE,13 late arrivals in a month
+AF-04013,EMP-0433,2026-05-01,LATE_SPIKE,15 late arrivals in a month
+AF-01795,EMP-0207,2025-12-01,LATE_SPIKE,20 late arrivals in a month
+AF-01698,EMP-0198,2025-05-01,LATE_SPIKE,17 late arrivals in a month
+AF-00532,EMP-0059,2026-01-01,LATE_SPIKE,17 late arrivals in a month
+AF-03164,EMP-0355,2026-07-01,LATE_SPIKE,20 late arrivals in a month
+AF-06512,EMP-0624,2026-01-01,LATE_SPIKE,14 late arrivals in a month
+AF-05547,EMP-0562,2025-05-01,LATE_SPIKE,16 late arrivals in a month
+AF-00761,EMP-0089,2025-06-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-00458,EMP-0051,2026-08-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-02171,EMP-0254,2025-11-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-05809,EMP-0578,2026-03-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-06133,EMP-0598,2025-06-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-01789,EMP-0207,2025-06-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-05244,EMP-0539,2026-07-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-04599,EMP-0484,2025-07-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-05949,EMP-0587,2025-04-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-02651,EMP-0305,2025-12-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-01373,EMP-0149,2025-07-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-04228,EMP-0452,2025-11-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-01115,EMP-0125,2026-07-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-04439,EMP-0469,2026-03-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-00623,EMP-0071,2026-02-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-05392,EMP-0549,2026-06-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-01426,EMP-0155,2025-08-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-00263,EMP-0032,2026-07-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-06218,EMP-0604,2026-03-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-01455,EMP-0157,2025-12-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-04538,EMP-0480,2026-06-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-06369,EMP-0615,2025-10-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-06738,EMP-0641,2026-02-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-04371,EMP-0464,2025-04-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-06206,EMP-0603,2025-05-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-01500,EMP-0161,2026-09-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-01504,EMP-0169,2025-07-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-00582,EMP-0065,2025-09-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-01848,EMP-0212,2025-11-01,SUDDEN_DROP,sudden fall in attendance versus own history
+AF-03671,EMP-0406,2026-03-01,SUDDEN_DROP,sudden fall in attendance versus own history

@@ -1,0 +1,95 @@
+﻿TASK 10 TEST RESULTS: FINAL LOCAL VERIFICATION
+Updated: 2026-10-31
+
+== 1. Verified local environment
+Python        3.10.11
+pandas        2.3.3
+numpy         2.2.6
+scikit-learn  1.5.2
+FastAPI       0.140.0
+Pydantic      2.13.4
+
+The local environment matches the project's required versions.
+
+== 2. Complete project pytest run
+Command: python -m pytest -q
+Result: 208 passed, 1 warning in 67.37s.
+
+Dedicated API tests:
+Command: python -m pytest -v tests/test_api.py
+Result: 55 passed in 14.64s.
+
+The 55 API tests are included in the 208-test full-suite result.
+They must not be added to the total again.
+
+== 3. Earlier sandbox stand-in results (historical)
+These results were produced in a separate Claude sandbox using a stand-in
+test runner, not pytest, and are superseded by the genuine local pytest run.
+
+test_anomaly.py         8 passed
+test_payroll_anomaly.py 11 passed
+test_anomaly_results.py 28 passed
+test_official_files.py  3 passed
+test_nlu.py             19 passed
+test_dialogue.py        84 passed
+
+Earlier mutation check in a scratch copy:
+71 passed, 13 failed after disabling permission protections.
+
+These historical results are retained for context only. The final result is
+the genuine local pytest run recorded in section 2.
+
+== 4. Live service verification
+Both services were started locally:
+- Mock HR service: http://127.0.0.1:9000
+- CortexHR API: http://127.0.0.1:8000
+
+Live API requests were tested against POST /v1/chat using PowerShell
+Invoke-RestMethod.
+
+Verified scenarios included:
+- Employee leave balance.
+- Payslip request with a missing month.
+- Follow-up month supplied in the same conversation.
+- Refusal to disclose another employee's salary.
+
+The tested responses included the expected intent, reply, source,
+slots and fallback status.
+
+== 5. Live Task 10 evidence generator
+Command:
+$env:CORTEXHR_API_URL = "http://127.0.0.1:8000"
+python .\api\examples\make_task10_evidence.py --live
+
+Result:
+- Dialogue turns: 28/28 passed.
+- Permission matrix: 57/57 rows passed.
+- Same-name replies: identical.
+- Refusal responses without digits: 30/30 passed.
+- Evidence generator: ALL CHECKS PASS.
+
+Generated evidence:
+- reports/task10_dialogue_results.csv
+- reports/task10_permission_matrix.csv
+- reports/task10_conversation_transcripts.md
+
+The HTTP-mode generator verifies API responses. It cannot independently
+inspect internal HR-service call counts. No-HR-call behavior is covered
+separately by the automated tests.
+
+== 6. Earlier sandbox limitations
+The earlier sandbox used Python 3.12.3 and different package versions.
+FastAPI, Pydantic, pytest and uvicorn were unavailable there.
+The stand-in runner and socket-hosted route functions were used because
+that environment could not run the required stack.
+
+Those limitations do not describe the final local Windows verification.
+
+== 7. Final verification conclusion
+The complete local pytest suite passed: 208 passed, 1 warning.
+The dedicated API test file passed: 55 passed.
+Both local services were tested through live HTTP requests.
+The Task 10 live evidence generator completed all checks successfully.
+
+Earlier 80-pass, 116-pass and stand-in results are historical results,
+not the final verification result.

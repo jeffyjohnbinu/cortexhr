@@ -1,0 +1,6 @@
+anomaly_type,injected,caught,recall,recall_model_only
+IMPOSSIBLE_HOURS,35,1,0.029,0.029
+LATE_SPIKE,30,4,0.133,0.133
+ABSENCE_STREAK,40,40,1.0,1.0
+SUDDEN_DROP,30,30,1.0,1.0
+ZERO_ATTENDANCE,15,15,1.0,1.0

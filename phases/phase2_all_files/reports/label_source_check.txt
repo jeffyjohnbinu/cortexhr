@@ -1,0 +1,9 @@
+Official label files vs the workbook sheets used in the first runs of Task 5, 6 and 7
+(compared when the official files arrived; sheets and files sorted by id, all columns compared)
+
+unlock_CX-05_attendance_anomaly_labels.csv  vs sheet attendance_anomaly_labels : 150 rows, identical
+unlock_CX-06_payroll_anomaly_labels.csv     vs sheet payroll_anomaly_labels    : 100 rows, identical
+
+All Task 5, 6 and 7 report files were regenerated from the official files and compared byte for byte with the
+earlier outputs: all 20 report tables identical (only the run-time log differs). The workbook-sheet copies were then
+removed from 03_Data/csv so there is one source of truth: 04_Validation_Vault.

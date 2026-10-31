@@ -1,0 +1,74 @@
+﻿PHASE 2 CHECKS: HISTORICAL RESULTS AND FINAL LOCAL VERIFICATION
+Updated: 2026-10-31
+
+[A] EARLIER RECORDED RESULT
+80 passed, 1 warning in 68.85s.
+This is an earlier result and was not the final Task 10 verification run.
+
+[B] EARLIER REPORTED RESULT
+116 passed.
+This was an earlier reported result and was not the final Task 10
+verification run.
+
+[C] FINAL COMPLETE PROJECT PYTEST RESULT
+Environment: local Windows environment
+Python: 3.10.11
+pandas: 2.3.3
+numpy: 2.2.6
+scikit-learn: 1.5.2
+FastAPI: 0.140.0
+Pydantic: 2.13.4
+
+Command:
+python -m pytest -q
+
+Result:
+208 passed, 1 warning in 67.37s.
+
+Dedicated API test run:
+python -m pytest -v tests/test_api.py
+
+Result:
+55 passed in 14.64s.
+
+The 55 API tests are included in the full-suite total of 208.
+
+[D] FINAL LIVE SERVICE AND TASK 10 EVIDENCE
+Both services were started locally:
+- Mock HR service on port 9000.
+- CortexHR FastAPI service on port 8000.
+
+Live API scenarios were tested using PowerShell Invoke-RestMethod,
+including leave balance, payslip clarification and follow-up, and
+salary privacy refusal.
+
+Task 10 live evidence generator result:
+- Dialogue turns: 28/28 passed.
+- Permission matrix: 57/57 rows passed.
+- Same-name replies: identical.
+- Refusal replies without digits: 30/30 passed.
+- Overall: ALL CHECKS PASS.
+
+Generated live evidence:
+- reports/task10_dialogue_results.csv
+- reports/task10_permission_matrix.csv
+- reports/task10_conversation_transcripts.md
+
+Important evidence distinction:
+The HTTP-mode evidence generator can verify returned API responses,
+but cannot inspect internal HR-service call counts. No-HR-call behavior
+is covered separately by automated tests.
+
+[E] HISTORICAL SANDBOX RESULTS
+The earlier sandbox used a stand-in runner because its Python and package
+versions did not match the required local environment and it lacked
+FastAPI, Pydantic, pytest and uvicorn.
+
+The earlier 80-pass, 116-pass and stand-in results are retained only as
+historical records. They are not the final verification result.
+
+FINAL STATUS
+The genuine local full pytest suite passed: 208 passed, 1 warning.
+The dedicated API tests passed: 55 passed.
+Both services were tested through live HTTP requests.
+The Task 10 live evidence generator completed all checks successfully.
