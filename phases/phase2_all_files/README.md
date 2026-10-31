@@ -2,69 +2,153 @@
 
 ## Project Overview
 
-CortexHR is an AI-powered workforce analytics and HR assistance project developed for **Zenith Nova Technologies, part of Aura Workforce**. It helps HR teams identify unusual attendance and payroll patterns, understand flagged records through explainable reason codes, and interact with an HR chatbot that supports employee queries, conversational memory, slot filling, and role-based access control. The project combines machine learning, anomaly detection, natural language processing, and API-based services to support more efficient and transparent HR operations.
+CortexHR is an AI-powered workforce analytics and HR assistance system developed for **Zenith Nova Technologies, part of Aura Workforce**.
 
-## Live Demo
+The project combines machine learning, anomaly detection, natural language processing, and conversational AI to help HR teams identify unusual attendance and payroll patterns, understand flagged records, and support employee HR queries.
 
-**Status:** Not currently deployed.
+Phase 2 extends the earlier workforce analytics foundation with attendance and payroll anomaly detection, explainable results, REST API development, an HR intent classifier, and a conversational assistant with session memory, slot filling, and role-based access control.
 
-The API can be run locally, with interactive documentation available at `http://localhost:8000/docs`.
+The system is designed as a locally runnable prototype using project datasets and mock HR services.
+
+## Project Status
+
+- **Development phase:** Phase 2, Tasks 5–10
+- **API deployment:** Local development only
+- **Automated tests:** 264 passed
+- **Live production deployment:** Not currently deployed
 
 ## Features
 
 ### 1. Attendance Anomaly Detection
-- Detects unusual attendance patterns.
-- Uses rule-based and machine-learning approaches.
-- Produces flagged records for further review.
+
+- Identifies unusual attendance patterns using rule-based and machine-learning approaches.
+- Detects potentially inconsistent or suspicious attendance records.
+- Produces anomaly scores and flags for further review.
 
 ### 2. Payroll Anomaly Detection
-- Identifies suspicious payroll records and unusual payment patterns.
-- Checks conditions such as negative net pay, duplicate payments, and payroll inconsistencies.
-- Combines rule-based checks with Isolation Forest anomaly detection.
+
+- Identifies unusual payroll records and payment inconsistencies.
+- Uses rule-based checks for known payroll problems.
+- Combines deterministic rules with Isolation Forest anomaly detection.
+- Supports the identification of negative net pay, duplicate records, and other suspicious payroll patterns.
 
 ### 3. Explainable Anomaly Results
-- Generates reason codes for detected anomalies.
-- Provides structured explanations for flagged records.
-- Includes a reason catalogue and financial exposure estimates.
 
-### 4. Anomaly Detection API
-- Built using FastAPI.
+- Generates structured reason codes for detected anomalies.
+- Provides explanations associated with flagged records.
+- Maintains a reason catalogue for consistent interpretation.
+- Includes financial exposure estimates to help prioritize HR review.
+
+Anomaly scores and flags are intended to support human investigation, not automatically determine employee actions.
+
+### 4. FastAPI Anomaly Service
+
+- Built using FastAPI and Pydantic.
 - Provides attendance and payroll anomaly endpoints.
-- Supports batch payroll analysis.
-- Includes request validation and interactive API documentation.
+- Supports batch analysis.
+- Validates incoming request data.
+- Includes interactive API documentation through Swagger UI.
+- Loads trained models for API inference.
 
-### 5. HR Intent Classification and Chatbot
+### 5. HR Intent Classification
+
 - Classifies employee messages into HR-related intents.
-- Uses TF-IDF and Logistic Regression.
-- Supports FAQ-based responses through `/v1/chat`.
-- Includes confidence-based fallback handling.
+- Uses TF-IDF feature extraction and Logistic Regression.
+- Trained using 858 messages across 33 intents.
+- Uses confidence-based fallback handling.
+- Provides FAQ-based responses through the `/v1/chat` endpoint.
 
-### 6. Conversational Memory and Access Control
-- Supports conversation context and follow-up questions.
-- Extracts relevant information through slot filling.
-- Applies role-based permissions to employee requests.
-- Uses mock HR services for demonstration and testing.
+Reported evaluation metrics:
+- Accuracy: 80.3%
+- Macro F1-score: 0.798
 
-## Tech Stack
+These metrics describe the classifier evaluation and should not be interpreted as a guarantee of real-world chatbot response accuracy.
+
+### 6. Conversational HR Assistant
+
+The dialogue system extends intent classification with conversational context and controlled HR interactions.
+
+Implemented capabilities include:
+
+- Session-based conversational memory.
+- Follow-up question handling.
+- Slot filling to collect missing information.
+- Context-aware dialogue management.
+- Integration with mock HR services.
+- Role-based access control.
+- Permission checks for restricted HR information.
+- Fallback responses when a request cannot be confidently handled.
+
+The system is designed to demonstrate controlled HR conversations rather than unrestricted access to employee information.
+
+## Technology Stack
 
 | Category | Technologies |
 |---|---|
-| Language | Python 3.10 |
+| Programming language | Python 3.10 |
 | Data processing | Pandas, NumPy |
-| Machine learning | Scikit-learn, Isolation Forest, Logistic Regression |
-| NLP | TF-IDF, intent classification |
+| Machine learning | Scikit-learn |
+| Anomaly detection | Isolation Forest, rule-based detection |
+| NLP | TF-IDF, Logistic Regression |
 | API development | FastAPI, Pydantic, Uvicorn |
-| Development | Jupyter Notebook |
+| Development environment | Jupyter Notebook |
 | Testing | Pytest, FastAPI TestClient |
-| Model storage | Joblib |
+| Model serialization | Joblib |
 | Version control | Git, GitHub |
 
-## Run It Locally
+## Project Architecture
+
+```mermaid
+flowchart TD
+    A["Workforce Data"] --> B["Data Processing and Feature Preparation"]
+
+    B --> C["Attendance Anomaly Detection"]
+    B --> D["Payroll Anomaly Detection"]
+
+    C --> E["Explainable Anomaly Results"]
+    D --> E
+
+    E --> F["Reason Codes and Financial Exposure"]
+    F --> G["FastAPI Anomaly Endpoints"]
+
+    H["Employee HR Messages"] --> I["TF-IDF Intent Classification"]
+    I --> J["Dialogue Management"]
+
+    K["Session Memory"] <--> J
+    L["Slot Filling"] <--> J
+    M["Role-Based Access Control"] <--> J
+    N["Mock HR Services"] <--> J
+
+    G --> O["CortexHR API Layer"]
+    J --> O
+
+    O --> P["HR Teams and Employees"]
+```
+
+The architecture consists of two connected workflows:
+
+**Workforce analytics**
+- Processes attendance and payroll data.
+- Detects unusual records.
+- Generates reason codes and financial exposure estimates.
+- Exposes analysis through FastAPI endpoints.
+
+**Conversational HR assistance**
+- Classifies employee messages.
+- Manages dialogue context and follow-up questions.
+- Collects missing information through slot filling.
+- Enforces role-based permissions.
+- Uses mock HR services to demonstrate HR interactions.
+
+Both workflows are accessible through the CortexHR API layer.
+
+## Running the Project Locally
 
 ### Prerequisites
-- Python 3.10 or compatible Python version
-- Git
-- pip
+
+- Python 3.10 or a compatible Python version.
+- Git.
+- pip.
 
 ### 1. Clone the repository
 
@@ -73,15 +157,23 @@ git clone https://github.com/jeffyjohnbinu/cortexhr.git
 cd cortexhr
 ```
 
-### 2. Create and activate a virtual environment
+Navigate to the Phase 2 project directory:
+
+```bash
+cd phases/phase2_all_files
+```
+
+### 2. Create a virtual environment
 
 **Windows:**
+
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
 ```
 
 **macOS/Linux:**
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate
@@ -99,127 +191,134 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-This runs the Phase 2 notebooks, exports the models, executes the test suite, and generates `reports/phase2_checks.txt`.
+This runs the configured Phase 2 workflow and generates validation evidence, including the `reports/phase2_checks.txt` file.
 
-### 5. Prepare the models
+### 5. Export or regenerate models
 
-On a new machine, run:
+If model artifacts need to be regenerated in a new environment, run:
 
 ```bash
 python export_models.py
 ```
 
-Run this before starting the API and whenever the relevant pandas, NumPy, or scikit-learn versions change. It trains/exports the detectors and intent classifier into the `models/` directory using the local environment.
+This exports the trained anomaly detection and intent classification models into the `models/` directory.
+
+Use compatible dependency versions when regenerating or loading saved models.
 
 ### 6. Start the API
 
 ```bash
-uvicorn api.app.main:app --port 8000
+uvicorn api.app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open the interactive API documentation:
 
-`http://localhost:8000/docs`
+```text
+http://127.0.0.1:8000/docs
+```
 
 Check API health:
 
 ```bash
-curl http://localhost:8000/v1/health
+curl http://127.0.0.1:8000/v1/health
 ```
 
-### 7. Run the tests
+### 7. Run automated tests
+
+Run the complete test suite:
 
 ```bash
 python -m pytest -q
 ```
 
-For chatbot-specific tests:
+Run specific test modules:
+
+```bash
+python -m pytest -q tests/test_api.py
+```
 
 ```bash
 python -m pytest -q tests/test_nlu.py
 ```
 
-For Task 10 dialogue tests:
-
 ```bash
 python -m pytest -q tests/test_dialogue.py
 ```
 
-**Note:** Run commands from the Phase 2 project directory containing `requirements.txt`, `run_all.py`, and `export_models.py`.
+**Important:** Run the commands from the `phase2_all_files` directory containing `requirements.txt`, `run_all.py`, and `export_models.py`.
 
-## Architecture
+## API Overview
 
-```mermaid
-flowchart TD
-    A["CortexHR Workforce Data"] --> B["Data Processing and Feature Preparation"]
+The application exposes endpoints for health checks, anomaly detection, and conversational HR assistance.
 
-    B --> C["Task 5: Attendance Anomaly Detection"]
-    B --> D["Task 6: Payroll Anomaly Detection"]
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/v1/health` | GET | API health check |
+| `/v1/anomaly/attendance` | POST | Attendance anomaly analysis |
+| `/v1/anomaly/payroll` | POST | Payroll anomaly analysis |
+| `/v1/anomaly/attendance/batch` | POST | Batch attendance analysis |
+| `/v1/anomaly/payroll/batch` | POST | Batch payroll analysis |
+| `/v1/chat` | POST | HR chatbot interaction |
 
-    C --> E["Task 7: Explainable Anomaly Results"]
-    D --> E
+Interactive request and response schemas are available through `/docs`.
 
-    E --> F["Reason Codes and Financial Exposure"]
-    F --> G["Task 8: FastAPI Anomaly Service"]
+The API uses request validation and returns appropriate validation errors for invalid input.
 
-    H["Employee HR Messages"] --> I["Task 9: Intent Classification"]
-    I --> J["Task 10: Dialogue Management and Slot Filling"]
+## Verification and Testing
 
-    K["Conversation Memory"] <--> J
-    L["Role-Based Permissions"] <--> J
-    M["Mock HR Services"] <--> J
-
-    G --> N["CortexHR API Layer"]
-    J --> N
-
-    N --> O["HR Teams and Employees"]
-    O --> P["Anomaly Results and HR Assistant Responses"]
-```
-
-The architecture combines two core workflows under one CortexHR system:
-
-- **Workforce analytics:** Detects attendance and payroll anomalies, generates explanations, and exposes results through the FastAPI service.
-- **Conversational HR assistance:** Classifies employee queries, manages dialogue context, applies access permissions, and interacts with mock HR services.
-
-Both workflows are exposed through the CortexHR API layer.
-
-## How I Verified It Works
-
-The project includes automated tests, model evaluation reports, API checks, and generated conversation examples.
+The project includes automated tests, model evaluation outputs, API checks, and dialogue validation evidence.
 
 | Component | Verification |
 |---|---|
-| Task 5: Attendance detection | Automated anomaly detection tests |
-| Task 6: Payroll detection | Rule-based and Isolation Forest evaluation |
-| Task 7: Explainable results | Reason-code and anomaly-result tests |
-| Task 8: API | FastAPI endpoint and validation tests |
-| Task 9: HR intent classifier | 858 training messages across 33 intents; 80.3% accuracy and 0.798 macro F1 reported |
-| Task 10: Dialogue system | Dialogue, memory, slot-filling, and permission tests are included; final local verification pending |
+| Attendance anomaly detection | Automated anomaly detection tests and evaluation reports |
+| Payroll anomaly detection | Rule-based and Isolation Forest evaluation |
+| Explainable anomaly results | Reason-code and anomaly-result tests |
+| FastAPI service | Endpoint, request validation, and batch processing tests |
+| HR intent classifier | Evaluation using 858 training messages across 33 intents |
+| Dialogue management | Session memory, follow-up handling, and slot-filling tests |
+| Access control | Role-based permission and restricted-information tests |
+| Complete project | 264 automated tests passed in the recorded local verification |
 
-Additional verification reports and test evidence are available in the `docs/`, `reports/`, and `tests/` directories.
+Additional evidence is available in the `docs/`, `reports/`, and `tests/` directories.
 
-## Limitations and Future Improvements
+### Chatbot Evaluation
 
-- **Data generalization:** Models are developed and evaluated using the available project datasets. Performance on larger, real-world HR datasets may differ.
-- **Anomaly detection:** Some legitimate attendance or payroll variations may be flagged. Human review is necessary before taking action.
-- **Explainability:** Reason codes improve transparency, but complex anomaly patterns may require additional investigation.
+The intent classifier's reported evaluation results are:
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 80.3% |
+| Macro F1-score | 0.798 |
+| Training messages | 858 |
+| Intent categories | 33 |
+
+The dialogue system also includes recorded conversation examples and permission-validation evidence.
+
+## Limitations
+
+- **Dataset limitations:** Model performance is based on the available project datasets and may differ on larger or real-world HR datasets.
+- **Anomaly detection:** Legitimate attendance and payroll variations can be flagged. Human review is necessary before taking action.
+- **Explainability:** Reason codes provide structured explanations, but complex cases may require further investigation.
 - **Chatbot coverage:** Intent classification is limited to the available training data and HR FAQ categories.
-- **Conversation memory:** Current session memory is in-process and is not designed for persistent multi-user production deployment.
-- **Mock HR services:** HR operations use mock services for demonstration and testing rather than live enterprise integrations.
-- **Production readiness:** Authentication, persistent storage, monitoring, audit logging, security hardening, and deployment configuration require further work.
+- **Session memory:** Conversation memory is session-based and stored in process; it is not designed for persistent production deployment.
+- **Mock integrations:** HR operations use mock services rather than live enterprise HR systems.
+- **Production readiness:** Authentication, persistent storage, monitoring, audit logging, security hardening, and deployment configuration require additional work.
 
-### Future Improvements
+## Future Improvements
+
 - Integrate with real HR management systems.
 - Add persistent conversation storage.
-- Improve anomaly detection using larger and more diverse datasets.
-- Expand HR chatbot intents and FAQ coverage.
-- Strengthen authentication, monitoring, and production deployment.
-- Add more comprehensive model monitoring and explainability.
+- Expand HR intent coverage and FAQ knowledge.
+- Improve anomaly detection with larger and more diverse datasets.
+- Introduce production-grade authentication and authorization.
+- Add monitoring, audit logging, and model performance tracking.
+- Deploy the API using a suitable cloud platform.
+- Evaluate model performance on new and independently collected data.
 
 ## Project Structure
 
 ```text
-cortexhr/
+phase2_all_files/
 ├── 03_Data/
 │   └── csv/
 ├── 04_Validation_Vault/
@@ -232,35 +331,34 @@ cortexhr/
 ├── notebooks/
 ├── reports/
 ├── tests/
+├── tools/
 ├── anomaly.py
-├── payroll_anomaly.py
 ├── anomaly_results.py
+├── payroll_anomaly.py
 ├── nlu.py
 ├── slots.py
-├── hr_client.py
 ├── dialogue.py
+├── hr_client.py
 ├── export_models.py
 ├── run_all.py
-└── requirements.txt
+├── requirements.txt
+└── README.md
 ```
 
 ## Project History
 
-The earlier **Phase 1 (Tasks 1–4)** covered workforce data auditing, feature engineering, attrition baselines, and attrition risk bands.
+CortexHR was developed in two phases.
 
-That work is no longer part of the current Phase 2 working folder. It is preserved in Git history under the tag:
+**Phase 1: Foundation (Tasks 1–4)**
+
+The first phase focused on workforce data auditing, feature engineering, attrition modelling, model evaluation, and risk-band analysis.
+
+The Phase 1 work is preserved in the Git repository under the `phase-1` tag.
+
+To inspect the Phase 1 version:
 
 ```bash
 git checkout phase-1
 ```
 
-The current working project focuses on **Phase 2 (Tasks 5–10): attendance and payroll anomaly detection, explainability, API development, HR intent classification, and conversational HR assistance.**
-
----
-
-**Project:** CortexHR  
-**Organization:** Zenith Nova Technologies, part of Aura Workforce  
-**Developer:** Jeffy John Binu  
-**Repository:** https://github.com/jeffyjohnbinu/cortexhr  
-**Current Development Track:** Phase 2, Tasks 5–10  
-**Version Control:** Git / GitHub
+**Phase 2: Core
