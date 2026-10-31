@@ -14,7 +14,8 @@ The system is designed as a locally runnable prototype using project datasets an
 
 - **Development phase:** Phase 2, Tasks 5–10
 - **API deployment:** Local development only
-- **Automated tests:** 264 passed
+- **Automated tests:** 263 passed, 1 warning
+- **Full pipeline:** All configured notebooks and model export completed successfully
 - **Live production deployment:** Not currently deployed
 
 ## Features
@@ -59,8 +60,13 @@ Anomaly scores and flags are intended to support human investigation, not automa
 - Provides FAQ-based responses through the `/v1/chat` endpoint.
 
 Reported evaluation metrics:
-- Accuracy: 80.3%
-- Macro F1-score: 0.798
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 80.3% |
+| Macro F1-score | 0.798 |
+| Training messages | 858 |
+| Intent categories | 33 |
 
 These metrics describe the classifier evaluation and should not be interpreted as a guarantee of real-world chatbot response accuracy.
 
@@ -128,12 +134,14 @@ flowchart TD
 The architecture consists of two connected workflows:
 
 **Workforce analytics**
+
 - Processes attendance and payroll data.
 - Detects unusual records.
 - Generates reason codes and financial exposure estimates.
 - Exposes analysis through FastAPI endpoints.
 
 **Conversational HR assistance**
+
 - Classifies employee messages.
 - Manages dialogue context and follow-up questions.
 - Collects missing information through slot filling.
@@ -277,7 +285,7 @@ The project includes automated tests, model evaluation outputs, API checks, and 
 | HR intent classifier | Evaluation using 858 training messages across 33 intents |
 | Dialogue management | Session memory, follow-up handling, and slot-filling tests |
 | Access control | Role-based permission and restricted-information tests |
-| Complete project | 264 automated tests passed in the recorded local verification |
+| Complete project | 263 automated tests passed, 1 non-blocking warning in the recorded local verification |
 
 Additional evidence is available in the `docs/`, `reports/`, and `tests/` directories.
 
@@ -349,9 +357,16 @@ phase2_all_files/
 
 CortexHR was developed in two phases.
 
-**Phase 1: Foundation (Tasks 1–4)**
+### Phase 1: Foundation (Tasks 1–4)
 
-The first phase focused on workforce data auditing, feature engineering, attrition modelling, model evaluation, and risk-band analysis.
+The first phase focused on:
+
+- Workforce data auditing.
+- Feature engineering and data preparation.
+- Attrition modelling and baseline comparisons.
+- Model evaluation and calibration.
+- Risk-band analysis.
+- Attendance anomaly detection foundations.
 
 The Phase 1 work is preserved in the Git repository under the `phase-1` tag.
 
@@ -361,4 +376,34 @@ To inspect the Phase 1 version:
 git checkout phase-1
 ```
 
-**Phase 2: Core
+To return to the latest Phase 2 branch:
+
+```bash
+git checkout main
+```
+
+### Phase 2: Core Development (Tasks 5–10)
+
+The second phase extended the project with:
+
+- Attendance anomaly detection.
+- Payroll anomaly detection.
+- Explainable anomaly results and reason catalogues.
+- FastAPI service development.
+- HR intent classification.
+- Conversational HR assistant development.
+- Session memory and slot filling.
+- Role-based access control.
+- Automated testing and model export.
+
+Phase 2 represents the transition from the initial workforce analytics foundation to an integrated analytics and conversational HR prototype.
+
+## Repository
+
+**GitHub:** https://github.com/jeffyjohnbinu/cortexhr
+
+**Current development branch:** `main`
+
+---
+
+*Developed as part of the CortexHR AI/ML project. This repository contains a prototype intended for development, evaluation, and demonstration purposes.*
