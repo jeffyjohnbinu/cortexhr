@@ -1,66 +1,266 @@
-# cortexhr: Phase 2 working project (Tasks 5 to 10)
+# CortexHR | AI-Powered Workforce Analytics & HR Assistant
 
-The attrition track from Phase 1 (Tasks 1 to 4: audit, pipeline, baselines, risk bands) is not used by Tasks 5 to 10
-and is removed from this working folder. It stays in your GitHub history under the Git tag `phase-1`.
+## Project Overview
 
-## Done
-- **Task 5, attendance detector:** `anomaly.py`, `notebooks/04_attendance_anomaly.ipynb`, `docs/task5_summary.md`, `reports/task5_*`, `reports/figures/task5_*`, `tests/test_anomaly.py`
-- **Task 6, payroll detector:** `payroll_anomaly.py`, `notebooks/06_payroll_anomaly.ipynb`, `docs/task6_summary.md`, `reports/task6_*` (including `task6_posthoc.csv` and the frozen-flags hash), `tests/test_payroll_anomaly.py`
-- **Task 7, explain every flag:** `anomaly_results.py`, `notebooks/07_explain_flags.ipynb`, `docs/task7_summary.md`, `reports/task7_*` (results table, reason catalogue, blank 20-row template, friend feedback as supplied by the developer, AI reader feedback v2 and v3, freeze hash and history up to v3), `tests/test_anomaly_results.py`
-- **Task 8, anomaly API:** `api/app/` (`main.py`, `schemas.py`, `service.py`), `export_models.py`, `models/` (saved detectors, reason catalogue, manifest, model card), `api/examples/` (request files for curl), `docs/task8_summary.md`, `docs/task8_curl_examples.md`, `tests/test_api.py`
-- **Task 9, HR intent classifier and `/v1/chat`:** `nlu.py`, `notebooks/09_intent_classifier.ipynb`, `docs/task9_summary.md` (results, confusion matrix, classification report, most-confused intents, training-data recommendations), `docs/task9_conversations.md` (three conversations from the running service), `reports/task9_*`, `models/intent_classifier.joblib`, `api/examples/make_chat_report.py`, `tests/test_nlu.py` and the chat tests in `tests/test_api.py`
-- **Task 10, slots, memory, permissions, mock HR service:** `slots.py`, `hr_client.py`, `dialogue.py`, `docs/task10_summary.md`, `docs/task10_conversations.md`, `api/examples/make_task10_report.py`, `tests/test_dialogue.py`, `tests/hr_fakes.py`, and the Task 10 chat tests at the end of `tests/test_api.py`. Written, **awaiting your review and a full test run on your machine** (see the limits in `docs/task10_summary.md`)
-- **Still to do:** nothing in Phase 2 after your review
+CortexHR is an AI-powered workforce analytics and HR assistance project developed for **Zenith Nova Technologies, part of Aura Workforce**. It helps HR teams identify unusual attendance and payroll patterns, understand flagged records through explainable reason codes, and interact with an HR chatbot that supports employee queries, conversational memory, slot filling, and role-based access control. The project combines machine learning, anomaly detection, natural language processing, and API-based services to support more efficient and transparent HR operations.
 
-## Folders
-- `03_Data/csv/`: `attendance_monthly_features`, `payroll_monthly_features`, `anomaly_baselines` (Tasks 5, 6); `sample_anomaly_results` (Task 7); `chatbot_nlu_training`, `chatbot_test_set`, `hr_faq` (Task 9); `chatbot_dialogues`, `chatbot_responses` (Task 10)
-- `04_Validation_Vault/`: the official label files `unlock_CX-05_attendance_anomaly_labels.csv` and `unlock_CX-06_payroll_anomaly_labels.csv`. For measuring only, never for training. They are identical to the workbook sheets used in the first runs (`reports/label_source_check.txt`)
-- `models/`: saved detectors (`.joblib`), `reason_catalogue.json`, `manifest.json` (sha256, checked when the API starts), `MODEL_CARD.md`. Only load joblib files you made yourself
-- `api/`: the service (`api/app/`) and ready-made request files (`api/examples/`)
-- `05_Starter/`: the starter kit exactly as delivered: `api_skeleton` (Task 8), `mock_services` (Task 10), `cortexhr_helpers.py`, `MODEL_CARD_TEMPLATE.md`, starter notebooks
+## Live Demo
 
-## Notes
-- `catch_rate()` in `anomaly.py` and `payroll_anomaly.py` is our own; `tests/test_official_files.py` checks it gives the same numbers as the official `05_Starter/cortexhr_helpers.py`.
-- Not in this folder and not needed for Phase 2: the Phase 1 audit answer keys (`unlock_CX-01`) and the later-phase protected-attribute files (`unlock_CX-12`, `unlock_CX-15`).
+**Status:** Not currently deployed.
 
-## Run the API (Task 8)
+The API can be run locally, with interactive documentation available at `http://localhost:8000/docs`.
+
+## Features
+
+### 1. Attendance Anomaly Detection
+- Detects unusual attendance patterns.
+- Uses rule-based and machine-learning approaches.
+- Produces flagged records for further review.
+
+### 2. Payroll Anomaly Detection
+- Identifies suspicious payroll records and unusual payment patterns.
+- Checks conditions such as negative net pay, duplicate payments, and payroll inconsistencies.
+- Combines rule-based checks with Isolation Forest anomaly detection.
+
+### 3. Explainable Anomaly Results
+- Generates reason codes for detected anomalies.
+- Provides structured explanations for flagged records.
+- Includes a reason catalogue and financial exposure estimates.
+
+### 4. Anomaly Detection API
+- Built using FastAPI.
+- Provides attendance and payroll anomaly endpoints.
+- Supports batch payroll analysis.
+- Includes request validation and interactive API documentation.
+
+### 5. HR Intent Classification and Chatbot
+- Classifies employee messages into HR-related intents.
+- Uses TF-IDF and Logistic Regression.
+- Supports FAQ-based responses through `/v1/chat`.
+- Includes confidence-based fallback handling.
+
+### 6. Conversational Memory and Access Control
+- Supports conversation context and follow-up questions.
+- Extracts relevant information through slot filling.
+- Applies role-based permissions to employee requests.
+- Uses mock HR services for demonstration and testing.
+
+## Tech Stack
+
+| Category | Technologies |
+|---|---|
+| Language | Python 3.10 |
+| Data processing | Pandas, NumPy |
+| Machine learning | Scikit-learn, Isolation Forest, Logistic Regression |
+| NLP | TF-IDF, intent classification |
+| API development | FastAPI, Pydantic, Uvicorn |
+| Development | Jupyter Notebook |
+| Testing | Pytest, FastAPI TestClient |
+| Model storage | Joblib |
+| Version control | Git, GitHub |
+
+## Run It Locally
+
+### Prerequisites
+- Python 3.10 or compatible Python version
+- Git
+- pip
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/jeffyjohnbinu/cortexhr.git
+cd cortexhr
 ```
-python export_models.py                        # run ONCE on each machine (and after changing pandas / numpy / scikit-learn): saves the detectors into models/
-uvicorn api.app.main:app --port 8000           # run from this folder; interactive docs at http://localhost:8000/docs
-curl -s http://localhost:8000/v1/health
-curl -s -X POST http://localhost:8000/v1/anomaly/payroll -H "Content-Type: application/json" -d @api/examples/payroll_negative_net.json
-curl -s -X POST http://localhost:8000/v1/anomaly/attendance -H "Content-Type: application/json" -d @api/examples/attendance_flagged.json
-curl -s -X POST http://localhost:8000/v1/anomaly/payroll/batch -H "Content-Type: application/json" -d @api/examples/payroll_batch.json
-```
-All six curl commands with their real responses: `docs/task8_curl_examples.md` (regenerate with `python api/examples/make_curl_report.py` while the service runs). On Windows PowerShell use `curl.exe` instead of `curl`.
 
-**Why `export_models.py` first:** the files in `models/` are Python pickles and only load with the pandas, numpy and scikit-learn versions that saved them (listed in `models/manifest.json`). On a machine with other versions the service refuses to start and tells you to run `python export_models.py`. The tests do not depend on `models/`: they save their own copy with your installed versions. Tested combinations (Python 3.12): pandas 3.0.2 / numpy 2.4.4 / scikit-learn 1.8.0 and pandas 2.3.3 / numpy 2.2.6 / scikit-learn 1.5.2. On Windows with Python 3.10 the Task 5 to 7 tests passed for you; the API part is fixed as described in `docs/task8_summary.md` (not run by me on Python 3.10 or Windows).
+### 2. Create and activate a virtual environment
 
-## Chatbot (Task 9): train, evaluate, start, test
-```
-python export_models.py                        # TRAIN: fits the intent classifier on 03_Data/csv/chatbot_nlu_training.csv (and the two detectors) and saves them into models/
-jupyter nbconvert --to notebook --execute --inplace notebooks/09_intent_classifier.ipynb     # EVALUATE: cross-validation, held-out test, confusion matrix, reports/task9_*
-uvicorn api.app.main:app --port 8000           # START the API (run from this folder)
-curl -s -X POST http://localhost:8000/v1/chat -H "Content-Type: application/json" -d "{\"message\": \"how many casual leaves are allowed\", \"session_id\": \"s1\"}"
-python api/examples/make_chat_report.py        # with the API running: regenerates docs/task9_conversations.md from real responses
-python -m pytest -q tests/test_nlu.py          # language tests only (about 5 s)
-python -m pytest -q                            # ALL tests (about 1 minute; they save their own models, they do not use models/)
-```
-On Windows PowerShell write the JSON for `curl.exe` to a file and use `-d @file.json` (quotes inside `-d` are awkward), or use the interactive page at http://localhost:8000/docs. `python run_all.py` runs everything: the four notebooks, `export_models.py`, and all tests, and writes `reports/phase2_checks.txt`.
-
-## Chatbot (Task 10): start both services, chat as an employee
-```
-cd 05_Starter/mock_services && uvicorn mock_server:app --port 9000      # terminal 1: the mock HR service
-uvicorn api.app.main:app --port 8000                                    # terminal 2: from this folder
-# body: {"message": "show my payslip", "session_id": "s1", "employee_id": "EMP-0002"}   (user_role defaults to EMPLOYEE; ids and roles: 05_Starter/mock_services/mock_data/demo_users.csv)
-python -m pytest -q tests/test_dialogue.py                              # the 12 dialogues, refusals, permissions, memory (no port needed)
-python api/examples/make_task10_report.py                               # with both services up: regenerates docs/task10_conversations.md
-```
-
-## Run everything
-```
+**Windows:**
+```powershell
 python -m venv .venv
-.venv\Scripts\activate          # Windows;  macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-python run_all.py               # Task 5, 6, 7 notebooks, re-saves models, runs all tests, writes reports/phase2_checks.txt
+.venv\Scripts\activate
 ```
+
+**macOS/Linux:**
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Run the Phase 2 workflow
+
+```bash
+python run_all.py
+```
+
+This runs the Phase 2 notebooks, exports the models, executes the test suite, and generates `reports/phase2_checks.txt`.
+
+### 5. Prepare the models
+
+On a new machine, run:
+
+```bash
+python export_models.py
+```
+
+Run this before starting the API and whenever the relevant pandas, NumPy, or scikit-learn versions change. It trains/exports the detectors and intent classifier into the `models/` directory using the local environment.
+
+### 6. Start the API
+
+```bash
+uvicorn api.app.main:app --port 8000
+```
+
+Open the interactive API documentation:
+
+`http://localhost:8000/docs`
+
+Check API health:
+
+```bash
+curl http://localhost:8000/v1/health
+```
+
+### 7. Run the tests
+
+```bash
+python -m pytest -q
+```
+
+For chatbot-specific tests:
+
+```bash
+python -m pytest -q tests/test_nlu.py
+```
+
+For Task 10 dialogue tests:
+
+```bash
+python -m pytest -q tests/test_dialogue.py
+```
+
+**Note:** Run commands from the Phase 2 project directory containing `requirements.txt`, `run_all.py`, and `export_models.py`.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["CortexHR Workforce Data"] --> B["Data Processing and Feature Preparation"]
+
+    B --> C["Task 5: Attendance Anomaly Detection"]
+    B --> D["Task 6: Payroll Anomaly Detection"]
+
+    C --> E["Task 7: Explainable Anomaly Results"]
+    D --> E
+
+    E --> F["Reason Codes and Financial Exposure"]
+    F --> G["Task 8: FastAPI Anomaly Service"]
+
+    H["Employee HR Messages"] --> I["Task 9: Intent Classification"]
+    I --> J["Task 10: Dialogue Management and Slot Filling"]
+
+    K["Conversation Memory"] <--> J
+    L["Role-Based Permissions"] <--> J
+    M["Mock HR Services"] <--> J
+
+    G --> N["CortexHR API Layer"]
+    J --> N
+
+    N --> O["HR Teams and Employees"]
+    O --> P["Anomaly Results and HR Assistant Responses"]
+```
+
+The architecture combines two core workflows under one CortexHR system:
+
+- **Workforce analytics:** Detects attendance and payroll anomalies, generates explanations, and exposes results through the FastAPI service.
+- **Conversational HR assistance:** Classifies employee queries, manages dialogue context, applies access permissions, and interacts with mock HR services.
+
+Both workflows are exposed through the CortexHR API layer.
+
+## How I Verified It Works
+
+The project includes automated tests, model evaluation reports, API checks, and generated conversation examples.
+
+| Component | Verification |
+|---|---|
+| Task 5: Attendance detection | Automated anomaly detection tests |
+| Task 6: Payroll detection | Rule-based and Isolation Forest evaluation |
+| Task 7: Explainable results | Reason-code and anomaly-result tests |
+| Task 8: API | FastAPI endpoint and validation tests |
+| Task 9: HR intent classifier | 858 training messages across 33 intents; 80.3% accuracy and 0.798 macro F1 reported |
+| Task 10: Dialogue system | Dialogue, memory, slot-filling, and permission tests are included; final local verification pending |
+
+Additional verification reports and test evidence are available in the `docs/`, `reports/`, and `tests/` directories.
+
+## Limitations and Future Improvements
+
+- **Data generalization:** Models are developed and evaluated using the available project datasets. Performance on larger, real-world HR datasets may differ.
+- **Anomaly detection:** Some legitimate attendance or payroll variations may be flagged. Human review is necessary before taking action.
+- **Explainability:** Reason codes improve transparency, but complex anomaly patterns may require additional investigation.
+- **Chatbot coverage:** Intent classification is limited to the available training data and HR FAQ categories.
+- **Conversation memory:** Current session memory is in-process and is not designed for persistent multi-user production deployment.
+- **Mock HR services:** HR operations use mock services for demonstration and testing rather than live enterprise integrations.
+- **Production readiness:** Authentication, persistent storage, monitoring, audit logging, security hardening, and deployment configuration require further work.
+
+### Future Improvements
+- Integrate with real HR management systems.
+- Add persistent conversation storage.
+- Improve anomaly detection using larger and more diverse datasets.
+- Expand HR chatbot intents and FAQ coverage.
+- Strengthen authentication, monitoring, and production deployment.
+- Add more comprehensive model monitoring and explainability.
+
+## Project Structure
+
+```text
+cortexhr/
+├── 03_Data/
+│   └── csv/
+├── 04_Validation_Vault/
+├── 05_Starter/
+├── api/
+│   ├── app/
+│   └── examples/
+├── docs/
+├── models/
+├── notebooks/
+├── reports/
+├── tests/
+├── anomaly.py
+├── payroll_anomaly.py
+├── anomaly_results.py
+├── nlu.py
+├── slots.py
+├── hr_client.py
+├── dialogue.py
+├── export_models.py
+├── run_all.py
+└── requirements.txt
+```
+
+## Project History
+
+The earlier **Phase 1 (Tasks 1–4)** covered workforce data auditing, feature engineering, attrition baselines, and attrition risk bands.
+
+That work is no longer part of the current Phase 2 working folder. It is preserved in Git history under the tag:
+
+```bash
+git checkout phase-1
+```
+
+The current working project focuses on **Phase 2 (Tasks 5–10): attendance and payroll anomaly detection, explainability, API development, HR intent classification, and conversational HR assistance.**
+
+---
+
+**Project:** CortexHR  
+**Organization:** Zenith Nova Technologies, part of Aura Workforce  
+**Developer:** Jeffy John Binu  
+**Repository:** https://github.com/jeffyjohnbinu/cortexhr  
+**Current Development Track:** Phase 2, Tasks 5–10  
+**Version Control:** Git / GitHub
