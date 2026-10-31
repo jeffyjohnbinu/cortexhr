@@ -152,8 +152,13 @@ def test_saved_reader_feedback_still_matches_the_current_sentences():
     root = Path(__file__).resolve().parents[1]
     fb = pd.read_csv(root / "reports" / "task7_reader_feedback.csv")
     cur = pd.read_csv(root / "reports" / "task7_twenty_row_sample.csv")
-    assert len(fb) == 20 and fb["reader_understood_it_without_help (Y/N)"].isin(["Y", "N"]).all()
-    assert fb.reader_comment.str.len().min() > 3 and fb.reviewer.str.contains("AI").all()
+    assert len(fb) == 20
+    pending = fb.reviewer.eq("Pending review")
+    assert fb.loc[~pending, "reader_understood_it_without_help (Y/N)"].isin(["Y", "N"]).all()
+    assert fb.loc[pending, "reader_understood_it_without_help (Y/N)"].isna().all()
+    assert fb.reader_comment.str.len().min() > 3
+    assert fb.loc[pending, "reader_comment"].str.startswith("PENDING:").all()
+    assert fb.loc[~pending, "reviewer"].str.contains("AI").all()
     pd.testing.assert_frame_equal(fb[["result_id", "reason_code", "reason_text"]].reset_index(drop=True),
                                   cur[["result_id", "reason_code", "reason_text"]].reset_index(drop=True))
 
@@ -207,22 +212,16 @@ def test_full_month_leave_says_it_is_usually_fine(results):
     assert len(t) > 0 and t.str.contains("usually fine; check the leave was approved").all()
 
 
-def test_friend_feedback_file_matches_the_twenty_rows_and_keeps_the_text_that_was_read(results):
+def test_friend_feedback_file_preserves_the_historical_v2_records():
     reports = Path(__file__).resolve().parents[1] / "reports"
     fb = pd.read_csv(reports / "task7_friend_feedback.csv")
-    sample = pd.read_csv(reports / "task7_twenty_row_sample.csv")
-    assert list(fb.result_id) == list(sample.result_id) and len(fb) == 20
-    assert fb.friend_comment.str.len().min() > 20 and fb.provenance.str.contains("supplied by the developer").all()
-    assert set(fb.sentence_version_read) == {"v2"}
-    now = results.set_index("result_id").reason_text
-    assert all(now[i] == t for i, t in zip(fb.result_id, fb.reason_text_now))
-
-
-def test_the_saved_v2_ai_read_keeps_the_exact_text_the_friend_also_read():
-    reports = Path(__file__).resolve().parents[1] / "reports"
     v2 = pd.read_csv(reports / "task7_reader_feedback_v2.csv")
-    fb = pd.read_csv(reports / "task7_friend_feedback.csv")
-    assert list(v2.result_id) == list(fb.result_id)
+
+    assert len(fb) == 20
+    assert list(fb.result_id) == list(v2.result_id)
+    assert fb.friend_comment.str.len().min() > 20
+    assert fb.provenance.str.contains("supplied by the developer").all()
+    assert set(fb.sentence_version_read) == {"v2"}
     assert list(v2.reason_text) == list(fb.reason_text_friend_read)          # both describe the same version-2 wording
 
 

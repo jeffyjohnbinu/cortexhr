@@ -1,36 +1,7 @@
-PHASE 2 CHECKS: three different results, kept apart
-(Updated 2026-10-31. The 80 and 116 results are NOT final results and were NOT produced by this update.)
-
-[A] EARLIER RECORDED RUN, kept exactly as found in this file (run_all.py output before Task 10; code state and date not recorded):
-    notebook 04_attendance_anomaly            OK   14.3s
-    notebook 06_payroll_anomaly               OK   12.3s
-    notebook 07_explain_flags                 OK   22.0s
-    export_models.py                 OK   11.4s
-    pytest: 80 passed, 1 warning in 68.85s (0:01:08)
-    total run time: 129s
-    -> 80 passed. It is older than the 116 figure and than the Task 10 code. Not re-run.
-
-[B] EARLIER RESULT recorded in the Task 10 handover (Tasks 6-9, full project): 116 passed, 1 warning.
-    -> Reported by the project owner; not re-run, not reproduced here.
-
-[C] FINAL TASK 10 FULL-SUITE RESULT (python -m pytest -q, required stack Python 3.10.x / FastAPI 0.140.0 / Pydantic 2.13.4 / pandas 2.3.3 / numpy 2.2.6 / scikit-learn 1.5.2):
-    NOT OBTAINED. The verification sandbox is Python 3.12.3 / pandas 3.0.2 / numpy 2.4.4 / scikit-learn 1.8.0 with no network and without pytest, FastAPI,
-    Pydantic, uvicorn and httpx, so the complete suite (including tests/test_api.py) could not be run. No number is given here because none was measured.
-    To produce it, in the required environment:   python -m pytest -q       (or python run_all.py, which rewrites this file with its own genuine summary)
-
-[D] WHAT WAS RUN INSTEAD (stand-in runner, NOT pytest, different library versions; details in reports/task10_test_results.txt):
-    Task 6-9 test files except test_api.py: 69 cases passed, 0 failed (anomaly 8, payroll 11, anomaly_results 28, official_files 3, nlu 19)
-    Task 10 tests/test_dialogue.py:         84 cases passed, 0 failed (13 of them fail when the permission check and pay guard are disabled)
-    Task 10 evidence generator (in-process, 12 dialogues / permission matrix / transcripts): 28/28, 57/57, refusal table 30/30
-    Not run: tests/test_api.py (33 functions, 6 new), real uvicorn mock service, real FastAPI /v1/chat.
-
-[E] USER-REPORTED WINDOWS RUNS after Task 10 (not produced or reproduced by this sandbox):
-    207 passed, 1 failed, 1 warning   (the failure was test_chat_answers_an_faq_question_with_intent_reply_and_source: fixed in tests/test_api.py)
-    205 passed, 3 failed              (208 collected; the three Task 7 / API failures; NOT reproduced, NOT fixed here; see docs/task10_summary.md "Final verification round")
-    A figure of '162 passed' was never produced by this sandbox.
-
-[F] STAND-IN RUNNER, 2026-10-31 (not pytest; Python 3.12.3 / pandas 3.0.2 / numpy 2.4.4 / scikit-learn 1.8.0):
-    209 cases passed, 0 failed (anomaly 8, payroll 11, anomaly_results 28, official_files 3, NLU 19, Task 10 dialogue 140)
-    Notebooks 04, 06, 07 re-executed from scratch: all reports byte-identical, Task 6 and Task 7 frozen hashes match.
-    Not run: tests/test_api.py, real uvicorn services. Final full-suite result on the required stack: NOT OBTAINED here.
-
+notebook 04_attendance_anomaly            OK   14.0s
+notebook 06_payroll_anomaly               OK   11.5s
+notebook 07_explain_flags                 OK   16.5s
+notebook 09_intent_classifier             OK   50.0s
+export_models.py                 OK    7.6s
+pytest: 263 passed, 1 warning in 49.78s
+total run time: 150s
