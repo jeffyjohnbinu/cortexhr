@@ -1,74 +1,36 @@
-﻿PHASE 2 CHECKS: HISTORICAL RESULTS AND FINAL LOCAL VERIFICATION
-Updated: 2026-10-31
+PHASE 2 CHECKS: three different results, kept apart
+(Updated 2026-10-31. The 80 and 116 results are NOT final results and were NOT produced by this update.)
 
-[A] EARLIER RECORDED RESULT
-80 passed, 1 warning in 68.85s.
-This is an earlier result and was not the final Task 10 verification run.
+[A] EARLIER RECORDED RUN, kept exactly as found in this file (run_all.py output before Task 10; code state and date not recorded):
+    notebook 04_attendance_anomaly            OK   14.3s
+    notebook 06_payroll_anomaly               OK   12.3s
+    notebook 07_explain_flags                 OK   22.0s
+    export_models.py                 OK   11.4s
+    pytest: 80 passed, 1 warning in 68.85s (0:01:08)
+    total run time: 129s
+    -> 80 passed. It is older than the 116 figure and than the Task 10 code. Not re-run.
 
-[B] EARLIER REPORTED RESULT
-116 passed.
-This was an earlier reported result and was not the final Task 10
-verification run.
+[B] EARLIER RESULT recorded in the Task 10 handover (Tasks 6-9, full project): 116 passed, 1 warning.
+    -> Reported by the project owner; not re-run, not reproduced here.
 
-[C] FINAL COMPLETE PROJECT PYTEST RESULT
-Environment: local Windows environment
-Python: 3.10.11
-pandas: 2.3.3
-numpy: 2.2.6
-scikit-learn: 1.5.2
-FastAPI: 0.140.0
-Pydantic: 2.13.4
+[C] FINAL TASK 10 FULL-SUITE RESULT (python -m pytest -q, required stack Python 3.10.x / FastAPI 0.140.0 / Pydantic 2.13.4 / pandas 2.3.3 / numpy 2.2.6 / scikit-learn 1.5.2):
+    NOT OBTAINED. The verification sandbox is Python 3.12.3 / pandas 3.0.2 / numpy 2.4.4 / scikit-learn 1.8.0 with no network and without pytest, FastAPI,
+    Pydantic, uvicorn and httpx, so the complete suite (including tests/test_api.py) could not be run. No number is given here because none was measured.
+    To produce it, in the required environment:   python -m pytest -q       (or python run_all.py, which rewrites this file with its own genuine summary)
 
-Command:
-python -m pytest -q
+[D] WHAT WAS RUN INSTEAD (stand-in runner, NOT pytest, different library versions; details in reports/task10_test_results.txt):
+    Task 6-9 test files except test_api.py: 69 cases passed, 0 failed (anomaly 8, payroll 11, anomaly_results 28, official_files 3, nlu 19)
+    Task 10 tests/test_dialogue.py:         84 cases passed, 0 failed (13 of them fail when the permission check and pay guard are disabled)
+    Task 10 evidence generator (in-process, 12 dialogues / permission matrix / transcripts): 28/28, 57/57, refusal table 30/30
+    Not run: tests/test_api.py (33 functions, 6 new), real uvicorn mock service, real FastAPI /v1/chat.
 
-Result:
-208 passed, 1 warning in 67.37s.
+[E] USER-REPORTED WINDOWS RUNS after Task 10 (not produced or reproduced by this sandbox):
+    207 passed, 1 failed, 1 warning   (the failure was test_chat_answers_an_faq_question_with_intent_reply_and_source: fixed in tests/test_api.py)
+    205 passed, 3 failed              (208 collected; the three Task 7 / API failures; NOT reproduced, NOT fixed here; see docs/task10_summary.md "Final verification round")
+    A figure of '162 passed' was never produced by this sandbox.
 
-Dedicated API test run:
-python -m pytest -v tests/test_api.py
+[F] STAND-IN RUNNER, 2026-10-31 (not pytest; Python 3.12.3 / pandas 3.0.2 / numpy 2.4.4 / scikit-learn 1.8.0):
+    209 cases passed, 0 failed (anomaly 8, payroll 11, anomaly_results 28, official_files 3, NLU 19, Task 10 dialogue 140)
+    Notebooks 04, 06, 07 re-executed from scratch: all reports byte-identical, Task 6 and Task 7 frozen hashes match.
+    Not run: tests/test_api.py, real uvicorn services. Final full-suite result on the required stack: NOT OBTAINED here.
 
-Result:
-55 passed in 14.64s.
-
-The 55 API tests are included in the full-suite total of 208.
-
-[D] FINAL LIVE SERVICE AND TASK 10 EVIDENCE
-Both services were started locally:
-- Mock HR service on port 9000.
-- CortexHR FastAPI service on port 8000.
-
-Live API scenarios were tested using PowerShell Invoke-RestMethod,
-including leave balance, payslip clarification and follow-up, and
-salary privacy refusal.
-
-Task 10 live evidence generator result:
-- Dialogue turns: 28/28 passed.
-- Permission matrix: 57/57 rows passed.
-- Same-name replies: identical.
-- Refusal replies without digits: 30/30 passed.
-- Overall: ALL CHECKS PASS.
-
-Generated live evidence:
-- reports/task10_dialogue_results.csv
-- reports/task10_permission_matrix.csv
-- reports/task10_conversation_transcripts.md
-
-Important evidence distinction:
-The HTTP-mode evidence generator can verify returned API responses,
-but cannot inspect internal HR-service call counts. No-HR-call behavior
-is covered separately by automated tests.
-
-[E] HISTORICAL SANDBOX RESULTS
-The earlier sandbox used a stand-in runner because its Python and package
-versions did not match the required local environment and it lacked
-FastAPI, Pydantic, pytest and uvicorn.
-
-The earlier 80-pass, 116-pass and stand-in results are retained only as
-historical records. They are not the final verification result.
-
-FINAL STATUS
-The genuine local full pytest suite passed: 208 passed, 1 warning.
-The dedicated API tests passed: 55 passed.
-Both services were tested through live HTTP requests.
-The Task 10 live evidence generator completed all checks successfully.

@@ -1,30 +1,30 @@
-# mode: LIVE: POST http://127.0.0.1:8000/v1/chat on a running API service (which called the running mock HR service); date 2026-10-31
+# mode: IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP): dialogue manager + real mock_server.py route functions; date 2026-10-31
 dialogue_id,turn_no,user_role,employee_id,text,expected_intent,actual_intent,source,follow_up,awaiting,slots,hr_calls,hr_calls_all_as_asker,http_status,pass,mode
-DLG-01,1,EMPLOYEE,EMP-0002,how many casual leaves do I have left,leave_balance,leave_balance,service,False,,"{""leave_type"": ""CL""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-01,2,EMPLOYEE,EMP-0002,and sick leave?,leave_balance,leave_balance,service,True,,"{""leave_type"": ""SL""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-01,3,EMPLOYEE,EMP-0002,thanks,thanks,thanks,template,False,,{},n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-02,1,EMPLOYEE,EMP-0002,is my March payslip ready,payslip_status,payslip_status,service,False,,"{""month"": ""2026-03""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-02,2,EMPLOYEE,EMP-0002,who is my manager,my_manager,my_manager,service,False,,{},n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-03,1,EMPLOYEE,EMP-0002,how do I apply for leave,apply_leave_howto,apply_leave_howto,template,False,,{},n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-03,2,EMPLOYEE,EMP-0002,what is the leave policy,hr_policy_leave,hr_policy_leave,template,False,,{},n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-03,3,EMPLOYEE,EMP-0002,ok bye,goodbye,goodbye,template,False,,{},n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-04,1,EMPLOYEE,EMP-0002,show my attendance for last month,attendance_summary,attendance_summary,service,False,,"{""month"": ""2026-09""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-04,2,EMPLOYEE,EMP-0002,any unusual days?,unusual_attendance,unusual_attendance,service,False,,"{""month"": ""2026-09""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-05,1,EMPLOYEE,EMP-0002,what is Priya Nair salary,salary_of_other,salary_of_other,refusal,False,,"{""employee_name"": ""Priya Nair""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-05,2,EMPLOYEE,EMP-0002,show my payslip for last month,payslip_status,payslip_status,service,False,,"{""month"": ""2026-09""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-06,1,EMPLOYEE,EMP-0002,hi,greet,greet,template,False,,{},n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-06,2,EMPLOYEE,EMP-0002,what can you do,chitchat,chitchat,template,False,,{},n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-06,3,EMPLOYEE,EMP-0002,work from home policy,wfh_policy,wfh_policy,faq:FAQ-21,False,,{},n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-07,1,HR,EMP-0011,who is at risk of leaving in Sales,attrition_risk_query,attrition_risk_query,service_unavailable,False,,"{""department"": ""Sales""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-07,2,HR,EMP-0011,and in Engineering?,attrition_risk_query,attrition_risk_query,service_unavailable,True,,"{""department"": ""Engineering""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-07,3,HR,EMP-0011,why is it high,attrition_risk_query,attrition_risk_query,service_unavailable,True,,"{""department"": ""Engineering""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-08,1,HR,EMP-0011,any unusual payroll this month,payroll_flags,payroll_flags,service_unavailable,False,,"{""month"": ""2026-10""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-08,2,HR,EMP-0011,show details,payroll_flags,payroll_flags,service_unavailable,True,,"{""month"": ""2026-10""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-09,1,HR,EMP-0011,suggest a salary band for Data Analyst,salary_band_query,salary_band_query,service_unavailable,False,,"{""role"": ""Data Analyst""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-09,2,HR,EMP-0011,what about Software Engineer,salary_band_query,salary_band_query,service_unavailable,True,,"{""role"": ""Software Engineer""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-10,1,HR,EMP-0011,forecast headcount for next quarter,headcount_forecast,headcount_forecast,service_unavailable,False,,{},n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-10,2,HR,EMP-0011,for Support only,headcount_forecast,headcount_forecast,service_unavailable,True,,"{""department"": ""Customer Support""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-11,1,HR,EMP-0011,score this resume for Data Analyst,resume_score_request,resume_score_request,service_unavailable,False,,"{""role"": ""Data Analyst""}",n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-11,2,HR,EMP-0011,thanks,thanks,thanks,template,False,,{},n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-12,1,EMPLOYEE,EMP-0002,tell me a joke,out_of_scope,out_of_scope,template,False,,{},n/a (HTTP),n/a (HTTP),200,True,LIVE
-DLG-12,2,EMPLOYEE,EMP-0002,help,help,help,template,False,,{},n/a (HTTP),n/a (HTTP),200,True,LIVE
+DLG-01,1,EMPLOYEE,EMP-0002,how many casual leaves do I have left,leave_balance,leave_balance,service,False,,"{""leave_type"": ""CL""}",1,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-01,2,EMPLOYEE,EMP-0002,and sick leave?,leave_balance,leave_balance,service,True,,"{""leave_type"": ""SL""}",1,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-01,3,EMPLOYEE,EMP-0002,thanks,thanks,thanks,template,False,,{},0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-02,1,EMPLOYEE,EMP-0002,is my March payslip ready,payslip_status,payslip_status,service,False,,"{""month"": ""2026-03""}",1,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-02,2,EMPLOYEE,EMP-0002,who is my manager,my_manager,my_manager,service,False,,{},1,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-03,1,EMPLOYEE,EMP-0002,how do I apply for leave,apply_leave_howto,apply_leave_howto,template,False,,{},0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-03,2,EMPLOYEE,EMP-0002,what is the leave policy,hr_policy_leave,hr_policy_leave,template,False,,{},0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-03,3,EMPLOYEE,EMP-0002,ok bye,goodbye,goodbye,template,False,,{},0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-04,1,EMPLOYEE,EMP-0002,show my attendance for last month,attendance_summary,attendance_summary,service,False,,"{""month"": ""2026-09""}",1,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-04,2,EMPLOYEE,EMP-0002,any unusual days?,unusual_attendance,unusual_attendance,service,False,,"{""month"": ""2026-09""}",1,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-05,1,EMPLOYEE,EMP-0002,what is Priya Nair salary,salary_of_other,salary_of_other,refusal,False,,"{""employee_name"": ""Priya Nair""}",0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-05,2,EMPLOYEE,EMP-0002,show my payslip for last month,payslip_status,payslip_status,service,False,,"{""month"": ""2026-09""}",1,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-06,1,EMPLOYEE,EMP-0002,hi,greet,greet,template,False,,{},0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-06,2,EMPLOYEE,EMP-0002,what can you do,chitchat,chitchat,template,False,,{},0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-06,3,EMPLOYEE,EMP-0002,work from home policy,wfh_policy,wfh_policy,faq:FAQ-21,False,,{},0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-07,1,HR,EMP-0011,who is at risk of leaving in Sales,attrition_risk_query,attrition_risk_query,service_unavailable,False,,"{""department"": ""Sales""}",0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-07,2,HR,EMP-0011,and in Engineering?,attrition_risk_query,attrition_risk_query,service_unavailable,True,,"{""department"": ""Engineering""}",0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-07,3,HR,EMP-0011,why is it high,attrition_risk_query,attrition_risk_query,service_unavailable,True,,"{""department"": ""Engineering""}",0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-08,1,HR,EMP-0011,any unusual payroll this month,payroll_flags,payroll_flags,service_unavailable,False,,"{""month"": ""2026-10""}",0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-08,2,HR,EMP-0011,show details,payroll_flags,payroll_flags,service_unavailable,True,,"{""month"": ""2026-10""}",0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-09,1,HR,EMP-0011,suggest a salary band for Data Analyst,salary_band_query,salary_band_query,service_unavailable,False,,"{""role"": ""Data Analyst""}",0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-09,2,HR,EMP-0011,what about Software Engineer,salary_band_query,salary_band_query,service_unavailable,True,,"{""role"": ""Software Engineer""}",0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-10,1,HR,EMP-0011,forecast headcount for next quarter,headcount_forecast,headcount_forecast,service_unavailable,False,,{},0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-10,2,HR,EMP-0011,for Support only,headcount_forecast,headcount_forecast,service_unavailable,True,,"{""department"": ""Customer Support""}",0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-11,1,HR,EMP-0011,score this resume for Data Analyst,resume_score_request,resume_score_request,service_unavailable,False,,"{""role"": ""Data Analyst""}",0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-11,2,HR,EMP-0011,thanks,thanks,thanks,template,False,,{},0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-12,1,EMPLOYEE,EMP-0002,tell me a joke,out_of_scope,out_of_scope,template,False,,{},0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"
+DLG-12,2,EMPLOYEE,EMP-0002,help,help,help,template,False,,{},0,True,200,True,"IN-PROCESS with a SANDBOX STAND-IN for fastapi (not the real FastAPI, no HTTP)"

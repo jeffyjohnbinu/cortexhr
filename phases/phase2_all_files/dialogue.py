@@ -169,6 +169,14 @@ class Identity:
     problem: Optional[str] = None            # None | "unknown_user" | "role_mismatch"
 
 
+def rule_text(message: str) -> str:
+    """The cleaned message for the matching rules (greeting list, 'why', 'and ...', 'for ... only'). nlu.clean_text keeps apostrophes because
+    of words like "don't", so a message wrapped in quote marks ('hi', 'show details') would keep them glued to its first and last word and
+    miss every rule. An apostrophe that is not between two letters is punctuation here and is dropped."""
+    t = re.sub(r"(?<![a-z0-9])'+|'+(?![a-z0-9])", " ", nlu.clean_text(message))
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def _n(x: Any) -> str:
     try:
         f = float(x)
@@ -215,7 +223,7 @@ class DialogueManager:
         sess.turns += 1
         r = self.bot.reply(message)
         new = S.extract_slots(message, today)
-        cleaned = nlu.clean_text(message)
+        cleaned = rule_text(message)
 
         # 1. Pay of other people: refused for everybody, whatever the classifier thinks. Same text every time, so the reply never
         #    reveals whether a name exists, is shared by two people, or who they are.
@@ -271,21 +279,21 @@ class DialogueManager:
     def _data_turn(self, sess: Session, spec: Spec, who: Identity, new: dict, base: dict, conf: float, follow_up: bool, r: nlu.Reply, today: date) -> dict:
         intent = spec.intent
         accepts = INTENT_SLOTS.get(intent, [])
-        slots = {**base, **{k: v for k, v in new.items() if k in accepts}}
+        slots = {k: v for k, v in {**base, **new}.items() if k in accepts}          # only slots this intent understands: nothing from another question leaks in
         sess.pending = None
 
         # permissions first: do not even ask clarifying questions about data this person may not see
         if spec.requires_login and who.problem:
-            sess.last_intent = intent
+            sess.last_intent, sess.slots = intent, {}
             text = ("I could not verify your employee ID, so I cannot look up personal HR data." if who.problem == "unknown_user"
                     else "The role in this request does not match your account, so I did not process it.")
             return self._out(intent, text, {}, conf, "refusal")
         if spec.allowed is not None and who.role not in spec.allowed:
-            sess.last_intent = intent
+            sess.last_intent, sess.slots = intent, {}
             who_may = " or ".join(ROLE_NAME[x] for x in ("EMPLOYEE", "HR", "ADMIN") if x in spec.allowed)
             return self._out(intent, f"Sorry, {nlu.TOPIC.get(intent, 'that')} is only available to {who_may}. If you need it, please contact HR at {nlu.HR_CONTACT}.", {}, conf, "forbidden", False, None, follow_up)
         if spec.requires_login and not who.employee:
-            sess.last_intent = intent
+            sess.last_intent, sess.slots = intent, {}
             return self._out(intent, nlu.DATA_REPLY.format(topic=nlu.TOPIC.get(intent, "that")), {}, conf, "needs_data", False, None, follow_up)
 
         # slots: remembered month first, then ask
@@ -293,7 +301,7 @@ class DialogueManager:
             slots["month"] = sess.month
         need = REQUIRED_SLOT.get(intent)
         if need and need not in slots:
-            sess.pending, sess.pending_slots, sess.tries, sess.last_intent = intent, slots, 0, intent
+            sess.pending, sess.pending_slots, sess.tries, sess.last_intent, sess.slots = intent, slots, 0, intent, dict(slots)
             return self._out(intent, QUESTION[(intent, need)], slots, conf, "clarify", False, need, follow_up)
 
         reply, source = self._answer(spec, slots, who, today)

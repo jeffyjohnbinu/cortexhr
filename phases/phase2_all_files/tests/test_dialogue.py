@@ -360,3 +360,63 @@ def test_permissions_are_read_from_the_reply_table(mgr, data):
     assert mgr.specs["greet"].allowed is None and mgr.specs["salary_of_other"].kind == "refuse"
     assert mgr.specs["payslip_status"].path == "/api/v1/payslips/me/{month}" and mgr.specs["leave_balance"].query == {"employee": "me"}
     assert mgr.specs["holiday_list"].requires_login is False
+
+
+# ---------------------------------------------------------------- stray punctuation and session state (found during the final verification)
+WRAPPERS = ["{}", "'{}'", '"{}"', "({})", "{}?!", "...{}", "  {}  ", "{}.", "'{}"]
+
+
+@pytest.mark.parametrize("wrap", WRAPPERS)
+def test_punctuation_around_a_follow_up_does_not_change_its_meaning(mgr, users, wrap):
+    e = users["EMPLOYEE"]
+    sid = "pf-" + str(abs(hash(wrap)))
+    ask(mgr, sid, "how many casual leaves do I have left", emp=e)
+    out = ask(mgr, sid, wrap.format("and sick leave"), emp=e)
+    assert out["intent"] == "leave_balance" and out["follow_up"] is True and out["slots"] == {"leave_type": "SL"}
+
+
+@pytest.mark.parametrize("wrap", WRAPPERS)
+@pytest.mark.parametrize("phrase", ["show details", "why is it high", "why"])
+def test_punctuation_around_a_show_details_follow_up_still_means_the_same_question(mgr, users, wrap, phrase):
+    sid = "pa-" + str(abs(hash((wrap, phrase))))
+    ask(mgr, sid, "who is at risk of leaving in Sales", "HR", users["HR"])
+    out = ask(mgr, sid, wrap.format(phrase), "HR", users["HR"])
+    assert out["intent"] == "attrition_risk_query" and out["follow_up"] is True and out["slots"] == {"department": "Sales"} and out["source"] != "clarify"
+
+
+@pytest.mark.parametrize("wrap", WRAPPERS)
+def test_a_greeting_in_quote_marks_is_still_a_greeting(mgr, hr, users, wrap):
+    out, calls = calls_during(hr, lambda: ask(mgr, "pg-" + str(abs(hash(wrap))), wrap.format("hi"), emp=users["EMPLOYEE"]))
+    assert out["intent"] == "greet" and calls == []
+
+
+@pytest.mark.parametrize("text", ["?", "...", "'", "''", "-", "?!?!", "\"\"", "( )"])
+def test_a_message_of_only_punctuation_gets_the_fallback_and_no_data_call(mgr, hr, users, text):
+    e = users["EMPLOYEE"]
+    ask(mgr, "po-" + str(abs(hash(text))), "how many casual leaves do I have left", emp=e)          # a data question first, so a follow-up guess would be possible
+    out, calls = calls_during(hr, lambda: ask(mgr, "po-" + str(abs(hash(text))), text, emp=e))
+    assert out["fallback"] is True and out["follow_up"] is False and calls == []
+
+
+def test_rule_text_drops_quote_marks_but_keeps_apostrophes_inside_words():
+    assert dialogue.rule_text("'Show details'") == "show details" and dialogue.rule_text("\"don't\" go") == "don't go" and dialogue.rule_text("'?'") == ""
+
+
+def test_a_slot_from_one_question_never_leaks_into_another_after_a_refused_turn(mgr, users):
+    """The same person first asks as an employee (the HR question is refused), then sends the HR role. 'sick leave' belongs to the leave
+    question and must not appear in the attrition question."""
+    h = users["HR"]
+    ask(mgr, "leak1", "how many casual leaves do I have left", "EMPLOYEE", h)
+    ask(mgr, "leak1", "and sick leave?", "EMPLOYEE", h)
+    assert ask(mgr, "leak1", "who is at risk of leaving in Sales", "EMPLOYEE", h)["source"] == "forbidden"
+    out = ask(mgr, "leak1", "and in Engineering?", "HR", h)
+    assert out["intent"] == "attrition_risk_query" and out["slots"] == {"department": "Engineering"}
+
+
+def test_what_the_session_remembers_is_only_what_the_last_turn_resolved(mgr, users):
+    e = users["EMPLOYEE"]
+    ask(mgr, "mem1", "how many casual leaves do I have left", emp=e)
+    ask(mgr, "mem1", "and sick leave?", emp=e)
+    ask(mgr, "mem1", "show my payslip", emp=e)                                    # asks 'which month?' and is waiting
+    s = mgr.store.get("mem1", e)
+    assert s.pending == "payslip_status" and s.slots == {} and s.last_intent == "payslip_status"

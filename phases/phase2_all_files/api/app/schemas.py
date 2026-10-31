@@ -137,3 +137,4 @@ class ChatOut(BaseModel):
     model_version: str
     awaiting: Optional[str] = None  # Task 10: the slot the bot is asking for ('month' ...) when source == "clarify"
     follow_up: bool = False         # Task 10: True when the bot used the previous question to understand this one
+
