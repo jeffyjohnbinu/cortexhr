@@ -151,7 +151,7 @@ python -m pytest -q tests/test_dialogue.py
 
 ```mermaid
 flowchart TD
-    A["HR Workforce Data"] --> B["Data Processing and Feature Preparation"]
+    A["CortexHR Workforce Data"] --> B["Data Processing and Feature Preparation"]
 
     B --> C["Task 5: Attendance Anomaly Detection"]
     B --> D["Task 6: Payroll Anomaly Detection"]
@@ -160,18 +160,28 @@ flowchart TD
     D --> E
 
     E --> F["Reason Codes and Financial Exposure"]
-
     F --> G["Task 8: FastAPI Anomaly Service"]
 
-    H["Employee HR Messages"] --> I["Task 9: TF-IDF and Intent Classifier"]
-    I --> J["Task 10: Dialogue and Slot Management"]
+    H["Employee HR Messages"] --> I["Task 9: Intent Classification"]
+    I --> J["Task 10: Dialogue Management and Slot Filling"]
 
-    K["Mock HR Services"] <--> J
-    L["Conversation Memory and Role Permissions"] <--> J
+    K["Conversation Memory"] <--> J
+    L["Role-Based Permissions"] <--> J
+    M["Mock HR Services"] <--> J
 
-    J --> M["HR Chatbot Responses"]
-    G --> N["API Responses"]
+    G --> N["CortexHR API Layer"]
+    J --> N
+
+    N --> O["HR Teams and Employees"]
+    O --> P["Anomaly Results and HR Assistant Responses"]
 ```
+
+The architecture combines two core workflows under one CortexHR system:
+
+- **Workforce analytics:** Detects attendance and payroll anomalies, generates explanations, and exposes results through the FastAPI service.
+- **Conversational HR assistance:** Classifies employee queries, manages dialogue context, applies access permissions, and interacts with mock HR services.
+
+Both workflows are exposed through the CortexHR API layer.
 
 ## How I Verified It Works
 
