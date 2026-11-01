@@ -14,7 +14,7 @@ The system is designed as a locally runnable prototype using project datasets an
 
 - **Development phase:** Phase 2, Tasks 5–10
 - **API deployment:** Local development only
-- **Automated tests:** 263 passed, 1 warning
+- **Automated tests:** 263 passed, 1 non-blocking warning
 - **Full pipeline:** All configured notebooks and model export completed successfully
 - **Live production deployment:** Not currently deployed
 
@@ -31,7 +31,7 @@ The system is designed as a locally runnable prototype using project datasets an
 - Identifies unusual payroll records and payment inconsistencies.
 - Uses rule-based checks for known payroll problems.
 - Combines deterministic rules with Isolation Forest anomaly detection.
-- Supports the identification of negative net pay, duplicate records, and other suspicious payroll patterns.
+- Supports identification of negative net pay, duplicate records, and other suspicious payroll patterns.
 
 ### 3. Explainable Anomaly Results
 
@@ -84,6 +84,7 @@ Implemented capabilities include:
 - Role-based access control.
 - Permission checks for restricted HR information.
 - Fallback responses when a request cannot be confidently handled.
+- Controlled retrieval of employee-specific HR information.
 
 The system is designed to demonstrate controlled HR conversations rather than unrestricted access to employee information.
 
@@ -220,12 +221,12 @@ This exports the trained anomaly detection and intent classification models into
 
 Use compatible dependency versions when regenerating or loading saved models.
 
-### 6. Start and verify the API
+### 6. Start and verify the CortexHR API
 
 Start the API from the `phase2_all_files` project directory:
 
 ```bash
-uvicorn api.app.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn api.app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Wait until the terminal displays a message similar to:
@@ -234,11 +235,11 @@ Wait until the terminal displays a message similar to:
 Uvicorn running on http://127.0.0.1:8000
 ```
 
-**Keep this first terminal window open while the API is running. Do not press `Ctrl+C` until API verification is complete.**
+Keep this terminal window open while the API is running.
 
 #### Open the API documentation
 
-While the server is running, open the following address in your web browser:
+Open the following address in your web browser:
 
 http://127.0.0.1:8000/docs
 
@@ -246,17 +247,49 @@ The Swagger UI provides interactive API documentation and allows you to inspect 
 
 #### Check API health
 
-**Important:** The Uvicorn server occupies the terminal in which it was started. To run the health-check command, open a **second Command Prompt or terminal window**. Do not stop the running API server.
+Open a second Command Prompt or terminal window. Do not stop the running API server.
 
-In the second terminal, navigate to the Phase 2 project directory.
-
-**Windows (Command Prompt):**
+Run:
 
 ```cmd
-cd /d "C:\path\to\cortexhr\phases\phase2_all_files"
+curl http://127.0.0.1:8000/v1/health
 ```
 
-Replace the example path with the actual location where you cloned the repository.
+A successful response should contain:
+
+```json
+{
+  "status": "ok",
+  "service": "cortexhr",
+  "models": {
+    "attendance": "iforest-rules-attendance-1.0",
+    "payroll": "iforest-rules-payroll-1.0",
+    "chat": "tfidf-lr-intent-1.0"
+  },
+  "max_batch_rows": 1000
+}
+```
+
+The response confirms that the API is running and reports the loaded model identifiers and maximum batch size.
+
+### 7. Start the Mock HR Service (Required for Task 10)
+
+The conversational HR assistant uses a separate Mock HR Service to retrieve employee-specific information, including:
+
+- Employee details.
+- Leave balances.
+- Leave requests.
+- Payslips.
+- Attendance summaries.
+- Holiday information.
+
+**Both the CortexHR API and Mock HR Service must be running simultaneously for employee-specific chatbot interactions.**
+
+#### Start the Mock HR Service
+
+Keep the CortexHR API running in its first terminal.
+
+Open another terminal window from the `phase2_all_files` project directory.
 
 Activate the existing virtual environment:
 
@@ -264,26 +297,111 @@ Activate the existing virtual environment:
 .venv\Scripts\activate
 ```
 
-Run the health check:
+Navigate to the mock service directory:
 
 ```cmd
-curl http://127.0.0.1:8000/v1/health
+cd 05_Starter\mock_services
 ```
 
-A successful response should contain a status similar to:
+Start the service:
+
+```cmd
+python -m uvicorn mock_server:app --host 127.0.0.1 --port 9000
+```
+
+Wait until the terminal displays:
+
+```text
+Uvicorn running on http://127.0.0.1:9000
+```
+
+Keep this terminal open while testing chatbot interactions.
+
+#### Verify the Mock HR Service
+
+Open another terminal window and run:
+
+```cmd
+curl -H "X-Demo-User: EMP-0002" http://127.0.0.1:9000/api/v1/leave/balance
+```
+
+A successful response should contain employee leave information, including:
+
+- Employee ID.
+- Casual leave entitlement and balance.
+- Sick leave entitlement and balance.
+- Earned leave balance.
+- Pending leave days.
+
+Use a valid employee ID from:
+
+`05_Starter/mock_services/mock_data/demo_users.csv`
+
+The mock service uses demo employee records and does not connect to a real HR database.
+
+#### Service Addresses
+
+| Service | Address |
+|---|---|
+| CortexHR API | `http://127.0.0.1:8000` |
+| Mock HR Service | `http://127.0.0.1:9000` |
+| Swagger API Documentation | `http://127.0.0.1:8000/docs` |
+| CortexHR Health Check | `http://127.0.0.1:8000/v1/health` |
+
+**Important troubleshooting note:**
+
+If employee-specific chatbot requests return a `service_error`, check that:
+
+1. The CortexHR API is running on port `8000`.
+2. The Mock HR Service is running on port `9000`.
+3. Both services remain active while testing.
+4. The employee ID is valid in the mock employee data.
+5. The configured mock-service connection is accessible from the CortexHR API.
+
+If the Mock HR Service is unavailable, employee-specific HR lookups may fail even when the intent classifier correctly identifies the user's request.
+
+### 8. Test the HR Chatbot
+
+Once both services are running, open:
+
+http://127.0.0.1:8000/docs
+
+Find the `POST /v1/chat` endpoint.
+
+An example employee request is:
 
 ```json
 {
-  "status": "ok",
-  "service": "cortexhr"
+  "message": "How many leave days do I have remaining?",
+  "session_id": "phase2-hr-conversation-01",
+  "user_role": "EMPLOYEE",
+  "employee_id": "EMP-0002"
 }
 ```
 
-The response also reports the loaded model identifiers and maximum batch size.
+Use an employee ID available in the mock HR data.
 
-After completing the API checks, return to the first terminal and press `Ctrl+C` to stop the server.
+A successful response may look like:
 
-### 7. Run automated tests
+```json
+{
+  "intent": "leave_balance",
+  "reply": "You have 12 CL, 12 SL and 30 EL days left.",
+  "slots": {},
+  "confidence": 0.921,
+  "source": "service",
+  "fallback": false,
+  "model_version": "tfidf-lr-intent-1.0",
+  "awaiting": null,
+  "follow_up": false
+}
+```
+
+The response demonstrates intent recognition and retrieval of employee-specific information from the mock HR service.
+
+The chatbot also supports confidence-based fallback and permission checks for restricted information.
+
+### 9. Run automated tests
 
 Run the complete test suite from the `phase2_all_files` directory:
 
@@ -318,6 +436,7 @@ The application exposes endpoints for health checks, anomaly detection, and conv
 | `/v1/anomaly/payroll` | POST | Payroll anomaly analysis |
 | `/v1/anomaly/attendance/batch` | POST | Batch attendance analysis |
 | `/v1/anomaly/payroll/batch` | POST | Batch payroll analysis |
+| `/v1/attrition/risk/{employee_id}` | GET | Employee attrition risk lookup |
 | `/v1/chat` | POST | HR chatbot interaction |
 
 Interactive request and response schemas are available through `/docs`.
@@ -338,8 +457,7 @@ The project includes automated tests, model evaluation outputs, API checks, and 
 | Dialogue management | Session memory, follow-up handling, and slot-filling tests |
 | Access control | Role-based permission and restricted-information tests |
 | Complete project | 263 automated tests passed, 1 non-blocking warning in the recorded local verification |
-
-Additional evidence is available in the `docs/`, `reports/`, and `tests/` directories.
+| Mock HR integration | Successful employee-specific leave-balance lookup through the chatbot |
 
 ### Chatbot Evaluation
 
@@ -352,7 +470,17 @@ The intent classifier's reported evaluation results are:
 | Training messages | 858 |
 | Intent categories | 33 |
 
+The chatbot was also tested with the Mock HR Service. A successful employee leave-balance request returned:
+
+- Intent: `leave_balance`
+- Confidence: `0.921`
+- Source: `service`
+- Fallback: `false`
+- Retrieved leave balances: 12 CL, 12 SL and 30 EL days.
+
 The dialogue system also includes recorded conversation examples and permission-validation evidence.
+
+Additional evidence is available in the `docs/`, `reports/`, and `tests/` directories.
 
 ## Limitations
 
@@ -383,6 +511,9 @@ phase2_all_files/
 │   └── csv/
 ├── 04_Validation_Vault/
 ├── 05_Starter/
+│   └── mock_services/
+│       ├── mock_data/
+│       └── mock_server.py
 ├── api/
 │   ├── app/
 │   └── examples/
@@ -446,6 +577,7 @@ The second phase extended the project with:
 - Conversational HR assistant development.
 - Session memory and slot filling.
 - Role-based access control.
+- Mock HR service integration.
 - Automated testing and model export.
 
 Phase 2 represents the transition from the initial workforce analytics foundation to an integrated analytics and conversational HR prototype.
@@ -455,6 +587,8 @@ Phase 2 represents the transition from the initial workforce analytics foundatio
 **GitHub:** https://github.com/jeffyjohnbinu/cortexhr
 
 **Current development branch:** `main`
+
+**Phase 2 Git tag:** `phase-2`
 
 ---
 
