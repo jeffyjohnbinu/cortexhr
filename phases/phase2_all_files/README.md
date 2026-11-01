@@ -234,15 +234,13 @@ Wait until the terminal displays a message similar to:
 Uvicorn running on http://127.0.0.1:8000
 ```
 
-**Keep this terminal window open while the API is running. Do not press `Ctrl+C` until API verification is complete.**
+**Keep this first terminal window open while the API is running. Do not press `Ctrl+C` until API verification is complete.**
 
 #### Open the API documentation
 
 While the server is running, open the following address in your web browser:
 
-```text
 http://127.0.0.1:8000/docs
-```
 
 The Swagger UI provides interactive API documentation and allows you to inspect and test the available endpoints.
 
@@ -250,7 +248,9 @@ The Swagger UI provides interactive API documentation and allows you to inspect 
 
 **Important:** The Uvicorn server occupies the terminal in which it was started. To run the health-check command, open a **second Command Prompt or terminal window**. Do not stop the running API server.
 
-In the second terminal, navigate to the Phase 2 project directory:
+In the second terminal, navigate to the Phase 2 project directory.
+
+**Windows (Command Prompt):**
 
 ```cmd
 cd /d "C:\path\to\cortexhr\phases\phase2_all_files"
@@ -270,7 +270,16 @@ Run the health check:
 curl http://127.0.0.1:8000/v1/health
 ```
 
-A successful response confirms that the API is reachable and its health endpoint is responding.
+A successful response should contain a status similar to:
+
+```json
+{
+  "status": "ok",
+  "service": "cortexhr"
+}
+```
+
+The response also reports the loaded model identifiers and maximum batch size.
 
 After completing the API checks, return to the first terminal and press `Ctrl+C` to stop the server.
 
