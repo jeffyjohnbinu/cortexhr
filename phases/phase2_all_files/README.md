@@ -173,11 +173,18 @@ cd phases/phase2_all_files
 
 ### 2. Create a virtual environment
 
-**Windows:**
+**Windows (Command Prompt):**
+
+```cmd
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+**Windows (PowerShell):**
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\Activate.ps1
 ```
 
 **macOS/Linux:**
@@ -213,27 +220,63 @@ This exports the trained anomaly detection and intent classification models into
 
 Use compatible dependency versions when regenerating or loading saved models.
 
-### 6. Start the API
+### 6. Start and verify the API
+
+Start the API from the `phase2_all_files` project directory:
 
 ```bash
 uvicorn api.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open the interactive API documentation:
+Wait until the terminal displays a message similar to:
+
+```text
+Uvicorn running on http://127.0.0.1:8000
+```
+
+**Keep this terminal window open while the API is running. Do not press `Ctrl+C` until API verification is complete.**
+
+#### Open the API documentation
+
+While the server is running, open the following address in your web browser:
 
 ```text
 http://127.0.0.1:8000/docs
 ```
 
-Check API health:
+The Swagger UI provides interactive API documentation and allows you to inspect and test the available endpoints.
 
-```bash
+#### Check API health
+
+**Important:** The Uvicorn server occupies the terminal in which it was started. To run the health-check command, open a **second Command Prompt or terminal window**. Do not stop the running API server.
+
+In the second terminal, navigate to the Phase 2 project directory:
+
+```cmd
+cd /d "C:\path\to\cortexhr\phases\phase2_all_files"
+```
+
+Replace the example path with the actual location where you cloned the repository.
+
+Activate the existing virtual environment:
+
+```cmd
+.venv\Scripts\activate
+```
+
+Run the health check:
+
+```cmd
 curl http://127.0.0.1:8000/v1/health
 ```
 
+A successful response confirms that the API is reachable and its health endpoint is responding.
+
+After completing the API checks, return to the first terminal and press `Ctrl+C` to stop the server.
+
 ### 7. Run automated tests
 
-Run the complete test suite:
+Run the complete test suite from the `phase2_all_files` directory:
 
 ```bash
 python -m pytest -q
