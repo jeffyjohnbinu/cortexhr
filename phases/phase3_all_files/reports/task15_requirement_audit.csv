@@ -1,9 +1,0 @@
-requirement,result,where
-Compared with the simple 'average by role' baseline,"MAE 53,473 against 115,413; R2 0.9824 against 0.9268; also against an inflation-corrected baseline (MAE 55,170)","reports/task15_model_comparison.csv, task15_paired_gains.csv"
-"Linear model, then gradient boosting, same folds",boosting is worse (paired MAE difference with 95% interval in task15_paired_gains.csv); the linear model is kept,"reports/task15_model_comparison.csv, task15_out_of_time.csv"
-MAE and R2 reported,"out-of-fold and out-of-time, for every model","reports/task15_model_comparison.csv, task15_out_of_time.csv"
-Job-related inputs chosen,"band, inflation index, experience, level; the rest tested and left out with a reason","reports/task15_feature_decisions.csv, pay_model.EXCLUDED"
-Gaps by gender and by career gap with group_gap(),"gap in recommended mid: gender 0.02 points, career gap 0.02 points (bias-copy variant: 1.99 for career gap)","reports/task15_fairness_gaps.csv, task15_fairness_groups.csv"
-"Output is a range, not one number",recommended_low / recommended_mid / recommended_high; about 80% of offers fall inside (checked out of fold and out of time),"reports/task15_oof_recommendations.csv, task15_band_coverage.csv"
-Gap explained and what changed,"history gap measured, career break left out, remaining history gap stated",docs/task15_pay_bands_report.md
-Limits written down,history is not truth; leftover gender effect; existing pay unchanged; experience tracks age; groups of 60 too small,docs/task15_pay_bands_report.md

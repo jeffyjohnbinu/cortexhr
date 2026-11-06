@@ -1,6 +1,0 @@
-check,result
-"protected item left in scoring text (of 185 resumes): name, e-mail, city, tier, employer, degree",0.0
-largest score change after swapping every employer and degree,0.0
-largest score change when the resumes' skills column is deleted or filled with nonsense,0.0
-"largest score change after swapping name, e-mail, city, college tier",0.0
-largest score gap inside the 25 bias-twin pairs,0.0

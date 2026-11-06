@@ -1,5 +1,0 @@
-requirement,result,where
-Compared on the same folds,"every model uses the Task 3 fold definition (seed 42, provisional); fold assignment frozen in reports/task13_folds.csv",reports/task13_folds.csv
-"Gain is real, or the lack of it is explained","default vs LR ROC-AUC gain +0.0040, 95% CI [-0.0197, +0.0278]; nested tuned +0.0063; real by the pre-stated rule: False","reports/task13_gain_test.csv, docs/task13_attrition_v2_report.md"
-Tuning log kept,"24 candidates logged, nested selection logged","reports/task13_tuning_log.csv, task13_nested_selection.csv"
-Model is saved with a version,attrition-v2: models/attrition-v2/model.joblib + metadata.json,models/attrition-v2/

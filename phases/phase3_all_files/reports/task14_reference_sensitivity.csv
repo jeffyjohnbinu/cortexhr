@@ -1,3 +1,0 @@
-reported reference,reference,same #1 reason,mean overlap of the 3 reasons (Jaccard),all 3 reasons identical,most common #1 reason
-scoring (the 430),"training rows (all 2,383)",0.7232558139534884,0.5530232558139535,0.13953488372093023,engagement
-scoring (the 430),"path-dependent (shap library, no background)",0.7209302325581395,0.5530232558139535,0.13953488372093023,engagement

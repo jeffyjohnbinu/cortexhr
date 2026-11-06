@@ -1,4 +1,0 @@
-# Needed from Task 14 onward. shap (Task 14) and statsmodels (Task 15) are used and tested; fairlearn is NOT used (the kit's group_gap does the group tests).
-# Install:  pip install -r requirements.txt -r requirements-models.txt
-shap>=0.46
-statsmodels>=0.14

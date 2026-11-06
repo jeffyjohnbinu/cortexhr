@@ -1,9 +1,0 @@
-,my ranking,picking at random
-precision_at_5,0.94,0.17
-ndcg_at_5,0.977,0.384
-recall_of_shortlist_in_top_10,0.897,0.18
-spearman_per_job_mean,0.808,-0.003
-spearman_worst_job,0.473,-0.213
-roc_auc_per_job_mean,0.993,0.499
-roc_auc_worst_job,0.977,0.321
-best possible precision_at_5,0.96,0.96
