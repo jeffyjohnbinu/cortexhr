@@ -17,3 +17,6 @@ joblib
 jupyterlab
 nbformat
 pytest
+
+# used by Task 14 (employee risk explanations)
+shap
