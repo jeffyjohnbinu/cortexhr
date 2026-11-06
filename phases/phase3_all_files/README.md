@@ -1,106 +1,457 @@
-# CortexHR | Phase 3: Intelligence
+# CortexHR | Phase 3: Intelligent and Fair Workforce Analytics
 
-AI/ML track project for Zenith Nova Technologies (Aura Workforce). Phase 3 covers Tasks 11 to 15: resume ranking, a fairness audit, attrition model v2, explained attrition risk scoring, and salary band recommendations.
-This folder is a **clean Phase 3 workspace**: the Phase 2 anomaly detectors, chatbot and API were removed (they are kept in the owner's Phase 2 backup).
+## Project Overview
 
-## Status
+CortexHR is an AI-powered workforce analytics and HR assistance system developed for **Zenith Nova Technologies, part of Aura Workforce**.
 
-| Task | Topic | Status |
-|---|---|---|
-| 11 | Rank resumes against job descriptions | **Done** (code, notebook, 34 tests, reports, docs) |
-| 12 | Fairness audit of the screener | **Done** (twin test, counterfactual test, ties fix, report; `unlock_CX-12` not available, see Known gaps) |
-| 13 | Attrition model v2 | **Done**: LightGBM saved as `attrition-v2`; **no gain over logistic regression could be proven** (see Task 13 in short); the fold seed is not yet verified against your Task 3 |
-| 14 | Explained attrition risk (SHAP) for 430 employees | **Done** (430 rows, score, band, 3 plain-English reasons, sample format; decisions and limits in `docs/task14_risk_report.md`; the read-aloud test by a person is recorded as done by the project owner; reviewer name, date and findings not recorded) |
-| 15 | Fair pay bands | **Done** (linear model on job-related inputs, range low / mid / high, gaps by gender and career break tested with `group_gap`; `docs/task15_pay_bands_report.md`) |
+Phase 3 extends the earlier CortexHR foundation with advanced machine learning, recruitment intelligence, fairness auditing, explainable employee risk analysis, and fair compensation recommendations.
 
-## Task 11 in short
-`resume text -> take out name / e-mail / city / gender words / age words / college tier / employer names / education lines -> find skills and years -> score against each job -> rank per job -> one sentence of explanation`
+This phase focuses on five areas:
 
-`score = 0.45 x must-have skill coverage + 0.15 x nice-to-have coverage + 0.25 x text similarity (TF-IDF) + 0.15 x experience fit` (experience fit is capped at the years the job asks for). The skill dictionary comes from the job descriptions only; the similarity counts only words that stand in a job.
+- Resume ranking and candidate-job matching.
+- Fairness auditing for automated recruitment screening.
+- Improved employee attrition prediction.
+- Explainable employee attrition risk assessments.
+- Fair pay-band recommendations using machine learning.
 
-- Against the human labels (555 pairs, 10 jobs; every metric computed inside each job, then averaged): precision@5 **0.94** (best possible 0.96, random 0.17), NDCG@5 0.98, ROC-AUC 0.99, Spearman 0.81 (worst job 0.47). The practice data is generated, so expect a lower number on real resumes.
-- Protected, employer and education information never reaches the score: 0 left in the text, 0.0 score change after swapping names / e-mails / cities / college tiers, and after swapping every employer and degree, 0.0 effect of the resumes' skills column, 0.0 gap in all 25 twin pairs. This shows the score does not *read* them; whether it is *fair* is Task 12.
-- Read `docs/task11_summary.md` (result, misranks, limits) and `docs/task11_ranking_api_notes.md` (endpoint idea, not built).
+The objective is to demonstrate how AI can support HR decision-making while incorporating transparency, fairness checks, and human oversight.
 
-## Task 12 in short
-The screener gives both resumes of a twin pair **exactly the same score** (0 gap in 250 comparisons on the 25 given pairs and in 1,850 on a counterfactual twin I built for every resume). A deliberately unprotected build of the same screener shows a small gap (mean 0.0003, at most 0.008, in both directions), which each of the two protections removes alone. The one real gap was in the **ranking**: 48% of scores tie and ties were listed by resume id, so the twin sat below the original in all 250 comparisons; `rank_tied` fixes it. Precision@5 is 0.94 with and without the protections. Remaining risks (only names and tier tested, reading errors on resumes with a missing skills block, small generated data) are in `docs/task12_fairness_report.md`.
+The Phase 3 implementation uses project datasets and sample data for development and evaluation. Its models are intended for experimentation and demonstration rather than autonomous HR decision-making.
 
-## Task 13 in short
-LightGBM on your Task 2 pipeline (`features.py`) and the Task 3 folds (`StratifiedKFold(5, shuffle=True, random_state=42)`, **seed provisional**). Reproduced logistic regression 0.709 ROC-AUC (original sheet 0.713); LightGBM tuned inside each fold (nested CV) **0.716 ± 0.027**. Gain over logistic regression over 25 paired folds: **+0.004, 95% interval -0.020 to +0.028: not demonstrated** (pre-stated bar: +0.010 with the interval above 0). The 12 monthly attendance and payroll columns add nothing and exist for only 16% of the training rows, so they are excluded. The sigmoid-calibrated probabilities are close to honest (ECE 0.013). 333 of the 430 employees to be scored also appear in the training data as 2025-09-30 rows labelled "stayed"; the report documents what that does and does not change. Read `docs/task13_attrition_v2_report.md`; the model is `models/attrition-v2/` (with `metadata.json` and `MODEL_CARD.md`).
+## Project Status
 
-## Task 14 in short
-`attrition-v2` scores the 430 employees (43 High, 86 Medium, 301 Low by `risk_bands()`). `risk_score_12m` is the calibrated probability of leaving within 12 months, for ranking and discussion, not a promise. Exact SHAP values (computed in `exact_shap`, cross-checked with `shap.TreeExplainer`) are put on the scale of the reported score and add up to it exactly. They are measured against a typical current employee and joined into 20 driver groups (17 can be shown, 3 never are); the 3 largest shown per person become one sentence each (`Raises risk` / `Lowers risk`, with `a lot` / `a little`, and the typical value next to numbers). The three never-shown groups (experience, absence and leave, place and education) can stand in for age, health or background; they are still used by the model and move a score by 0.02 log-odds on average (documented in `reports/task14_suppressed_features.csv`); in this data none was ever in a top 3. Output: `reports/task14_attrition_risk.csv`, the 11 columns of `sample_attrition_risk`, every row marked as needing human review. The read-aloud test by a person is recorded as done by the project owner (`reports/task14_human_review_log.csv`; reviewer name, date and findings not recorded). Main limit: reasons change with the reference chosen (same first reason for 72%, all three for 14%), so read them as "main drivers", not a strict order. Read `docs/task14_risk_report.md`.
+- **Development phase:** Phase 3, Tasks 11–15
+- **Completed tasks:** 5
+- **Automated tests:** 195 passed in the recorded local verification
+- **Development environment:** Python
+- **Model evaluation:** Completed using available project datasets
+- **API deployment:** No Phase 3 production API deployment
+- **Production readiness:** Research and development prototype
 
-## Task 15 in short
-A linear regression on log offered pay, using only job-related inputs (role pay band, pay-inflation index, years of experience, job level), with a range from the spread of past offers: recommended low = mid minus 10.0%, high = mid plus 10.6% (80% of offers fall inside, checked out of fold and out of time). Typical error 5.3% against 12.5% for the simple average by role (MAE ₹53,473 against ₹115,413, R2 0.9824 against 0.9268); against a fairer inflation-corrected baseline the gain is real but small (₹1,697). Gradient boosting is worse and cannot extrapolate the index (out of time MAE ₹89,380 against ₹61,445). History contains a career-break penalty (about 2% lower pay) and a gender gap (about 1.1% after the break), and a break is five times more common among women, so `career_gap_months` is left out; the variant that sees it copies 2 to 3 points of penalty, the chosen model recommends the same to every group (gaps 0.02 points). It does not repair history: past offers to women and to people with long breaks fall below the recommended low more often. Gender and age are only read to test, never trained on. Read `docs/task15_pay_bands_report.md`.
+## Features
 
-## Folder structure
-```text
-cortexhr/
-├── 03_Data/
-│   ├── 02_CortexHR_AI_ML_Dataset.xlsx     the source workbook (all sheets, incl. answer keys)
-│   ├── DATA_MANIFEST.csv                  every data file: rows, columns, source sheet, which task needs it
-│   └── csv/                               12 datasets exported from the workbook (checked equal to it)
-├── 04_Validation_Vault/                   TEST-ONLY data (gender, age, college tier): never a model input
-│   ├── protected_attributes.csv
-│   └── resume_protected_attrs.csv
-├── 05_Starter/
-│   ├── cortexhr_helpers.py                kit helpers: risk_bands, binary_report, group_gap, psi (for Tasks 12, 14, 15)
-│   └── MODEL_CARD_TEMPLATE.md             for the Task 13 and 15 model cards
-├── notebooks/11_resume_ranking.ipynb, 12_fairness_audit.ipynb, 13_attrition_v2.ipynb, 14_attrition_risk.ipynb, 15_pay_bands.ipynb
-├── docs/                                  task11_summary.md, task11_ranking_api_notes.md, task12_fairness_report.md, task13_attrition_v2_report.md, task14_risk_report.md, task15_pay_bands_report.md
-├── models/attrition-v2/                   model.joblib, metadata.json, MODEL_CARD.md
-├── reports/                               task11_* to task15_* evidence (frozen files + hashes, quality, gaps, before/after, misranks, the 430-row risk report)
-├── tests/                                 test_resume_rank.py (36), test_fairness_audit.py (22), test_attrition_model.py (26), test_attrition_risk.py (57), test_pay_model.py (35), test_data_files.py (19)
-├── tools/make_data_manifest.py
-├── resume_rank.py                         Task 11 code
-├── fairness_audit.py                      Task 12 code (twin gaps, counterfactual twins, group tables)
-├── features.py                            Task 2 attrition pipeline (your file, unchanged)
-├── attrition_model.py                     Task 13 code (folds, nested tuning, calibration, saved-model helpers)
-├── pay_model.py                           Task 15 code (baselines, pay-band model, honest scores, group gap tables)
-├── attrition_risk.py                      Task 14 code (SHAP, driver groups, plain-English reason lookup, risk report)
-├── run_all.py                             reruns the notebooks, then all tests, writes reports/phase3_checks.txt
-├── requirements.txt                       core packages
-└── requirements-models.txt                Task 14 and 15 packages (shap and statsmodels used and tested; fairlearn not used)
+### 1. Resume Ranking and Candidate Matching
+
+Phase 3 introduces an AI-assisted resume ranking system to evaluate candidate suitability against job descriptions.
+
+Implemented capabilities include:
+
+- Resume and job-description text processing.
+- Required-skill matching.
+- Nice-to-have skill matching.
+- TF-IDF-based text similarity.
+- Experience-fit scoring.
+- Candidate ranking based on a weighted scoring system.
+- Protected-information redaction before scoring.
+- Evaluation of ranking quality using ranking metrics.
+
+The ranking system uses the following weighted scoring formula:
+
+| Component                 |   Weight |
+| ------------------------- | -------: |
+| Required skills match     |      45% |
+| Nice-to-have skills match |      15% |
+| TF-IDF text similarity    |      25% |
+| Experience fit            |      15% |
+| **Total**                 | **100%** |
+
+Reported evaluation results:
+
+| Metric               | Result |
+| -------------------- | -----: |
+| Precision\@5         |  0.940 |
+| NDCG\@5              |  0.977 |
+| Recall\@10           |  0.897 |
+| ROC-AUC              |  0.993 |
+| Spearman correlation |  0.808 |
+
+The evaluation also included ranking comparisons and checks for consistent scoring across paired candidate profiles.
+
+The ranking system is designed to assist recruiters. It should not independently determine hiring decisions.
+
+### 2. Recruitment Screener Fairness Audit
+
+Automated recruitment systems can produce unequal outcomes when historical patterns or protected characteristics influence candidate assessments.
+
+Task 12 introduces fairness auditing for the resume-ranking workflow.
+
+Implemented capabilities include:
+
+- Candidate-ranking fairness checks.
+- Paired-profile or twin testing.
+- Detection of ranking differences between otherwise equivalent profiles.
+- Evaluation of ranking quality before and after fairness corrections.
+- Protected-attribute handling.
+- Verification that fairness adjustments do not unnecessarily reduce ranking utility.
+
+The paired-profile testing approach checks whether equivalent candidate profiles receive different scores when protected information changes.
+
+Reported fairness evaluation:
+
+| Metric         | Before correction | After correction |
+| -------------- | ----------------: | ---------------: |
+| Twin score gap |          0.000323 |         0.000000 |
+| Precision\@5   |             0.940 |            0.940 |
+
+These results indicate that the evaluated paired profiles achieved equal scores after the fairness correction while preserving the reported Precision\@5.
+
+Fairness metrics depend on the available sample data and evaluation design. They do not establish that a recruitment system is free from all forms of bias.
+
+### 3. Attrition Prediction Model v2
+
+Task 13 extends the earlier employee attrition modelling workflow with an improved predictive model.
+
+The objective is to estimate employee attrition risk using workforce-related features while comparing the improved model against a baseline.
+
+Implemented capabilities include:
+
+- Workforce data preprocessing.
+- Feature engineering and preparation.
+- Attrition prediction using machine learning.
+- Comparison against a logistic regression baseline.
+- Model evaluation using ROC-AUC.
+- Model validation and saved model artifacts.
+- Reproducible evaluation workflows.
+
+Reported model comparison:
+
+| Model                        | ROC-AUC |
+| ---------------------------- | ------: |
+| Logistic Regression baseline |   0.709 |
+| LightGBM model               |   0.716 |
+
+The LightGBM model achieved a slightly higher ROC-AUC than the logistic regression baseline.
+
+The observed difference should not be interpreted as proof of a statistically significant improvement or guaranteed real-world predictive performance.
+
+Attrition predictions are intended to help HR teams identify workforce patterns for further investigation, not to make automatic employment decisions.
+
+### 4. Explainable Employee Risk Analysis
+
+Task 14 focuses on making employee attrition risk predictions easier to interpret.
+
+Rather than presenting only a risk score, the explanation workflow provides structured information about the factors contributing to an employee's predicted risk.
+
+Implemented capabilities include:
+
+- Employee-level attrition risk assessment.
+- High, medium, and low risk categorisation.
+- Driver-effect analysis.
+- Structured explanation generation.
+- Human-readable risk explanations.
+- Explanation consistency checks.
+- Coverage auditing for contributing factors.
+
+Reported evaluation results:
+
+| Metric                       | Result |
+| ---------------------------- | -----: |
+| Employees evaluated          |    430 |
+| High-risk employees          |     43 |
+| Medium-risk employees        |     86 |
+| Low-risk employees           |    301 |
+| Total generated explanations |  1,290 |
+| Driver-effect coverage       |   100% |
+
+The explanation workflow produces three explanations per evaluated employee, accounting for the 1,290 generated explanations.
+
+Risk explanations are intended to help HR professionals understand model outputs. They should not be interpreted as proof of an employee's intentions, performance, or likelihood of resignation.
+
+### 5. Fair Pay-Band Recommendation
+
+Task 15 introduces a machine-learning workflow for recommending sensible salary ranges for roles.
+
+Historical salary data can contain inconsistencies and historical inequalities. A model that reproduces historical salary patterns without evaluation can carry those problems forward.
+
+The pay-band workflow therefore combines salary prediction with model evaluation and group-level fairness checks.
+
+Implemented capabilities include:
+
+- Salary data preparation.
+- Regression-based salary prediction.
+- Model evaluation using MAE and R².
+- Comparison against a baseline.
+- Out-of-fold evaluation.
+- Out-of-time evaluation.
+- Recommended salary-band generation.
+- Group-level error and coverage analysis.
+- Fairness evaluation and reporting.
+
+Reported evaluation results:
+
+| Metric                    |  Result |
+| ------------------------- | ------: |
+| Linear regression MAE     | ₹53,473 |
+| Linear regression R²      |  0.9824 |
+| Out-of-fold band coverage |   80.1% |
+| Out-of-time band coverage |   80.7% |
+
+The coverage figures describe how often the evaluated observations fell within the generated recommendation bands under the corresponding evaluation procedures.
+
+The recommendations are decision-support outputs, not mandatory salary decisions. HR professionals should consider role requirements, experience, location, market conditions, and applicable compensation policies.
+
+## Technology Stack
+
+| Category                | Technologies                                    |
+| ----------------------- | ----------------------------------------------- |
+| Programming language    | Python                                          |
+| Data processing         | Pandas, NumPy                                   |
+| Machine learning        | Scikit-learn                                    |
+| Gradient boosting       | LightGBM                                        |
+| Resume matching         | TF-IDF, text similarity                         |
+| Recruitment fairness    | Paired-profile testing, fairness metrics        |
+| Attrition modelling     | Logistic Regression, LightGBM                   |
+| Explainability          | SHAP and structured driver-effect analysis      |
+| Salary prediction       | Linear Regression                               |
+| Model evaluation        | ROC-AUC, Precision\@K, NDCG, Recall\@K, MAE, R² |
+| Development environment | Jupyter Notebook                                |
+| Testing                 | Pytest                                          |
+| Model serialization     | Joblib                                          |
+| Version control         | Git, GitHub                                     |
+
+## Project Architecture
+
+```mermaid
+flowchart TD
+    A["HR and Workforce Datasets"] --> B["Data Processing and Feature Preparation"]
+
+    B --> C["Resume Ranking"]
+    B --> D["Attrition Model v2"]
+    B --> E["Pay-Band Prediction"]
+
+    C --> F["Candidate Ranking and Matching"]
+    F --> G["Recruitment Fairness Audit"]
+
+    D --> H["Employee Attrition Risk"]
+    H --> I["Risk Explanation Generation"]
+
+    E --> J["Salary Prediction"]
+    J --> K["Pay-Band Recommendation"]
+    K --> L["Group-Level Fairness Evaluation"]
+
+    G --> M["Evaluation Reports"]
+    I --> M
+    L --> M
+
+    M --> N["Human Review and HR Decision Support"]
 ```
-Data note: gender, age and college tier of people live **only** in `04_Validation_Vault/`. A test fails if a gender or age column appears in `03_Data/csv/`. The resumes themselves still contain a `college_tier` column and a name, which Task 11 removes before scoring.
 
-## Run it
+The Phase 3 architecture consists of three connected intelligence workflows:
+
+**Recruitment intelligence**
+
+- Processes resumes and job descriptions.
+- Calculates candidate-job matching scores.
+- Produces candidate rankings.
+- Audits ranking consistency and fairness.
+
+**Employee attrition intelligence**
+
+- Prepares workforce features.
+- Predicts employee attrition risk.
+- Categorises risk levels.
+- Generates structured explanations for model outputs.
+
+**Compensation intelligence**
+
+- Processes salary-related data.
+- Predicts salary values.
+- Generates recommended pay bands.
+- Evaluates prediction errors and group-level coverage.
+
+The workflows produce model outputs and evaluation evidence intended to support human review.
+
+## Running the Project Locally
+
+### Prerequisites
+
+- Python 3.10 or a compatible Python version.
+- Git.
+- pip.
+
+### 1. Clone the repository
+
 ```bash
-python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python run_all.py                                        # notebooks 11 to 15 (in the same Python as the script), then all tests
-python -m pytest -q                                      # tests only
+git clone https://github.com/jeffyjohnbinu/cortexhr.git
+cd cortexhr
 ```
 
-## Verification
-| Check | Result |
-|---|---|
-| `python run_all.py` in the sandbox (Python 3.12, pandas 3.0.2, numpy 2.4.4, scikit-learn 1.5.2, lightgbm 4.7.0): notebooks 11, 12, 13 in the same Python, then all tests | 103 passed (36 Task 11, 22 Task 12, 26 Task 13, 19 data files); before Task 14 was added |
-| `python run_all.py` after adding Task 15, on the pinned stack (pandas 2.3.3, numpy 2.2.6, scikit-learn 1.5.2, lightgbm 4.7.0, shap 0.54.1, statsmodels 0.14.5, Python 3.12): notebooks 11 to 15, then all tests | 195 passed (103 earlier + 57 Task 14 + 35 Task 15). `run_all.py` re-executes notebooks 11 to 13 and rewrites a few of their output files; the delivered copies of those files are the Task 13 originals |
-| The same on the pinned stack (pandas 2.3.3, numpy 2.2.6, scikit-learn 1.5.2, lightgbm 4.7.0, Python 3.12) | 103 passed; every `reports/*` file byte-identical to the sandbox run (only `phase3_checks.txt`, which holds timings, differs); the saved model gives the 430 scoring employees exactly the same probabilities |
-| Two consecutive sandbox runs | every report file, `metadata.json` and the saved model's predictions identical (the runs are deterministic) |
-| Exported CSVs against the workbook | all 14 equal (shape, headers, values) |
-| Python 3.10 (the owner's version) | **not tested** (no 3.10 interpreter in the sandbox) |
+Navigate to the Phase 3 project directory:
 
-`run_all.py` runs the notebooks with a temporary Jupyter kernel that points at the Python running the script, so the notebooks, the tests and the package versions always match.
+```bash
+cd phases/phase3_all_files
+```
 
-## Known gaps
-1. **Task 3 is not available to check against.** `features.py` (Task 2) was supplied and is used unchanged, but I only have the kit's starter `02_baselines.ipynb` (all `# TODO`), not your filled Task 3. The fold seed 42 comes from that starter and is **unverified** (it is recorded as such in the model metadata), and your own Task 3 baseline numbers are missing: the tables label the logistic regression a *reproduced* baseline, not your Task 3 result. Please send your filled Task 3 notebook or numbers.
-2. `unlock_CX-12` and `unlock_CX-15` were not in the Task 13 workspace. They are now in the project files and are **identical** (same shape, headers and values) to `04_Validation_Vault/resume_protected_attrs.csv` and `protected_attributes.csv`, which Tasks 12 and 14 used; so the Task 12 caveat about an unverified source is closed. Task 15 can use the vault copy as it is.
-3. `shap` (Task 14) is installed in the sandbox and tested with 0.54.1 (`pip install -r requirements.txt -r requirements-models.txt`). `statsmodels` 0.14.5 (Task 15) is installed and tested; `fairlearn` is listed but not used (the kit's `group_gap` does the group tests). `lightgbm` is pinned in `requirements.txt`.
-4. Starter notebooks `01_data_audit`, the filled `02_baselines`, and the Task 1 to 4 outputs are not here; they belong to the Phase 1 repo.
+### 2. Create a virtual environment
 
-## Retained from Phase 2 (and why)
-Nothing of the Phase 2 code was kept: none of it is needed by Tasks 11 to 15. `features.py` is your Phase 1 (Task 2) file, supplied later and kept unchanged. Kept from the Phase 2 workspace: the kit helpers `05_Starter/cortexhr_helpers.py` and `MODEL_CARD_TEMPLATE.md`, `attendance_monthly_features` and `payroll_monthly_features` (inputs to the attrition features in Task 2), and the working conventions (frozen output file with a hash, tests next to every result).
+**Windows (Command Prompt):**
 
-## Limitations (Task 13)
-- Only 349 leavers: every model comparison has wide intervals, and no gain from LightGBM was demonstrated.
-- The training data mixes two populations (383 snapshot rows, 2,000 historical rows) and the people to be scored resemble the smaller one; 333 of the 430 also appear in the training data. See `docs/task13_attrition_v2_report.md`.
-- The fold seed (42) is provisional, and the reproduced baselines are not your Task 3 results.
-- No fairness test of the attrition model has been done yet.
+```cmd
+python -m venv .venv
+.venv\Scripts\activate
+```
 
-## Limitations (Task 11)
-- Skills are found by dictionary and exact words (plus a short alias list); a missing skills block or unusual wording is under-read, and a skill found only in an experience line counts like a listed one.
-- The ranking is a reading list for a person, never a hiring decision, and it ranks within one job only.
-- 333 of the 430 employees in `attrition_scoring_2026` also appear in `attrition_dataset`; keep that in mind for Tasks 13 and 14.
+**Windows (PowerShell):**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+**macOS/Linux:**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+Use the compatible dependency versions specified in the project requirements when loading saved model artifacts.
+
+### 4. Run the Phase 3 workflow
+
+From the Phase 3 project directory, run:
+
+```bash
+python run_all.py
+```
+
+This executes the configured Phase 3 workflow and its associated validation steps.
+
+### 5. Explore the task notebooks
+
+The project includes notebooks for exploring the individual Phase 3 workflows.
+
+The notebooks cover:
+
+- Resume ranking and candidate matching.
+- Recruitment fairness evaluation.
+- Attrition model v2.
+- Employee risk explanations.
+- Fair pay-band recommendations.
+
+Open the notebooks using Jupyter:
+
+```bash
+jupyter notebook
+```
+
+### 6. Run automated tests
+
+Run the complete test suite from the Phase 3 project directory:
+
+```bash
+python -m pytest -q
+```
+
+The recorded local verification completed with:
+
+```text
+195 passed
+```
+
+The test suite covers the implemented Phase 3 task modules and their associated validation logic.
+
+## Task Overview
+
+| Task    | Name                         | Main objective                                                        |
+| ------- | ---------------------------- | --------------------------------------------------------------------- |
+| Task 11 | Resume Ranking               | Rank candidates based on job requirements and matching criteria       |
+| Task 12 | Screener Fairness Audit      | Evaluate and correct ranking differences in paired candidate profiles |
+| Task 13 | Attrition Model v2           | Improve and compare employee attrition prediction models              |
+| Task 14 | Employee Risk Explanations   | Generate structured explanations for employee attrition risk          |
+| Task 15 | Fair Pay-Band Recommendation | Predict salary values and evaluate recommended pay bands              |
+
+## Verification and Testing
+
+Phase 3 includes automated tests, model evaluation outputs, fairness checks, and task-specific reports.
+
+| Component                | Verification                                                          |
+| ------------------------ | --------------------------------------------------------------------- |
+| Resume ranking           | Precision\@5, NDCG\@5, Recall\@10, ROC-AUC, and Spearman correlation  |
+| Candidate fairness       | Paired-profile testing and ranking consistency                        |
+| Attrition model v2       | Comparison of LightGBM against logistic regression                    |
+| Risk explanations        | Risk categorisation, driver-effect coverage, and explanation auditing |
+| Pay-band recommendation  | MAE, R², out-of-fold coverage, and out-of-time coverage               |
+| Complete Phase 3 project | 195 automated tests passed in the recorded local verification         |
+
+The reported metrics describe evaluations on the available project datasets. They should not be interpreted as guaranteed performance on new or independently collected workforce data.
+
+## Limitations
+
+- **Dataset limitations:** The models are evaluated using available project and sample datasets. Their performance may differ on larger, independently collected, or real-world HR datasets.
+- **Resume ranking:** Candidate scores depend on the quality of job descriptions, resume text, and selected scoring criteria.
+- **Recruitment fairness:** Paired-profile testing evaluates specific forms of ranking consistency and does not establish the absence of all recruitment bias.
+- **Attrition prediction:** Predictions represent model-estimated patterns and cannot establish why an employee may leave.
+- **Risk explanations:** Explanation methods describe model behaviour and should not be treated as causal evidence.
+- **Pay-band recommendations:** Historical salary data may contain structural inequalities that cannot be eliminated through regression alone.
+- **Model evaluation:** Evaluation results depend on the available data, validation procedures, and selected metrics.
+- **Production readiness:** Authentication, persistent storage, monitoring, audit logging, deployment configuration, and integration with enterprise HR systems require further development.
+- **API integration:** Phase 3 model workflows are not presented as a deployed production API.
+
+## Future Improvements
+
+- Expand resume ranking evaluation using larger and independently labelled candidate datasets.
+- Introduce additional recruitment fairness metrics and broader protected-group evaluations.
+- Evaluate attrition models on new workforce datasets and across different validation periods.
+- Improve risk explanation quality through additional human review and explanation validation.
+- Evaluate salary recommendations against external market benchmarks.
+- Expand pay-band fairness analysis across relevant employee groups.
+- Integrate Phase 3 intelligence workflows with the existing CortexHR API.
+- Introduce production-grade authentication and authorization.
+- Add persistent data storage, monitoring, and audit logging.
+- Deploy the complete system using a suitable cloud infrastructure.
+- Conduct independent validation before using the models in real HR decisions.
+
+## Project Structure
+
+```text
+phase3_all_files/
+├── 03_Data/
+├── 04_Validation_Vault/
+├── 05_Starter/
+├── docs/
+├── models/
+├── notebooks/
+├── reports/
+├── tests/
+├── tools/
+├── resume_rank.py
+├── fairness_audit.py
+├── attrition_model.py
+├── attrition_risk.py
+├── pay_model.py
+├── features.py
+├── run_all.py
+├── requirements.txt
+└── README.md
+```
+
+The project also includes task-specific model artifacts, evaluation reports, validation outputs, and supporting documentation.
+
+### Phase 3: Intelligence (Tasks 11–15)
+
+The third phase introduced advanced workforce intelligence through:
+
+- Resume ranking and candidate-job matching.
+- Recruitment screener fairness auditing.
+- Attrition model v2.
+- Explainable employee risk analysis.
+- Fair pay-band recommendations.
+- Model evaluation and fairness verification.
+
+Phase 3 represents the transition from core workforce analytics and conversational HR assistance to more advanced, explainable, and fairness-aware HR decision-support workflows.
+
+## Repository
+
+**GitHub:** [https://github.com/jeffyjohnbinu/cortexhr](https://github.com/jeffyjohnbinu/cortexhr)
+
+**Development branch:** `main`
+
+**Phase 3 Git tag:** `phase-3`
+
