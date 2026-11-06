@@ -5,6 +5,7 @@
 pandas==2.3.3
 numpy==2.2.6
 scikit-learn==1.5.2
+statsmodels
 
 # used by Task 13 (attrition model v2); the saved model was built with 4.7.0
 lightgbm==4.7.0
