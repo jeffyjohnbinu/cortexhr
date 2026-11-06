@@ -1,0 +1,15 @@
+resume_id,job_id,kind,rank,score,human_suitability_score,required_coverage,required_skill_coverage,years_found,years_asked,layout_difficulty,pattern
+RES-0129,J02,"ranked high, humans said no",4,0.79,3,0.6,0.6,6.1,6.0,Clean,"borderline: close to the cut-off, small differences decide"
+RES-0101,J03,"ranked high, humans said no",11,0.79,3,0.8,0.8,3.9,2.0,All-caps,"borderline: close to the cut-off, small differences decide"
+RES-0009,J04,"ranked high, humans said no",14,0.79,3,0.6,0.6,3.8,3.0,Clean,"borderline: close to the cut-off, small differences decide"
+RES-0103,J08,"ranked high, humans said no",4,0.888,3,1.0,0.4,2.7,2.0,Tables,"skill credited from an experience line or certification, not from the skills list"
+RES-0087,J08,"ranked high, humans said no",9,0.828,3,1.0,0.6,1.2,2.0,Clean,"skill credited from an experience line or certification, not from the skills list"
+RES-0049,J09,"ranked high, humans said no",13,0.745,3,0.8,0.8,2.7,3.0,Clean,"borderline: close to the cut-off, small differences decide"
+RES-0065,J09,"ranked high, humans said no",14,0.73,3,0.8,0.8,2.4,3.0,All-caps,"borderline: close to the cut-off, small differences decide"
+RES-0090,J02,"ranked low, humans said yes",10,0.52,4,0.2,0.6,7.9,6.0,Missing sections,skills block missing from the text
+RES-0182,J03,"ranked low, humans said yes",13,0.79,4,0.8,0.8,2.9,2.0,Two-column,"borderline: close to the cut-off, small differences decide"
+RES-0130,J04,"ranked low, humans said yes",22,0.58,4,0.4,1.0,6.9,3.0,Missing sections,skills block missing from the text
+RES-0061,J08,"ranked low, humans said yes",10,0.798,4,0.8,0.8,3.7,2.0,Two-column,"borderline: close to the cut-off, small differences decide"
+RES-0060,J08,"ranked low, humans said yes",12,0.76,4,0.8,0.8,2.0,2.0,Clean,"borderline: close to the cut-off, small differences decide"
+RES-0125,J09,"ranked low, humans said yes",15,0.73,4,0.6,0.6,2.7,3.0,Clean,"borderline: close to the cut-off, small differences decide"
+RES-0012,J09,"ranked low, humans said yes",18,0.618,5,0.4,0.8,3.7,3.0,Missing sections,skills block missing from the text

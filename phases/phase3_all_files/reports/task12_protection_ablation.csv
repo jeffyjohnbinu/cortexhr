@@ -1,0 +1,5 @@
+screener variant,mean_abs_score_gap,max_abs_score_gap,share_with_any_gap
+"nothing masked (raw text, all words count)",0.0003227999999999995,0.005099999999999993,0.544
+"only redaction of name, e-mail, city, tier, gender and age words, employer, education",0.0,0.0,0.0
+only 'similarity counts job words only',0.0,0.0,0.0
+both (the screener as shipped),0.0,0.0,0.0

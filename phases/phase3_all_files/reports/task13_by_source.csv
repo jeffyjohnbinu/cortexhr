@@ -1,0 +1,4 @@
+model,roc_auc_snapshot_rows,roc_auc_historical_rows
+"logistic regression, balanced",0.7088288288288289,0.7089475205417235
+LightGBM a-priori default,0.6922522522522523,0.7215527360454896
+LightGBM v2 nested tuned,0.6762162162162162,0.7204683847195925

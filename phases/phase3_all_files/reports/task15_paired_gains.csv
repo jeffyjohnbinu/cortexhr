@@ -1,0 +1,4 @@
+A,B,mae_a_minus_b,ci_low,ci_high,positive_means
+average by role,linear (log pay),61939.604135401234,57842.46826254386,65651.41873175479,B has the smaller error
+"average by role, inflation-corrected",linear (log pay),1696.7848320856333,905.226579615659,2513.2971784247056,B has the smaller error
+gradient boosting (LightGBM),linear (log pay),4117.357653217083,2873.1568922448364,5363.041364613366,B has the smaller error

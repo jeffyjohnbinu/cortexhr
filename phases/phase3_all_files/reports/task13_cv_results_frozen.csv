@@ -1,0 +1,16 @@
+model,fold,roc_auc,pr_auc
+logistic regression (reproduced),0,0.711688,0.322866
+logistic regression (reproduced),1,0.707231,0.336126
+logistic regression (reproduced),2,0.703931,0.305089
+logistic regression (reproduced),3,0.701385,0.305281
+logistic regression (reproduced),4,0.722308,0.321196
+lightgbm a-priori default,0,0.695051,0.286534
+lightgbm a-priori default,1,0.748368,0.404373
+lightgbm a-priori default,2,0.709617,0.322567
+lightgbm a-priori default,3,0.705836,0.315574
+lightgbm a-priori default,4,0.73392,0.363676
+lightgbm tuned inside each fold (nested),0,0.680976,0.290047
+lightgbm tuned inside each fold (nested),1,0.757038,0.42075
+lightgbm tuned inside each fold (nested),2,0.718972,0.326624
+lightgbm tuned inside each fold (nested),3,0.715415,0.307914
+lightgbm tuned inside each fold (nested),4,0.705771,0.362643

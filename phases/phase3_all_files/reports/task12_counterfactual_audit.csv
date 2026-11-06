@@ -1,0 +1,3 @@
+screener,comparisons,mean_abs_score_gap,max_abs_score_gap,share_with_any_gap,mean_gap_F_to_M,mean_gap_M_to_F
+unprotected build (before),1850,0.00022989189189189202,0.007899999999999963,0.4697297297297297,0.00013662162162162052,0.00019567567567567584
+screener as shipped,1850,0.0,0.0,0.0,0.0,0.0

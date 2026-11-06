@@ -1,0 +1,6 @@
+requirement,result,where
+Ranking quality reported against human labels,"precision@5 0.94 (best possible 0.96, random 0.17), NDCG@5 0.98, ROC-AUC 0.99 and Spearman 0.81 per job",reports/task11_ranking_quality.csv
+5 misranks explained,"5 explained, all 14 listed",reports/task11_misranks.csv
+"No name, gender, age or college tier in the score (and no employer or degree)","0 left in text; 0.0 change after swapping names, cities, tiers, employers, degrees; 0.0 gap in 25 twins; skills column has no effect",reports/task11_protected_terms_check.csv
+Can explain the score to a recruiter,RR.explain() gives one sentence per candidate,resume_rank.py
+Ranking endpoint idea in the API notes,"inputs, outputs, limits, privacy",docs/task11_ranking_api_notes.md

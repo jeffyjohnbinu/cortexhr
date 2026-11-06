@@ -1,0 +1,7 @@
+layout,resumes,skills_found,skills_listed,precision,recall
+All-caps,18,127,118,0.929,1.0
+Clean,96,688,654,0.951,1.0
+Missing sections,21,116,145,0.966,0.772
+Tables,25,173,164,0.948,1.0
+Two-column,25,193,183,0.948,1.0
+ALL,185,1297,1264,0.949,0.974
