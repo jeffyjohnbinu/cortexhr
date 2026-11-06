@@ -21,8 +21,6 @@ htmlcov/
 .env.*
 !.env.example
 
-# Protected validation data
-04_Validation_Vault/
 
 # OS files
 .DS_Store
