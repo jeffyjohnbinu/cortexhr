@@ -1,0 +1,2 @@
+trained on,tested on,LightGBM v2 params ROC-AUC,logistic regression ROC-AUC
+"2,000 historical rows only",383 snapshot rows,0.627927927927928,0.6956756756756758

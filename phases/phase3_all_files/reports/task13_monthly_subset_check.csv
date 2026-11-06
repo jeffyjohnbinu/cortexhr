@@ -1,0 +1,5 @@
+model,variant,roc_auc_on_383_rows_with_monthly_data,roc_auc_on_other_2000_rows
+Logistic Regression,without monthly,0.7088288288288289,0.7089475205417235
+Logistic Regression,with monthly,0.6892492492492492,0.7095491733172894
+LightGBM (a-priori default),without monthly,0.6922522522522523,0.7215527360454896
+LightGBM (a-priori default),with monthly,0.6753753753753755,0.7217808135682532

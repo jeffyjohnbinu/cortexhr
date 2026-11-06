@@ -1,0 +1,10 @@
+requirement,result,where
+"430 rows with score, band and 3 reasons","430 rows, 430 employees, bands {'High': 43, 'Medium': 86, 'Low': 301}, 3 reasons each, 0 blank",reports/task14_attrition_risk.csv
+Reasons are plain English,"one sentence per driver ('Raises risk' / 'Lowers risk', 'a lot' or 'a little' when the effect is large or small), typical value next to numbers, 0 tool words; 10-row read-through done as text; read-aloud by a person recorded as done by the project owner","reports/task14_sample_10_rows.csv, task14_wording_review.csv"
+Output format matches the sample,"same 11 columns in the same order, same employee order, same band rule",reports/task14_attrition_risk.csv
+Each output says it needs human review,"model_note on every row: 'a support signal for HR that needs human review before any action, never a decision'",reports/task14_attrition_risk.csv
+Evidence: SHAP summary chart,grouped driver bars and a beeswarm of the model columns,reports/figures/task14_shap_summary.png
+Explanation accuracy and what the score means,"exact Shapley values on the reported score: contributions + base add up to logit(risk_score_12m), max error 2.7e-15; cross-checked with shap.TreeExplainer; score defined as the calibrated 12-month probability","reports/task14_risk_detail.csv, docs/task14_risk_report.md"
+Sentences reflect the contributing columns,"every sentence reads every field of its driver (flags aside) and nothing else; reasons miss at most 0 of 1,290 effect shares by more than 1%; columns behind each reason listed in task14_risk_detail.csv","reports/task14_sentence_column_check.csv, reports/task14_risk_detail.csv"
+Human review documented,"model_note on every row; read-aloud by a person recorded as done (reported by the project owner); reviewer name, date and findings not recorded",reports/task14_human_review_log.csv
+Sensitive-data care,"3 driver groups never shown (experience, absence_and_leave, personal_background), still used by the model, effect documented; experience tracks age (r=0.98); test-only group check written","reports/task14_suppressed_features.csv, task14_driver_importance.csv, task14_group_check.csv"

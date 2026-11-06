@@ -1,0 +1,5 @@
+requirement,result,where
+Average twin gap before and after is reported,mean |gap| 0.00032 (unprotected) -> 0.00000 (shipped); rank gap fixed by tied ranks,reports/task12_before_after.csv
+Ranking quality is still reported,"precision@5 0.94, NDCG@5 0.98 (unprotected 0.94, 0.98)",reports/task12_quality_before_after.csv
+Statement is honest about what remains,see docs/task12_fairness_report.md,docs/task12_fairness_report.md
+Can explain why equal accuracy is not equal treatment,see docs/task12_fairness_report.md,docs/task12_fairness_report.md

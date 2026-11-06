@@ -1,0 +1,9 @@
+measure,BEFORE: unprotected build,"AFTER step 1: screener as shipped (masked, list position ranks)",AFTER step 2: shipped + tied ranks
+"mean absolute score gap, 25 twin pairs x 10 jobs",0.0003227999999999995,0.0,0.0
+largest absolute score gap,0.005099999999999993,0.0,0.0
+share of comparisons with any score gap,0.544,0.0,0.0
+twin ranked below the original,0.648,1.0,0.0
+top-5 membership differs (of 250),2.0,2.0,0.0
+"mean absolute gap, 185 counterfactual twins x 10 jobs",0.00022989189189189202,0.0,0.0
+precision@5 against human labels,0.9400000000000001,0.9400000000000001,0.9400000000000001
+NDCG@5 against human labels,0.977050201796426,0.977050201796426,0.977050201796426
