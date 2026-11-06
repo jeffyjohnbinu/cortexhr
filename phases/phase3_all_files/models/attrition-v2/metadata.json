@@ -43,8 +43,8 @@
   "gain_over_logistic_regression": {
     "default_vs_lr_roc_auc": 0.004028831795805399,
     "ci95": [
-      -0.019730373562658957,
-      0.02778803715426975
+      -0.019730373562658908,
+      0.02778803715426971
     ],
     "is_real_by_prestated_rule": false,
     "nested_tuned_vs_lr_roc_auc": 0.006325394941800977
@@ -52,12 +52,12 @@
   "calibration": {
     "method": "sigmoid",
     "nested_ece_raw": 0.020187763511118617,
-    "nested_ece_calibrated": 0.012765950148939947
+    "nested_ece_calibrated": 0.012765950148939944
   },
   "libraries": {
-    "python": "3.12.3",
-    "pandas": "3.0.2",
-    "numpy": "2.4.4",
+    "python": "3.10.11",
+    "pandas": "2.3.3",
+    "numpy": "2.2.6",
     "scikit_learn": "1.5.2",
     "lightgbm": "4.7.0"
   },

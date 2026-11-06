@@ -1,14 +1,29 @@
-.venv/
+# Python
 __pycache__/
-.ipynb_checkpoints/
-*.pyc
-.DS_Store
+*.py[cod]
+*.pyo
+
+# Virtual environments
 .venv/
-__pycache__/
-.ipynb_checkpoints/
-*.pyc
-.DS_Store
+venv/
+env/
+
+# Testing
 .pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment variables and secrets
 .env
 .env.*
+!.env.example
+
+# Protected validation data
 04_Validation_Vault/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -32,25 +32,25 @@
   ],
   "band_log_offsets": {
     "low": -0.10527394244767656,
-    "high": 0.1006134902764684
+    "high": 0.10061349027646911
   },
   "cv": {
     "MAE_inr": 53473.48167694129,
     "RMSE_inr": 85012.32850299588,
     "R2": 0.982422036497194,
-    "median_abs_pct_error": 0.05283656970629963,
-    "mean_abs_log_error": 0.064121060188707,
-    "MAE_fold_min": 52114.01308533363,
-    "MAE_fold_max": 56535.16273401981
+    "median_abs_pct_error": 0.05283656970630039,
+    "mean_abs_log_error": 0.06412106018870699,
+    "MAE_fold_min": 52114.013085333754,
+    "MAE_fold_max": 56535.162734019854
   },
   "out_of_time_from": 2025,
   "libraries": {
-    "python": "3.12.3",
+    "python": "3.10.11",
     "pandas": "2.3.3",
     "numpy": "2.2.6",
     "scikit-learn": "1.5.2",
     "lightgbm": "4.7.0",
-    "statsmodels": "0.14.5"
+    "statsmodels": "0.15.0"
   },
   "expected_sample_recommendations": {
     "hire_id": [

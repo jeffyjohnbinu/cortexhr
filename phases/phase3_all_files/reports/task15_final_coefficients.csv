@@ -1,6 +1,6 @@
 input,coefficient_on_log_pay
-log_band_mid,0.9997646156850633
-log_market_index,1.0075023492987976
-prior_experience_years,0.00765363449943763
-job_level,-0.027056090367055512
-(intercept),0.020105236955568984
+log_band_mid,0.9997646156850644
+log_market_index,1.007502349298797
+prior_experience_years,0.007653634499437456
+job_level,-0.02705609036705603
+(intercept),0.02010523695555655
