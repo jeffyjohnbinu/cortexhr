@@ -1,229 +1,105 @@
-# CortexHR | AI-Powered Workforce Analytics & HR Intelligence
+# CortexHR | AI-Powered Workforce Analytics & HR Assistant
 
 ## Project Overview
 
 CortexHR is an AI-powered workforce analytics and HR assistance system developed for **Zenith Nova Technologies, part of Aura Workforce**.
 
-The project combines machine learning, natural language processing, fairness evaluation, explainable AI, and workforce analytics to support recruitment, employee-risk assessment, and compensation recommendations.
+The project combines machine learning, anomaly detection, natural language processing, and conversational AI to help HR teams identify unusual attendance and payroll patterns, understand flagged records, and support employee HR queries.
 
-Phase 3 extends the earlier workforce analytics foundation with five AI/ML capabilities: intelligent resume ranking, recruitment fairness auditing, improved employee attrition prediction, SHAP-based risk explanations, and fair pay-band recommendations.
+Phase 2 extends the earlier workforce analytics foundation with attendance and payroll anomaly detection, explainable results, REST API development, an HR intent classifier, and a conversational assistant with session memory, slot filling, and role-based access control.
 
-The system is designed as a locally runnable AI/ML prototype using the supplied project datasets, validation files, machine-learning models, Jupyter notebooks, and automated tests.
-
-Phase 3 is maintained as a clean, independent project workspace. The Phase 1 feature-engineering pipeline is retained where required for attrition modelling, while Phase 2 anomaly-detection and conversational-assistant implementation files remain separate.
+The system is designed as a locally runnable prototype using project datasets and mock HR services.
 
 ## Project Status
 
-- **Development phase:** Phase 3, Tasks 11–15
-- **Project track:** Artificial Intelligence and Machine Learning
-- **Completed tasks:** 5 of 5
-- **Automated tests:** 195 passed
-- **Local verification:** Successfully executed on Windows
-- **Notebook workflow:** Tasks 11–15
-- **Model evaluation:** Resume ranking, attrition prediction, and pay recommendations evaluated
-- **Explainability:** SHAP-based employee attrition-risk explanations implemented
-- **Deployment:** Local development and evaluation only
+- **Development phase:** Phase 2, Tasks 5–10
+- **API deployment:** Local development only
+- **Automated tests:** 263 passed, 1 non-blocking warning
+- **Full pipeline:** All configured notebooks and model export completed successfully
 - **Live production deployment:** Not currently deployed
 
 ## Features
 
-### 1. AI-Powered Resume Ranking
+### 1. Attendance Anomaly Detection
 
-The resume-ranking module evaluates candidate resumes against job descriptions and generates job-specific candidate rankings.
+- Identifies unusual attendance patterns using rule-based and machine-learning approaches.
+- Detects potentially inconsistent or suspicious attendance records.
+- Produces anomaly scores and flags for further review.
 
-Implemented capabilities include:
+### 2. Payroll Anomaly Detection
 
-- Resume text preprocessing and normalization.
-- Removal of identifying information before candidate scoring.
-- Extraction of relevant skills and experience.
-- Must-have and nice-to-have skill matching.
-- TF-IDF similarity between resumes and job descriptions.
-- Experience-fit calculation.
-- Job-specific candidate ranking.
-- Ranking and classification metric evaluation.
+- Identifies unusual payroll records and payment inconsistencies.
+- Uses rule-based checks for known payroll problems.
+- Combines deterministic rules with Isolation Forest anomaly detection.
+- Supports identification of negative net pay, duplicate records, and other suspicious payroll patterns.
 
-The ranking formula combines four components:
+### 3. Explainable Anomaly Results
 
-| Component | Weight |
-|---|---:|
-| Must-have skill coverage | 45% |
-| Nice-to-have skill coverage | 15% |
-| TF-IDF similarity | 25% |
-| Experience fit | 15% |
+- Generates structured reason codes for detected anomalies.
+- Provides explanations associated with flagged records.
+- Maintains a reason catalogue for consistent interpretation.
+- Includes financial exposure estimates to help prioritize HR review.
 
-The system removes or excludes identifying information such as names, email addresses, cities, gender-related terms, college tiers, employer names, and education lines before scoring.
+Anomaly scores and flags are intended to support human investigation, not automatically determine employee actions.
 
-Reported evaluation results:
+### 4. FastAPI Anomaly Service
 
-| Metric | Result |
-|---|---:|
-| Precision@5 | 0.94 |
-| NDCG@5 | 0.98 |
-| ROC-AUC | 0.99 |
-| Spearman correlation | 0.81 |
-| Resume-job pairs | 555 |
-| Jobs evaluated | 10 |
+- Built using FastAPI and Pydantic.
+- Provides attendance and payroll anomaly endpoints.
+- Supports batch analysis.
+- Validates incoming request data.
+- Includes interactive API documentation through Swagger UI.
+- Loads trained models for API inference.
 
-These results were obtained using generated practice data. Performance on real-world resumes and job descriptions may differ.
+### 5. HR Intent Classification
 
-### 2. Resume Screener Fairness Audit
+- Classifies employee messages into HR-related intents.
+- Uses TF-IDF feature extraction and Logistic Regression.
+- Trained using 858 messages across 33 intents.
+- Uses confidence-based fallback handling.
+- Provides FAQ-based responses through the `/v1/chat` endpoint.
 
-The fairness-audit module evaluates whether protected or unrelated personal attributes influence resume-ranking outcomes.
-
-Implemented capabilities include:
-
-- Counterfactual resume comparisons.
-- Twin-resume fairness evaluation.
-- Protected-attribute influence checks.
-- Comparison of protected and intentionally unprotected scoring configurations.
-- Ranking tie detection and handling.
-- Evaluation of ranking performance before and after fairness protections.
-
-Reported fairness results:
-
-| Evaluation | Result |
-|---|---:|
-| Supplied twin comparisons | 250 |
-| Counterfactual twin comparisons | 1,850 |
-| Score gap in supplied twin comparisons | 0 |
-| Score gap in counterfactual comparisons | 0 |
-| Precision@5 with protections | 0.94 |
-| Precision@5 without protections | 0.94 |
-
-The intentionally unprotected implementation showed a mean score gap of 0.0003 and a maximum gap of 0.008.
-
-A ranking tie issue was also identified. Since 48% of scores were tied, sorting by resume ID could systematically place one twin below another. The `rank_tied` handling was introduced to address this issue.
-
-The audit provides evidence of fairness under the tested conditions. It does not establish that the screening system is free from all forms of bias.
-
-### 3. Employee Attrition Prediction: Model v2
-
-The attrition-model module develops and evaluates an improved employee attrition prediction model.
-
-Implemented capabilities include:
-
-- Reuse of the supplied Phase 1 feature-engineering pipeline.
-- Data preprocessing and feature preparation.
-- Exclusion of identified data-leakage columns.
-- Logistic Regression baseline reproduction.
-- LightGBM model training.
-- Hyperparameter tuning within cross-validation folds.
-- Probability calibration.
-- Model comparison and evaluation.
-- Model metadata and documentation.
-
-The evaluation uses stratified five-fold cross-validation with shuffling and a random state of 42.
-
-Reported model comparison:
-
-| Model | ROC-AUC |
-|---|---:|
-| Reproduced Logistic Regression | 0.709 |
-| Original reference-sheet Logistic Regression | 0.713 |
-| LightGBM | 0.716 ± 0.027 |
-
-Additional evaluation:
-
-- Mean paired-fold improvement: +0.004.
-- 95% interval for the paired improvement: -0.020 to +0.028.
-- Expected Calibration Error (ECE): 0.013.
-
-The observed LightGBM improvement was not demonstrated conclusively because the paired-fold interval includes zero and the improvement is below the predefined performance threshold.
-
-The original completed Task 3 notebook and configuration were unavailable. Therefore, the random state and reproduced logistic baseline should be treated as provisional rather than an exact reproduction of the original Task 3 experiment.
-
-### 4. Explainable Attrition Risk Scoring
-
-The explainable attrition-risk module uses the trained attrition model and SHAP-based explanations to communicate the factors contributing to individual employee risk scores.
-
-Implemented capabilities include:
-
-- Employee-level attrition-risk scoring.
-- Calibrated 12-month attrition probabilities.
-- High, Medium, and Low risk categorization.
-- Exact SHAP contribution calculations.
-- Cross-checking with `shap.TreeExplainer`.
-- Grouped feature explanations.
-- Plain-English explanation generation.
-- Human-review indicators for employee risk records.
-
-Reported scoring results:
-
-| Risk Category | Employees |
-|---|---:|
-| High | 43 |
-| Medium | 86 |
-| Low | 301 |
-| **Total** | **430** |
-
-The `risk_score_12m` value represents the calibrated probability of leaving within 12 months. It is intended to support prioritization and discussion, not to guarantee that an employee will leave.
-
-The explanation system identifies contributing factors and describes whether they raise or lower predicted risk.
-
-Certain feature groups, including experience, absence and leave, and place and education, are suppressed from employee-facing explanations because they may act as proxies for sensitive characteristics. These groups remain model inputs and require further fairness assessment.
-
-Every generated employee risk record is marked for human review. Model predictions should not independently determine employment decisions.
-
-### 5. Fair Pay-Band Recommendations
-
-The fair-pay module estimates recommended compensation ranges using job-related features and historical offer information.
-
-Implemented capabilities include:
-
-- Compensation data preparation.
-- Job-level and role pay-band features.
-- Pay-inflation index adjustment.
-- Experience-based compensation modelling.
-- Linear Regression on log-transformed offered pay.
-- Out-of-fold and out-of-time evaluation.
-- Comparison against baseline models.
-- Evaluation of historical compensation differences.
-- Fairness checks across employee groups.
-- Recommended salary-range generation.
-
-The selected model uses:
-
-- Role pay band.
-- Pay-inflation index.
-- Years of experience.
-- Job level.
-
-The recommended compensation range is calculated using a lower and upper percentage around the estimated midpoint.
-
-Reported evaluation results:
+Reported evaluation metrics:
 
 | Metric | Result |
 |---|---:|
-| Mean Absolute Error (MAE) | ₹53,473 |
-| R² | 0.9824 |
-| Role-average baseline MAE | ₹115,413 |
-| Typical percentage error | 5.3% |
-| Offers within recommended range | 80% |
-| Lower recommendation boundary | Midpoint − 10.0% |
-| Upper recommendation boundary | Midpoint + 10.6% |
+| Accuracy | 80.3% |
+| Macro F1-score | 0.798 |
+| Training messages | 858 |
+| Intent categories | 33 |
 
-The selected model also showed a small improvement over the inflation-corrected baseline, with an MAE improvement of ₹1,697.
+These metrics describe the classifier evaluation and should not be interpreted as a guarantee of real-world chatbot response accuracy.
 
-Historical analysis identified a career-break-related pay penalty and a gender pay difference in the historical data. The career-gap feature was excluded from the selected recommendation model to avoid reproducing that historical penalty.
+### 6. Conversational HR Assistant
 
-Gender and age information are used for validation checks, not as model-training features.
+The dialogue system extends intent classification with conversational context and controlled HR interactions.
 
-The recommendations do not automatically correct historical pay inequality. Human review is necessary before applying compensation decisions.
+Implemented capabilities include:
+
+- Session-based conversational memory.
+- Follow-up question handling.
+- Slot filling to collect missing information.
+- Context-aware dialogue management.
+- Integration with mock HR services.
+- Role-based access control.
+- Permission checks for restricted HR information.
+- Fallback responses when a request cannot be confidently handled.
+- Controlled retrieval of employee-specific HR information.
+
+The system is designed to demonstrate controlled HR conversations rather than unrestricted access to employee information.
 
 ## Technology Stack
 
 | Category | Technologies |
 |---|---|
-| Programming language | Python 3.12 |
+| Programming language | Python 3.10 |
 | Data processing | Pandas, NumPy |
 | Machine learning | Scikit-learn |
-| Gradient boosting | LightGBM |
-| Natural language processing | TF-IDF, text preprocessing |
-| Model explainability | SHAP |
-| Statistical evaluation | Statsmodels |
-| Data visualization | Matplotlib, Seaborn |
+| Anomaly detection | Isolation Forest, rule-based detection |
+| NLP | TF-IDF, Logistic Regression |
+| API development | FastAPI, Pydantic, Uvicorn |
 | Development environment | Jupyter Notebook |
-| Testing | Pytest |
+| Testing | Pytest, FastAPI TestClient |
 | Model serialization | Joblib |
 | Version control | Git, GitHub |
 
@@ -231,76 +107,57 @@ The recommendations do not automatically correct historical pay inequality. Huma
 
 ```mermaid
 flowchart TD
-    A["Source Workbook and Project Data"] --> B["Data Processing and CSV Exports"]
+    A["Workforce Data"] --> B["Data Processing and Feature Preparation"]
 
-    B --> C["Phase 3 Data Layer"]
-    V["Validation Vault<br/>Protected Attributes and Test Data"] --> F["Fairness and Validation Checks"]
+    B --> C["Attendance Anomaly Detection"]
+    B --> D["Payroll Anomaly Detection"]
 
-    C --> D["Task 11: Resume Ranking"]
-    D --> E["Task 12: Resume Screener Fairness Audit"]
+    C --> E["Explainable Anomaly Results"]
+    D --> E
 
-    C --> G["Task 13: Attrition Model v2"]
-    G --> H["Task 14: SHAP-Based Risk Explanations"]
+    E --> F["Reason Codes and Financial Exposure"]
+    F --> G["FastAPI Anomaly Endpoints"]
 
-    C --> I["Task 15: Fair Pay Recommendations"]
+    H["Employee HR Messages"] --> I["TF-IDF Intent Classification"]
+    I --> J["Dialogue Management"]
 
-    E --> F
-    H --> F
-    I --> F
+    K["Session Memory"] <--> J
+    L["Slot Filling"] <--> J
+    M["Role-Based Access Control"] <--> J
+    N["Mock HR Services"] <--> J
 
-    J["Phase 1 Feature Pipeline"] --> G
+    G --> O["CortexHR API Layer"]
+    J --> O
 
-    F --> K["Evaluation and Automated Tests"]
-    K --> L["Model Artifacts and Metadata"]
-    K --> M["Reports and Evaluation Outputs"]
-    K --> N["Documentation and Evidence"]
-
-    O["run_all.py"] --> P["Notebook Execution"]
-    O --> K
-    P --> D
-    P --> G
-    P --> H
-    P --> I
+    O --> P["HR Teams and Employees"]
 ```
 
-The architecture represents the logical workflow of the Phase 3 project.
+The architecture consists of two connected workflows:
 
-**Data and validation**
+**Workforce analytics**
 
-- Uses the supplied workforce and recruitment datasets.
-- Exports structured CSV files from the source workbook.
-- Maintains protected attributes and test-only data in the validation vault.
-- Separates validation information from model-training inputs.
+- Processes attendance and payroll data.
+- Detects unusual records.
+- Generates reason codes and financial exposure estimates.
+- Exposes analysis through FastAPI endpoints.
 
-**Recruitment intelligence**
+**Conversational HR assistance**
 
-- Task 11 ranks resumes against job requirements.
-- Task 12 evaluates the resume screener for fairness and ranking consistency.
+- Classifies employee messages.
+- Manages dialogue context and follow-up questions.
+- Collects missing information through slot filling.
+- Enforces role-based permissions.
+- Uses mock HR services to demonstrate HR interactions.
 
-**Workforce intelligence**
-
-- Task 13 trains and evaluates the attrition prediction model.
-- Task 14 generates employee-level risk scores and SHAP explanations.
-- Task 15 produces compensation recommendations using job-related features.
-
-**Evaluation and output**
-
-- Executes notebooks and automated tests.
-- Evaluates model performance and fairness.
-- Saves model artifacts and metadata.
-- Generates reports, documentation, and validation evidence.
-
-The diagram describes the project workflow, not a deployed production service or connected live HR platform.
+Both workflows are accessible through the CortexHR API layer.
 
 ## Running the Project Locally
 
 ### Prerequisites
 
-- Python 3.12 recommended for the pinned project environment.
+- Python 3.10 or a compatible Python version.
 - Git.
 - pip.
-- Jupyter Notebook dependencies installed through the requirements file.
-- Windows, macOS, or Linux environment.
 
 ### 1. Clone the repository
 
@@ -309,10 +166,10 @@ git clone https://github.com/jeffyjohnbinu/cortexhr.git
 cd cortexhr
 ```
 
-Navigate to the Phase 3 project directory:
+Navigate to the Phase 2 project directory:
 
 ```bash
-cd phases/phase3_all_files
+cd phases/phase2_all_files
 ```
 
 ### 2. Create a virtual environment
@@ -341,279 +198,389 @@ source .venv/bin/activate
 ### 3. Install dependencies
 
 ```bash
-python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Use the pinned dependency versions supplied with the project to maintain consistency when executing notebooks, loading model artifacts, and running tests.
-
-### 4. Verify the environment
-
-Run:
-
-```bash
-python --version
-```
-
-Check the main machine-learning dependencies:
-
-```bash
-python -c "import pandas, numpy, sklearn, lightgbm, shap, statsmodels; print('pandas:', pandas.__version__); print('numpy:', numpy.__version__); print('scikit-learn:', sklearn.__version__); print('LightGBM:', lightgbm.__version__); print('SHAP:', shap.__version__); print('statsmodels:', statsmodels.__version__)"
-```
-
-The pinned project stack includes:
-
-| Package | Version |
-|---|---:|
-| Python | 3.12 |
-| Pandas | 2.3.3 |
-| NumPy | 2.2.6 |
-| Scikit-learn | 1.5.2 |
-| LightGBM | 4.7.0 |
-| SHAP | 0.54.1 |
-| Statsmodels | 0.14.5 |
-
-### 5. Run the complete Phase 3 workflow
-
-From the `phase3_all_files` directory, run:
+### 4. Run the Phase 2 workflow
 
 ```bash
 python run_all.py
 ```
 
-The workflow executes the configured Phase 3 notebooks and automated validation.
+This runs the configured Phase 2 workflow and generates validation evidence, including the `reports/phase2_checks.txt` file.
 
-It covers:
+### 5. Export or regenerate models
 
-- Task 11: Resume ranking.
-- Task 12: Fairness audit.
-- Task 13: Attrition model v2.
-- Task 14: Explainable attrition risk.
-- Task 15: Fair pay recommendations.
-- Automated project tests.
+If model artifacts need to be regenerated in a new environment, run:
 
-The workflow may regenerate notebook outputs and certain report files during execution.
+```bash
+python export_models.py
+```
 
-### 6. Run automated tests
+This exports the trained anomaly detection and intent classification models into the `models/` directory.
 
-Run the complete test suite:
+Use compatible dependency versions when regenerating or loading saved models.
+
+### 6. Start and verify the CortexHR API
+
+Start the API from the `phase2_all_files` project directory:
+
+```bash
+python -m uvicorn api.app.main:app --host 127.0.0.1 --port 8000
+```
+
+Wait until the terminal displays a message similar to:
+
+```text
+Uvicorn running on http://127.0.0.1:8000
+```
+
+Keep this terminal window open while the API is running.
+
+#### Open the API documentation
+
+Open the following address in your web browser:
+
+http://127.0.0.1:8000/docs
+
+The Swagger UI provides interactive API documentation and allows you to inspect and test the available endpoints.
+
+#### Check API health
+
+Open a second Command Prompt or terminal window. Do not stop the running API server.
+
+Run:
+
+```cmd
+curl http://127.0.0.1:8000/v1/health
+```
+
+A successful response should contain:
+
+```json
+{
+  "status": "ok",
+  "service": "cortexhr",
+  "models": {
+    "attendance": "iforest-rules-attendance-1.0",
+    "payroll": "iforest-rules-payroll-1.0",
+    "chat": "tfidf-lr-intent-1.0"
+  },
+  "max_batch_rows": 1000
+}
+```
+
+The response confirms that the API is running and reports the loaded model identifiers and maximum batch size.
+
+### 7. Start the Mock HR Service (Required for Task 10)
+
+The conversational HR assistant uses a separate Mock HR Service to retrieve employee-specific information, including:
+
+- Employee details.
+- Leave balances.
+- Leave requests.
+- Payslips.
+- Attendance summaries.
+- Holiday information.
+
+**Both the CortexHR API and Mock HR Service must be running simultaneously for employee-specific chatbot interactions.**
+
+#### Start the Mock HR Service
+
+Keep the CortexHR API running in its first terminal.
+
+Open another terminal window from the `phase2_all_files` project directory.
+
+Activate the existing virtual environment:
+
+```cmd
+.venv\Scripts\activate
+```
+
+Navigate to the mock service directory:
+
+```cmd
+cd 05_Starter\mock_services
+```
+
+Start the service:
+
+```cmd
+python -m uvicorn mock_server:app --host 127.0.0.1 --port 9000
+```
+
+Wait until the terminal displays:
+
+```text
+Uvicorn running on http://127.0.0.1:9000
+```
+
+Keep this terminal open while testing chatbot interactions.
+
+#### Verify the Mock HR Service
+
+Open another terminal window and run:
+
+```cmd
+curl -H "X-Demo-User: EMP-0002" http://127.0.0.1:9000/api/v1/leave/balance
+```
+
+A successful response should contain employee leave information, including:
+
+- Employee ID.
+- Casual leave entitlement and balance.
+- Sick leave entitlement and balance.
+- Earned leave balance.
+- Pending leave days.
+
+Use a valid employee ID from:
+
+`05_Starter/mock_services/mock_data/demo_users.csv`
+
+The mock service uses demo employee records and does not connect to a real HR database.
+
+#### Service Addresses
+
+| Service | Address |
+|---|---|
+| CortexHR API | `http://127.0.0.1:8000` |
+| Mock HR Service | `http://127.0.0.1:9000` |
+| Swagger API Documentation | `http://127.0.0.1:8000/docs` |
+| CortexHR Health Check | `http://127.0.0.1:8000/v1/health` |
+
+**Important troubleshooting note:**
+
+If employee-specific chatbot requests return a `service_error`, check that:
+
+1. The CortexHR API is running on port `8000`.
+2. The Mock HR Service is running on port `9000`.
+3. Both services remain active while testing.
+4. The employee ID is valid in the mock employee data.
+5. The configured mock-service connection is accessible from the CortexHR API.
+
+If the Mock HR Service is unavailable, employee-specific HR lookups may fail even when the intent classifier correctly identifies the user's request.
+
+### 8. Test the HR Chatbot
+
+Once both services are running, open:
+
+http://127.0.0.1:8000/docs
+
+Find the `POST /v1/chat` endpoint.
+
+An example employee request is:
+
+```json
+{
+  "message": "How many leave days do I have remaining?",
+  "session_id": "phase2-hr-conversation-01",
+  "user_role": "EMPLOYEE",
+  "employee_id": "EMP-0002"
+}
+```
+
+Use an employee ID available in the mock HR data.
+
+A successful response may look like:
+
+```json
+{
+  "intent": "leave_balance",
+  "reply": "You have 12 CL, 12 SL and 30 EL days left.",
+  "slots": {},
+  "confidence": 0.921,
+  "source": "service",
+  "fallback": false,
+  "model_version": "tfidf-lr-intent-1.0",
+  "awaiting": null,
+  "follow_up": false
+}
+```
+
+The response demonstrates intent recognition and retrieval of employee-specific information from the mock HR service.
+
+The chatbot also supports confidence-based fallback and permission checks for restricted information.
+
+### 9. Run automated tests
+
+Run the complete test suite from the `phase2_all_files` directory:
 
 ```bash
 python -m pytest -q
 ```
 
-The verified local Windows result was:
-
-```text
-195 passed in 25.64s
-```
-
-To run individual test modules:
+Run specific test modules:
 
 ```bash
-python -m pytest -q tests/test_resume_rank.py
+python -m pytest -q tests/test_api.py
 ```
 
 ```bash
-python -m pytest -q tests/test_fairness_audit.py
+python -m pytest -q tests/test_nlu.py
 ```
 
 ```bash
-python -m pytest -q tests/test_attrition_model.py
+python -m pytest -q tests/test_dialogue.py
 ```
 
-```bash
-python -m pytest -q tests/test_attrition_risk.py
-```
+**Important:** Run the commands from the `phase2_all_files` directory containing `requirements.txt`, `run_all.py`, and `export_models.py`.
 
-```bash
-python -m pytest -q tests/test_pay_model.py
-```
+## API Overview
 
-```bash
-python -m pytest -q tests/test_data_files.py
-```
+The application exposes endpoints for health checks, anomaly detection, and conversational HR assistance.
 
-**Important:** Execute these commands from the `phase3_all_files` directory containing `requirements.txt`, `run_all.py`, `notebooks/`, and `tests/`.
-
-## Model Evaluation Overview
-
-The Phase 3 implementation includes separate evaluation procedures for recruitment, attrition prediction, explainability, and compensation modelling.
-
-| Task | Evaluation approach | Main result |
+| Endpoint | Method | Purpose |
 |---|---|---|
-| Task 11 | Precision@5, NDCG@5, ROC-AUC, Spearman correlation | Precision@5: 0.94 |
-| Task 12 | Twin comparisons and counterfactual fairness checks | Zero score gap in tested comparisons |
-| Task 13 | Stratified five-fold cross-validation and paired model comparison | LightGBM ROC-AUC: 0.716 ± 0.027 |
-| Task 14 | SHAP contribution validation and risk-band analysis | 430 employees scored |
-| Task 15 | MAE, R², out-of-time evaluation and group comparisons | MAE: ₹53,473 |
+| `/v1/health` | GET | API health check |
+| `/v1/anomaly/attendance` | POST | Attendance anomaly analysis |
+| `/v1/anomaly/payroll` | POST | Payroll anomaly analysis |
+| `/v1/anomaly/attendance/batch` | POST | Batch attendance analysis |
+| `/v1/anomaly/payroll/batch` | POST | Batch payroll analysis |
+| `/v1/attrition/risk/{employee_id}` | GET | Employee attrition risk lookup |
+| `/v1/chat` | POST | HR chatbot interaction |
 
-These metrics describe the supplied datasets and evaluation setup. They should not be interpreted as guarantees of performance in a live HR environment.
+Interactive request and response schemas are available through `/docs`.
+
+The API uses request validation and returns appropriate validation errors for invalid input.
 
 ## Verification and Testing
 
-The project includes automated tests, notebook execution, model evaluation, data validation, and generated reports.
+The project includes automated tests, model evaluation outputs, API checks, and dialogue validation evidence.
 
 | Component | Verification |
 |---|---|
-| Resume ranking | Skill matching, scoring, ranking, and evaluation tests |
-| Resume fairness | Twin comparisons, counterfactual checks, and tie handling |
-| Attrition model | Feature pipeline, leakage checks, cross-validation, and model evaluation |
-| SHAP explanations | Contribution calculations, explanation outputs, and risk-band validation |
-| Pay recommendations | Compensation predictions, evaluation, and fairness checks |
-| Data files | Dataset structure, exported CSV consistency, and validation checks |
-| Complete Phase 3 project | 195 automated tests passed |
+| Attendance anomaly detection | Automated anomaly detection tests and evaluation reports |
+| Payroll anomaly detection | Rule-based and Isolation Forest evaluation |
+| Explainable anomaly results | Reason-code and anomaly-result tests |
+| FastAPI service | Endpoint, request validation, and batch processing tests |
+| HR intent classifier | Evaluation using 858 training messages across 33 intents |
+| Dialogue management | Session memory, follow-up handling, and slot-filling tests |
+| Access control | Role-based permission and restricted-information tests |
+| Complete project | 263 automated tests passed, 1 non-blocking warning in the recorded local verification |
+| Mock HR integration | Successful employee-specific leave-balance lookup through the chatbot |
 
-The final local Windows test run completed successfully with **195 passed in 25.64 seconds**.
+### Chatbot Evaluation
 
-## Data Protection and Responsible AI
+The intent classifier's reported evaluation results are:
 
-The project separates model-training data from validation-only protected attributes.
+| Metric | Result |
+|---|---:|
+| Accuracy | 80.3% |
+| Macro F1-score | 0.798 |
+| Training messages | 858 |
+| Intent categories | 33 |
 
-Important data-handling principles include:
+The chatbot was also tested with the Mock HR Service. A successful employee leave-balance request returned:
 
-- Protected attributes are maintained in the validation vault where specified.
-- Gender and age are used for fairness validation, not model training in the pay recommendation workflow.
-- Resume identifying information is removed or excluded before candidate scoring.
-- The validation vault is not intended to be used as a model-training data source.
-- Employee attrition predictions are intended for human review.
-- Salary recommendations are decision-support outputs and require human oversight.
+- Intent: `leave_balance`
+- Confidence: `0.921`
+- Source: `service`
+- Fallback: `false`
+- Retrieved leave balances: 12 CL, 12 SL and 30 EL days.
 
-Fairness tests provide evidence for the scenarios evaluated. They do not prove that the models are free from all possible forms of bias.
+The dialogue system also includes recorded conversation examples and permission-validation evidence.
+
+Additional evidence is available in the `docs/`, `reports/`, and `tests/` directories.
 
 ## Limitations
 
-- **Generated recruitment data:** Resume-ranking metrics are based on generated practice data and may not represent real recruitment performance.
-- **Fairness coverage:** The fairness audit tests specific attributes and counterfactual scenarios. Additional attributes, datasets, and real-world conditions require evaluation.
-- **Attrition data:** The available dataset contains a limited number of employee exits, resulting in uncertainty in model comparisons.
-- **Baseline reproducibility:** The original completed Task 3 notebook and configuration were unavailable. The reproduced logistic baseline and fold seed should therefore be treated as provisional.
-- **Training overlap:** Some employees in the scoring dataset also appear in the training data. This affects how employee-level predictions should be interpreted.
-- **Explainability limitations:** Some feature groups that may act as sensitive proxies remain model inputs even though they are suppressed from explanations.
-- **Human review:** SHAP explanations do not establish causation or replace HR investigation.
-- **Historical compensation bias:** The pay model does not automatically remove historical inequalities from the source data.
-- **Production readiness:** The project is a local prototype and requires additional security, monitoring, integration, and deployment work before production use.
+- **Dataset limitations:** Model performance is based on the available project datasets and may differ on larger or real-world HR datasets.
+- **Anomaly detection:** Legitimate attendance and payroll variations can be flagged. Human review is necessary before taking action.
+- **Explainability:** Reason codes provide structured explanations, but complex cases may require further investigation.
+- **Chatbot coverage:** Intent classification is limited to the available training data and HR FAQ categories.
+- **Session memory:** Conversation memory is session-based and stored in process; it is not designed for persistent production deployment.
+- **Mock integrations:** HR operations use mock services rather than live enterprise HR systems.
+- **Production readiness:** Authentication, persistent storage, monitoring, audit logging, security hardening, and deployment configuration require additional work.
 
 ## Future Improvements
 
-- Verify the original Task 3 cross-validation configuration and baseline when the completed source becomes available.
-- Expand attrition-model fairness evaluation across relevant employee groups.
-- Validate model performance using additional and independently collected datasets.
-- Improve resume-ranking evaluation using real-world, appropriately anonymized recruitment data.
-- Continue evaluating proxy variables and fairness risks in employee analytics.
-- Strengthen SHAP explanation validation and human-review procedures.
-- Evaluate salary recommendations against additional compensation datasets and time periods.
-- Prepare controlled integration with HR systems and appropriate access controls.
-- Introduce production-grade monitoring, audit logging, and model-performance tracking.
+- Integrate with real HR management systems.
+- Add persistent conversation storage.
+- Expand HR intent coverage and FAQ knowledge.
+- Improve anomaly detection with larger and more diverse datasets.
+- Introduce production-grade authentication and authorization.
+- Add monitoring, audit logging, and model performance tracking.
+- Deploy the API using a suitable cloud platform.
+- Evaluate model performance on new and independently collected data.
 
 ## Project Structure
 
 ```text
-phase3_all_files/
-│
+phase2_all_files/
 ├── 03_Data/
-│   ├── source workbook
-│   ├── DATA_MANIFEST.csv
 │   └── csv/
-│       └── exported project datasets
-│
 ├── 04_Validation_Vault/
-│   └── protected attributes and validation-only data
-│
 ├── 05_Starter/
-│   └── helper files and model card template
-│
-├── notebooks/
-│   ├── 11_resume_ranking.ipynb
-│   ├── 12_fairness_audit.ipynb
-│   ├── 13_attrition_model_v2.ipynb
-│   ├── 14_attrition_risk_explanations.ipynb
-│   └── 15_fair_pay_recommendations.ipynb
-│
-├── models/
-│   └── attrition-v2/
-│       ├── metadata.json
-│       └── MODEL_CARD.md
-│
-├── reports/
-│   ├── evaluation outputs
-│   ├── validation results
-│   ├── fairness reports
-│   ├── attrition risk outputs
-│   └── model evaluation evidence
-│
+│   └── mock_services/
+│       ├── mock_data/
+│       └── mock_server.py
+├── api/
+│   ├── app/
+│   └── examples/
 ├── docs/
-│   ├── task11_summary.md
-│   ├── task11_ranking_api_notes.md
-│   ├── task12_fairness_report.md
-│   ├── task13_attrition_v2_report.md
-│   ├── task14_risk_report.md
-│   └── task15_pay_bands_report.md
-│
+├── models/
+├── notebooks/
+├── reports/
 ├── tests/
-│   ├── test_resume_rank.py
-│   ├── test_fairness_audit.py
-│   ├── test_attrition_model.py
-│   ├── test_attrition_risk.py
-│   ├── test_pay_model.py
-│   └── test_data_files.py
-│
-├── resume_rank.py
-├── fairness_audit.py
-├── features.py
-├── attrition_model.py
-├── attrition_risk.py
-├── pay_model.py
+├── tools/
+├── anomaly.py
+├── anomaly_results.py
+├── payroll_anomaly.py
+├── nlu.py
+├── slots.py
+├── dialogue.py
+├── hr_client.py
+├── export_models.py
 ├── run_all.py
 ├── requirements.txt
 └── README.md
 ```
 
-The exact filenames and generated report contents should be checked against the current repository version.
-
 ## Project History
 
-CortexHR was developed through multiple phases.
+CortexHR was developed in two phases.
 
-### Phase 1: Workforce Analytics Foundation (Tasks 1–4)
+### Phase 1: Foundation (Tasks 1–4)
 
-The initial phase established the workforce analytics foundation through:
+The first phase focused on:
 
 - Workforce data auditing.
-- Data cleaning and feature engineering.
-- Attrition baseline modelling.
+- Feature engineering and data preparation.
+- Attrition modelling and baseline comparisons.
 - Model evaluation and calibration.
-- Employee risk-band analysis.
-- Initial workforce analytics preparation.
+- Risk-band analysis.
+- Attendance anomaly detection foundations.
 
-The Phase 1 implementation is preserved separately in the Git repository.
+The Phase 1 work is preserved in the Git repository under the `phase-1` tag.
 
-### Phase 2: Anomaly Detection and HR Assistant (Tasks 5–10)
+To inspect the Phase 1 version:
 
-The second phase extended the system with:
+```bash
+git checkout phase-1
+```
+
+To return to the latest Phase 2 branch:
+
+```bash
+git checkout main
+```
+
+### Phase 2: Core Development (Tasks 5–10)
+
+The second phase extended the project with:
 
 - Attendance anomaly detection.
 - Payroll anomaly detection.
-- Explainable anomaly results.
+- Explainable anomaly results and reason catalogues.
 - FastAPI service development.
 - HR intent classification.
-- Conversational HR assistance.
+- Conversational HR assistant development.
 - Session memory and slot filling.
 - Role-based access control.
 - Mock HR service integration.
+- Automated testing and model export.
 
-Phase 2 is maintained separately from the Phase 3 workspace.
-
-### Phase 3: AI and Workforce Intelligence (Tasks 11–15)
-
-The third phase expanded CortexHR with:
-
-- AI-powered resume ranking.
-- Resume screener fairness auditing.
-- Improved employee attrition modelling.
-- SHAP-based attrition-risk explanations.
-- Fair pay-band recommendations.
-
-Phase 3 focuses on responsible AI, model evaluation, explainability, and decision-support capabilities for workforce management.
+Phase 2 represents the transition from the initial workforce analytics foundation to an integrated analytics and conversational HR prototype.
 
 ## Repository
 
@@ -621,8 +588,8 @@ Phase 3 focuses on responsible AI, model evaluation, explainability, and decisio
 
 **Current development branch:** `main`
 
-**Phase 3 directory:** `phases/phase3_all_files/`
+**Phase 2 Git tag:** `phase-2`
 
 ---
 
-*Developed as part of the CortexHR AI/ML project for Zenith Nova Technologies, part of Aura Workforce. This repository contains a research and development prototype intended for local execution, evaluation, and demonstration. Its predictions and recommendations require appropriate human review before real-world HR use.*
+*Developed as part of the CortexHR AI/ML project. This repository contains a prototype intended for development, evaluation, and demonstration purposes.*
