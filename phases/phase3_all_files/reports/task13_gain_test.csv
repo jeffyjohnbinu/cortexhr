@@ -1,3 +1,0 @@
-comparison,metric,mean_diff,se,t,p_value,ci_low,ci_high,n_pairs,folds_where_first_wins
-LightGBM a-priori default minus logistic regression (5 x 5 repeated CV),roc_auc,0.004028831795805399,0.011511808671315148,0.3499738321610875,0.7294110124265035,-0.019730373562658957,0.02778803715426975,25,15
-LightGBM a-priori default minus logistic regression (5 x 5 repeated CV),pr_auc,0.009714741816081018,0.022437013555917904,0.432978381542168,0.6688967903915883,-0.03659297818920643,0.05602246182136847,25,15

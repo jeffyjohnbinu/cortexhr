@@ -1,0 +1,8 @@
+python 3.10.11 | pandas 2.3.3 | numpy 2.2.6 | scikit-learn 1.5.2
+notebook 11_resume_ranking            OK   32.9s
+notebook 12_fairness_audit            OK   42.5s
+notebook 13_attrition_v2              OK  102.9s
+notebook 14_attrition_risk            OK   53.2s
+notebook 15_pay_bands                 OK   12.7s
+pytest: 195 passed in 32.58s
+total run time: 279s

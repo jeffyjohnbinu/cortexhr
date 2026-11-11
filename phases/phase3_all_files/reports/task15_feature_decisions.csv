@@ -1,7 +1,0 @@
-input,effect_per_unit,p_value,decision
-prior_experience_years,0.00802103688197752,4.495224578955336e-25,use (job-related: +0.8% pay per year)
-job_level,,0.04883863530044014,use (given level 1 to 5; carries part of the band step)
-department_id,,0.6006242274578644,leave out (no effect once the role band is known)
-work_location,,0.7353389376939983,leave out (no effect; a place can stand in for background)
-highest_education,,0.09663708875546016,"leave out (no clear effect, p above 0.05; can stand in for background)"
-skills_count,-0.0008066207580476083,0.21739335745877664,leave out (noise variable per the data dictionary; no effect)
