@@ -186,7 +186,7 @@ cd cortexhr
 ### Step 2: Navigate to the Phase 1 project directory
 
 ```cmd
-cd phases/phase1_all_files
+cd phases/phase-1
 ```
 
 ### Step 3: Create and activate a virtual environment
