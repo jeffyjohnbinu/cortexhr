@@ -169,7 +169,7 @@ cd cortexhr
 Navigate to the Phase 2 project directory:
 
 ```bash
-cd phases/phase2_all_files
+cd phases/phase-2
 ```
 
 ### 2. Create a virtual environment
