@@ -1,0 +1,6 @@
+scenario,concurrent_callers,requests,errors,failed_codes,seconds,requests_per_second,p50_ms,p95_ms,p99_ms,max_ms,mean_ms
+mixed (7 endpoints),1,20,0,[],0.49,41.1,27,100,100,100,24
+mixed (7 endpoints),10,200,0,[],2.93,68.3,93,456,660,686,133
+mixed (7 endpoints),50,1000,0,[],17.83,56.1,803,1560,2024,2376,854
+mixed (7 endpoints),100,2000,0,[],36.94,54.1,1779,2659,2997,3336,1811
+heavy (100-resume ranking / 200-row payroll batch),100,100,0,[],27.63,3.6,23724,27491,27521,27521,22136

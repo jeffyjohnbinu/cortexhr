@@ -1,0 +1,37 @@
+,precision,recall,f1-score,support
+apply_leave_howto,1.0,1.0,1.0,4.0
+attendance_summary,1.0,1.0,1.0,4.0
+attrition_risk_query,1.0,0.75,0.857,4.0
+chitchat,0.5,0.75,0.6,4.0
+goodbye,1.0,0.75,0.857,4.0
+greet,1.0,0.75,0.857,4.0
+headcount_forecast,0.75,0.75,0.75,4.0
+help,0.5,0.25,0.333,4.0
+holiday_list,0.667,0.5,0.571,4.0
+hr_policy_leave,0.75,0.75,0.75,4.0
+insurance_benefits,0.667,1.0,0.8,4.0
+leave_balance,1.0,1.0,1.0,4.0
+leave_request_status,1.0,1.0,1.0,4.0
+my_department,1.0,0.75,0.857,4.0
+my_manager,0.8,1.0,0.889,4.0
+notice_period_policy,1.0,0.5,0.667,4.0
+out_of_scope,0.667,0.5,0.571,4.0
+payroll_flags,0.8,1.0,0.889,4.0
+payslip_date,0.6,0.75,0.667,4.0
+payslip_status,1.0,0.75,0.857,4.0
+pf_info,0.8,1.0,0.889,4.0
+probation_policy,1.0,0.75,0.857,4.0
+reimbursement_policy,1.0,0.75,0.857,4.0
+resume_score_request,1.0,0.75,0.857,4.0
+salary_band_query,0.667,1.0,0.8,4.0
+salary_of_other,0.8,1.0,0.889,4.0
+tax_declaration,0.8,1.0,0.889,4.0
+team_members,0.75,0.75,0.75,4.0
+thanks,0.667,0.5,0.571,4.0
+unusual_attendance,1.0,0.75,0.857,4.0
+wfh_policy,0.667,1.0,0.8,4.0
+who_to_contact,0.6,0.75,0.667,4.0
+working_hours,0.8,1.0,0.889,4.0
+accuracy,0.803,0.803,0.803,0.803
+macro avg,0.826,0.803,0.798,132.0
+weighted avg,0.826,0.803,0.798,132.0

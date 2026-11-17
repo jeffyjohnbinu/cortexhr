@@ -1,0 +1,22 @@
+reason_code,dataset,meaning,comes_from,money_at_risk_is
+NO_ATTENDANCE,attendance,no day at work in the month and approved leave does not explain it,rule R1,blank (no payroll amount)
+IMPOSSIBLE_RECORD,attendance,"days do not add up (more work-from-home than present days, or days unaccounted for)",rule R2,blank
+FULL_MONTH_LEAVE,attendance,"no day at work, but paid leave covers the scheduled days (usually fine, check the leave was approved)","model, hours signal",blank
+LONG_UNPAID_ABSENCE,attendance,7 or more unpaid absence days in a row,"model, streak signal",blank
+FREQUENT_LATE,attendance,10 or more late arrivals in the month,"model, late signal",blank
+PATTERN_SHIFT,attendance,attendance pattern far from the usual one in another way,"model, any other signal",blank
+DUPLICATE_PAYMENT,payroll,same person and month paid more than once,rule R1,net pay of the repeated payslip (cash paid twice)
+ZERO_PAY,payroll,gross pay is zero although the person was due pay,rule R2 + R3,pay that was due (days worked + overtime + bonus)
+NEGATIVE_NET_PAY,payroll,deductions are more than gross pay,rule R2,deductions minus the usual share of gross pay (the over-deduction)
+GROSS_ABOVE_EXPECTED,payroll,gross pay is higher than days + overtime + bonus add up to,rule R3,gross minus what it should be (overpaid)
+GROSS_BELOW_EXPECTED,payroll,gross pay is lower than days + overtime + bonus add up to,rule R3,what it should be minus gross (underpaid)
+DEDUCTION_MISMATCH,payroll,total deductions differ from the sum of the separate deductions,rule R4,size of the difference
+NET_MISMATCH,payroll,net pay differs from gross minus deductions,rule R5,size of the difference
+OVERTIME_ABOVE_CAP,payroll,more than 50 paid overtime hours,rule R6,"overtime pay minus what policy allows (2x hourly rate, up to 50 hours); a lower bound"
+OVERTIME_NOT_ELIGIBLE,payroll,overtime paid to a role that is not overtime eligible,rule R6,the overtime pay
+DEDUCTIONS_UNUSUAL,payroll,deductions are an unusual share of gross pay,"model, deduction ratio",deductions minus the usual share of gross (estimate)
+TAKE_HOME_UNUSUAL,payroll,take-home is an unusual share of gross pay,"model, net ratio",take-home minus the usual share of gross (estimate)
+PAY_LEVEL_UNUSUAL,payroll,gross pay is unusual for the days worked,"model, gross or days signal",gross minus fixed pay for the days worked (estimate)
+STATISTICAL_OUTLIER,payroll,payslip looks unlike the others overall,"model, any other signal",gross minus fixed pay for the days worked (estimate)
+OVERTIME_RATE_ABOVE_POLICY,payroll,overtime paid at more than 2x the hourly rate,post-hoc rule R7,overtime pay minus 2x hourly rate x hours
+PF_NOT_DEDUCTED,payroll,provident fund missing although normally deducted,post-hoc rule R8,the usual PF amount of this person

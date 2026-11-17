@@ -1,0 +1,152 @@
+{
+  "reason_codes": {
+    "NO_ATTENDANCE": {
+      "dataset": "attendance",
+      "meaning": "no day at work in the month and approved leave does not explain it",
+      "comes_from": "rule R1",
+      "money_at_risk_is": "blank (no payroll amount)"
+    },
+    "IMPOSSIBLE_RECORD": {
+      "dataset": "attendance",
+      "meaning": "days do not add up (more work-from-home than present days, or days unaccounted for)",
+      "comes_from": "rule R2",
+      "money_at_risk_is": "blank"
+    },
+    "FULL_MONTH_LEAVE": {
+      "dataset": "attendance",
+      "meaning": "no day at work, but paid leave covers the scheduled days (usually fine, check the leave was approved)",
+      "comes_from": "model, hours signal",
+      "money_at_risk_is": "blank"
+    },
+    "LONG_UNPAID_ABSENCE": {
+      "dataset": "attendance",
+      "meaning": "7 or more unpaid absence days in a row",
+      "comes_from": "model, streak signal",
+      "money_at_risk_is": "blank"
+    },
+    "FREQUENT_LATE": {
+      "dataset": "attendance",
+      "meaning": "10 or more late arrivals in the month",
+      "comes_from": "model, late signal",
+      "money_at_risk_is": "blank"
+    },
+    "PATTERN_SHIFT": {
+      "dataset": "attendance",
+      "meaning": "attendance pattern far from the usual one in another way",
+      "comes_from": "model, any other signal",
+      "money_at_risk_is": "blank"
+    },
+    "DUPLICATE_PAYMENT": {
+      "dataset": "payroll",
+      "meaning": "same person and month paid more than once",
+      "comes_from": "rule R1",
+      "money_at_risk_is": "net pay of the repeated payslip (cash paid twice)"
+    },
+    "ZERO_PAY": {
+      "dataset": "payroll",
+      "meaning": "gross pay is zero although the person was due pay",
+      "comes_from": "rule R2 + R3",
+      "money_at_risk_is": "pay that was due (days worked + overtime + bonus)"
+    },
+    "NEGATIVE_NET_PAY": {
+      "dataset": "payroll",
+      "meaning": "deductions are more than gross pay",
+      "comes_from": "rule R2",
+      "money_at_risk_is": "deductions minus the usual share of gross pay (the over-deduction)"
+    },
+    "GROSS_ABOVE_EXPECTED": {
+      "dataset": "payroll",
+      "meaning": "gross pay is higher than days + overtime + bonus add up to",
+      "comes_from": "rule R3",
+      "money_at_risk_is": "gross minus what it should be (overpaid)"
+    },
+    "GROSS_BELOW_EXPECTED": {
+      "dataset": "payroll",
+      "meaning": "gross pay is lower than days + overtime + bonus add up to",
+      "comes_from": "rule R3",
+      "money_at_risk_is": "what it should be minus gross (underpaid)"
+    },
+    "DEDUCTION_MISMATCH": {
+      "dataset": "payroll",
+      "meaning": "total deductions differ from the sum of the separate deductions",
+      "comes_from": "rule R4",
+      "money_at_risk_is": "size of the difference"
+    },
+    "NET_MISMATCH": {
+      "dataset": "payroll",
+      "meaning": "net pay differs from gross minus deductions",
+      "comes_from": "rule R5",
+      "money_at_risk_is": "size of the difference"
+    },
+    "OVERTIME_ABOVE_CAP": {
+      "dataset": "payroll",
+      "meaning": "more than 50 paid overtime hours",
+      "comes_from": "rule R6",
+      "money_at_risk_is": "overtime pay minus what policy allows (2x hourly rate, up to 50 hours); a lower bound"
+    },
+    "OVERTIME_NOT_ELIGIBLE": {
+      "dataset": "payroll",
+      "meaning": "overtime paid to a role that is not overtime eligible",
+      "comes_from": "rule R6",
+      "money_at_risk_is": "the overtime pay"
+    },
+    "DEDUCTIONS_UNUSUAL": {
+      "dataset": "payroll",
+      "meaning": "deductions are an unusual share of gross pay",
+      "comes_from": "model, deduction ratio",
+      "money_at_risk_is": "deductions minus the usual share of gross (estimate)"
+    },
+    "TAKE_HOME_UNUSUAL": {
+      "dataset": "payroll",
+      "meaning": "take-home is an unusual share of gross pay",
+      "comes_from": "model, net ratio",
+      "money_at_risk_is": "take-home minus the usual share of gross (estimate)"
+    },
+    "PAY_LEVEL_UNUSUAL": {
+      "dataset": "payroll",
+      "meaning": "gross pay is unusual for the days worked",
+      "comes_from": "model, gross or days signal",
+      "money_at_risk_is": "gross minus fixed pay for the days worked (estimate)"
+    },
+    "STATISTICAL_OUTLIER": {
+      "dataset": "payroll",
+      "meaning": "payslip looks unlike the others overall",
+      "comes_from": "model, any other signal",
+      "money_at_risk_is": "gross minus fixed pay for the days worked (estimate)"
+    },
+    "OVERTIME_RATE_ABOVE_POLICY": {
+      "dataset": "payroll",
+      "meaning": "overtime paid at more than 2x the hourly rate",
+      "comes_from": "post-hoc rule R7",
+      "money_at_risk_is": "overtime pay minus 2x hourly rate x hours"
+    },
+    "PF_NOT_DEDUCTED": {
+      "dataset": "payroll",
+      "meaning": "provident fund missing although normally deducted",
+      "comes_from": "post-hoc rule R8",
+      "money_at_risk_is": "the usual PF amount of this person"
+    }
+  },
+  "thresholds": {
+    "rule_certain_score": 0.9,
+    "long_unpaid_streak_days": 7,
+    "many_late_arrivals": 10,
+    "overtime_cap_hours": 50,
+    "overtime_rate_multiple": 2,
+    "hourly_rate_basis": "monthly fixed gross / (26 days x 8 hours)"
+  },
+  "score_scaling": {
+    "attendance": {
+      "low": -0.24864737504056938,
+      "high": 0.18583144102860505
+    },
+    "payroll": {
+      "low": -0.25068440285513904,
+      "high": 0.1511074122619417
+    }
+  },
+  "model_versions": {
+    "attendance": "iforest-rules-attendance-1.0",
+    "payroll": "iforest-rules-payroll-1.0"
+  }
+}

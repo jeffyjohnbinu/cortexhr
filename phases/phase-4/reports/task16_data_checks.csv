@@ -1,0 +1,11 @@
+check,passed,detail
+"81 months x 12 groups, no gaps",True,81 months 2020-01 to 2026-09
+headcount_end = start + hires - exits + transfers in - out,True,0 violations
+"start of month = end of previous month, every group",True,
+"company total = sum of departments (headcount, hires, exits)",True,
+company transfers net to zero every month,True,40 group-months have transfers
+Executive Office (D00) is 1 person in every month,True,
+attrition rate = exits / headcount at start of month,True,max difference under 0.01 point
+every workforce event is classified for the model,True,"9 events, 5 change hiring"
+"sample file has 72 rows: headcount for ALL + D01..D10, attrition for ALL, 6 months",True,trained_through 2026-09
+the sample baseline method is reproduced exactly (all 11 headcount series),True,max difference 0.0

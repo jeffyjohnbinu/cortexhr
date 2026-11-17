@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CortexHR: headcount forecast</title>
+<style>
+:root{--bg:#fff;--fg:#1b2430;--muted:#5b6675;--line:#d8dee6;--accent:#2e6fdb;--band:rgba(46,111,219,.18);--warn:#8a5a00;--warnbg:#fff6e0}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--fg:#e8edf3;--muted:#9aa6b4;--line:#2b3542;--accent:#6aa3ff;--band:rgba(106,163,255,.22);--warn:#ffd48a;--warnbg:#2a2210}}
+body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.4rem;margin:.2rem 0}p.sub{color:var(--muted);margin:.2rem 0 1rem}
+label{font-weight:600;margin-right:.5rem}select{font:inherit;padding:.35rem .5rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+.notice{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:.5rem .75rem;margin:1rem 0;font-size:.92rem}
+table{border-collapse:collapse;width:100%;margin-top:1rem}th,td{padding:.45rem .6rem;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:.88rem}svg{width:100%;height:auto;margin-top:1rem}#err{color:#c0392b;margin-top:1rem}
+footer{color:var(--muted);font-size:.85rem;margin-top:2rem}a{color:var(--accent)}
+</style></head><body><main>
+<h1>CortexHR: headcount forecast</h1>
+<p class="sub">Next 6 months, company or department, with an 80% range. Calls <code>GET /v1/forecast</code> of this service.</p>
+<div><label for="dep">Show</label><select id="dep"><option value="ALL">Whole company</option></select>
+<label for="met" style="margin-left:1rem">Metric</label><select id="met"><option value="headcount_end">Headcount at month end</option><option value="attrition_rate_monthly_pct">Monthly attrition rate (%) (company)</option></select></div>
+<div class="notice" id="notice">AI-generated, for human review.</div>
+<svg id="chart" viewBox="0 0 800 280" role="img" aria-label="Forecast chart with 80% range"></svg>
+<table><thead><tr><th>Month</th><th>Forecast</th><th>Low (80%)</th><th>High (80%)</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="err" role="alert"></div>
+<footer>Model <span id="ver"></span>, trained through <span id="thru"></span>. Try the other models in the <a href="/docs">API docs</a> (employee-level endpoints need an API key). Health: <a href="/v1/health">/v1/health</a>.</footer>
+</main><script>
+const dep=document.getElementById('dep'),met=document.getElementById('met');
+const names={ALL:'Whole company',D01:'D01',D02:'D02',D03:'D03',D04:'D04',D05:'D05',D06:'D06',D07:'D07',D08:'D08',D09:'D09',D10:'D10'};
+Object.keys(names).slice(1).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent='Department '+k;dep.appendChild(o)});
+const fmt=(v,m)=>m==='headcount_end'?v.toFixed(1):v.toFixed(2)+' %';
+function draw(rows,m){const svg=document.getElementById('chart');svg.innerHTML='';if(!rows.length)return;
+ const lo=Math.min(...rows.map(r=>r.lower_80)),hi=Math.max(...rows.map(r=>r.upper_80)),pad=(hi-lo)*.15||1,y0=lo-pad,y1=hi+pad;
+ const X=i=>60+i*(700/Math.max(1,rows.length-1)),Y=v=>250-(v-y0)/(y1-y0)*230,ns='http://www.w3.org/2000/svg';
+ const add=(t,a,txt)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;svg.appendChild(e);return e};
+ const band=rows.map((r,i)=>X(i)+','+Y(r.upper_80)).concat(rows.slice().reverse().map((r,i)=>X(rows.length-1-i)+','+Y(r.lower_80))).join(' ');
+ add('polygon',{points:band,fill:'var(--band)'});
+ add('polyline',{points:rows.map((r,i)=>X(i)+','+Y(r.forecast_value)).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':3});
+ rows.forEach((r,i)=>{add('circle',{cx:X(i),cy:Y(r.forecast_value),r:4,fill:'var(--accent)'});add('text',{x:X(i),y:272,'text-anchor':'middle','font-size':12,fill:'var(--muted)'},r.forecast_month.slice(0,7))});
+ [y0+pad*.3,(y0+y1)/2,y1-pad*.3].forEach(v=>add('text',{x:4,y:Y(v)+4,'font-size':12,fill:'var(--muted)'},m==='headcount_end'?v.toFixed(0):v.toFixed(1)))}
+async function load(){const err=document.getElementById('err');err.textContent='';let d=dep.value,m=met.value;
+ if(m!=='headcount_end'){d='ALL'}
+ try{const r=await fetch('/v1/forecast?metric='+m+'&department_id='+d);if(!r.ok)throw new Error('The service answered '+r.status+'. Try again in a moment.');
+  const j=await r.json();document.getElementById('ver').textContent=j.model_version;document.getElementById('thru').textContent=j.trained_through;
+  document.getElementById('notice').textContent='AI-generated, for human review. '+j.notice;
+  document.getElementById('rows').innerHTML=j.rows.map(x=>'<tr><td>'+x.forecast_month.slice(0,7)+'</td><td>'+fmt(x.forecast_value,m)+'</td><td>'+fmt(x.lower_80,m)+'</td><td>'+fmt(x.upper_80,m)+'</td></tr>').join('');draw(j.rows,m)}
+ catch(e){err.textContent=e.message||'Could not reach the service.';document.getElementById('rows').innerHTML='';draw([],m)}}
+dep.onchange=met.onchange=load;load();
+</script></body></html>

@@ -1,0 +1,7 @@
+model,MAE,RMSE,bias,MAPE_pct,n,dept_mean_abs_error,model_description,coverage_80
+seasonal_naive_drift,5.5000,8.7082,2.8333,1.2763,6,2.0500,same as last year plus trend,
+drift12,5.8750,7.9805,3.2917,1.3709,6,1.5125,last value + 12-month average change,
+flow-v1,6.4889,8.7290,4.0931,1.5128,6,1.2494,headcount-flow-v1 (this model),0.8333
+ets_damped,6.8911,9.2174,4.6402,1.6059,6,1.4873,ETS damped trend (statsmodels),
+sample_baseline,8.2116,8.7544,-7.0808,1.9739,6,3.0985,sample file method (linear 36m + half seasonality),
+naive,12.6667,16.8424,12.3333,2.9448,6,1.5667,last value,

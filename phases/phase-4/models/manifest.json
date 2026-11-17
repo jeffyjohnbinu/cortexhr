@@ -1,0 +1,26 @@
+{
+  "files": {
+    "attendance_detector.joblib": "7a43425fd4dfcc4d3624371206e28e59a6dcd4f064cdfc12f8240207ffcde0a1",
+    "payroll_detector.joblib": "4e8a916d49d4bd0cb686ac11e86f64c57157c65773fe2421b05efd49ce1bd75c",
+    "intent_classifier.joblib": "d58dba24eb44ff4bb2e92d34ee275d179b35eb884232c671c6a932dd586113a7",
+    "reason_catalogue.json": "d6ce56d1914a96344e48894362d7e3854a750619fbebe781ca52d515258048ff",
+    "MODEL_CARD.md": "f9e674b3752bb66875d10462c263ecc24de651e916f22f792bb64dd50af09dbe"
+  },
+  "libraries": {
+    "python": "3.10.11",
+    "scikit-learn": "1.5.2",
+    "pandas": "2.3.3",
+    "numpy": "2.2.6"
+  },
+  "trained_rows": {
+    "attendance": 7339,
+    "payroll": 7355,
+    "intent": 858
+  },
+  "model_versions": {
+    "attendance": "iforest-rules-attendance-1.0",
+    "payroll": "iforest-rules-payroll-1.0",
+    "chat": "tfidf-lr-intent-1.0"
+  },
+  "exported": "2026-11-01"
+}

@@ -1,0 +1,73 @@
+forecast_id,metric,department_id,forecast_month,forecast_value,lower_80,upper_80,method,trained_through,model_version
+FC-0001,headcount_end,ALL,2026-10-01,444.6,439.1,450.1,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0002,headcount_end,ALL,2026-11-01,448.1,441.6,456.3,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0003,headcount_end,ALL,2026-12-01,451.6,442.2,462.4,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0004,headcount_end,ALL,2027-01-01,455.1,444.3,466.9,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0005,headcount_end,ALL,2027-02-01,458.5,446.6,471.0,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0006,headcount_end,ALL,2027-03-01,461.8,447.3,474.3,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0007,headcount_end,D01,2026-10-01,168.5,165.1,172.0,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0008,headcount_end,D01,2026-11-01,170.0,165.0,175.3,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0009,headcount_end,D01,2026-12-01,171.5,165.9,178.0,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0010,headcount_end,D01,2027-01-01,172.9,165.8,180.6,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0011,headcount_end,D01,2027-02-01,174.4,166.3,183.1,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0012,headcount_end,D01,2027-03-01,175.8,166.9,185.7,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0013,headcount_end,D02,2026-10-01,26.1,24.8,27.5,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0014,headcount_end,D02,2026-11-01,26.2,24.3,28.3,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0015,headcount_end,D02,2026-12-01,26.4,24.1,29.0,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0016,headcount_end,D02,2027-01-01,26.5,23.7,29.5,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0017,headcount_end,D02,2027-02-01,26.6,23.4,30.1,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0018,headcount_end,D02,2027-03-01,26.7,23.2,30.6,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0019,headcount_end,D03,2026-10-01,52.2,50.2,54.1,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0020,headcount_end,D03,2026-11-01,52.3,49.5,55.3,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0021,headcount_end,D03,2026-12-01,52.5,49.3,56.1,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0022,headcount_end,D03,2027-01-01,52.6,48.7,56.9,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0023,headcount_end,D03,2027-02-01,52.8,48.3,57.7,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0024,headcount_end,D03,2027-03-01,52.9,48.0,58.5,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0025,headcount_end,D04,2026-10-01,46.5,44.6,48.3,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0026,headcount_end,D04,2026-11-01,46.9,44.3,49.7,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0027,headcount_end,D04,2026-12-01,47.4,44.4,50.8,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0028,headcount_end,D04,2027-01-01,47.8,44.1,51.9,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0029,headcount_end,D04,2027-02-01,48.3,44.1,52.9,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0030,headcount_end,D04,2027-03-01,48.7,44.0,53.9,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0031,headcount_end,D05,2026-10-01,13.0,12.1,14.0,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0032,headcount_end,D05,2026-11-01,13.0,11.6,14.5,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0033,headcount_end,D05,2026-12-01,13.1,11.5,14.9,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0034,headcount_end,D05,2027-01-01,13.1,11.1,15.2,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0035,headcount_end,D05,2027-02-01,13.1,10.9,15.5,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0036,headcount_end,D05,2027-03-01,13.1,10.6,15.9,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0037,headcount_end,D06,2026-10-01,59.6,57.6,61.7,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0038,headcount_end,D06,2026-11-01,60.2,57.2,63.3,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0039,headcount_end,D06,2026-12-01,60.8,57.5,64.7,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0040,headcount_end,D06,2027-01-01,61.4,57.2,66.0,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0041,headcount_end,D06,2027-02-01,62.0,57.2,67.2,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0042,headcount_end,D06,2027-03-01,62.5,57.2,68.4,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0043,headcount_end,D07,2026-10-01,20.3,19.1,21.5,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0044,headcount_end,D07,2026-11-01,20.6,18.9,22.4,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0045,headcount_end,D07,2026-12-01,20.9,18.9,23.2,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0046,headcount_end,D07,2027-01-01,21.2,18.7,23.9,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0047,headcount_end,D07,2027-02-01,21.5,18.7,24.5,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0048,headcount_end,D07,2027-03-01,21.7,18.7,25.2,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0049,headcount_end,D08,2026-10-01,17.1,16.0,18.2,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0050,headcount_end,D08,2026-11-01,17.2,15.6,18.9,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0051,headcount_end,D08,2026-12-01,17.3,15.5,19.4,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0052,headcount_end,D08,2027-01-01,17.4,15.1,19.8,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0053,headcount_end,D08,2027-02-01,17.5,14.9,20.3,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0054,headcount_end,D08,2027-03-01,17.6,14.7,20.7,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0055,headcount_end,D09,2026-10-01,29.2,27.8,30.7,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0056,headcount_end,D09,2026-11-01,29.5,27.4,31.7,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0057,headcount_end,D09,2026-12-01,29.7,27.4,32.5,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0058,headcount_end,D09,2027-01-01,30.0,27.0,33.2,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0059,headcount_end,D09,2027-02-01,30.2,26.8,33.8,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0060,headcount_end,D09,2027-03-01,30.4,26.7,34.5,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0061,headcount_end,D10,2026-10-01,11.1,10.2,12.0,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0062,headcount_end,D10,2026-11-01,11.1,9.8,12.5,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0063,headcount_end,D10,2026-12-01,11.2,9.8,12.9,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0064,headcount_end,D10,2027-01-01,11.3,9.4,13.2,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0065,headcount_end,D10,2027-02-01,11.3,9.3,13.6,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0066,headcount_end,D10,2027-03-01,11.4,9.1,13.9,"hires minus exits by department (event months left out of the levels), company = sum of departments",2026-09,headcount-flow-v1
+FC-0067,attrition_rate_monthly_pct,ALL,2026-10-01,1.24,0.45,2.03,"flat exit rate (last 36 months, freeze months left out)",2026-09,headcount-flow-v1
+FC-0068,attrition_rate_monthly_pct,ALL,2026-11-01,1.24,0.45,2.03,"flat exit rate (last 36 months, freeze months left out)",2026-09,headcount-flow-v1
+FC-0069,attrition_rate_monthly_pct,ALL,2026-12-01,1.24,0.45,2.03,"flat exit rate (last 36 months, freeze months left out)",2026-09,headcount-flow-v1
+FC-0070,attrition_rate_monthly_pct,ALL,2027-01-01,1.24,0.45,2.03,"flat exit rate (last 36 months, freeze months left out)",2026-09,headcount-flow-v1
+FC-0071,attrition_rate_monthly_pct,ALL,2027-02-01,1.24,0.45,2.03,"flat exit rate (last 36 months, freeze months left out)",2026-09,headcount-flow-v1
+FC-0072,attrition_rate_monthly_pct,ALL,2027-03-01,1.24,0.45,2.03,"flat exit rate (last 36 months, freeze months left out)",2026-09,headcount-flow-v1

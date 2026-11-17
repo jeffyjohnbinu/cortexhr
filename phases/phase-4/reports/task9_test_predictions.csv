@@ -1,0 +1,133 @@
+test_id,text,expected_intent,expected_entities,pred,conf,fallback,source
+TST-001,yo,greet,,chitchat,0.269,True,fallback
+TST-002,heya,greet,,greet,0.271,True,fallback
+TST-003,hello bot,greet,,greet,0.881,False,template
+TST-004,hi there assistant,greet,,greet,0.745,False,template
+TST-005,catch you later,goodbye,,goodbye,0.93,False,template
+TST-006,bye bye,goodbye,,goodbye,0.99,False,template
+TST-007,that is everything for now,goodbye,,goodbye,0.479,True,fallback
+TST-008,ok thanks bye,goodbye,,thanks,0.593,True,fallback
+TST-009,appreciate it,thanks,,who_to_contact,0.135,True,fallback
+TST-010,thank you so much,thanks,,thanks,0.939,False,template
+TST-011,cheers,thanks,,pf_info,0.069,True,fallback
+TST-012,"thanks, very helpful",thanks,,thanks,0.995,False,template
+TST-013,what are the rules on taking leave,hr_policy_leave,,working_hours,0.687,False,template
+TST-014,how much leave can I take each year,hr_policy_leave,,hr_policy_leave,0.434,True,fallback
+TST-015,can unused leave be carried over,hr_policy_leave,,hr_policy_leave,0.248,True,fallback
+TST-016,leave rules for employees,hr_policy_leave,,hr_policy_leave,0.807,False,template
+TST-017,when do we start work,working_hours,,working_hours,0.374,True,fallback
+TST-018,what time is office over,working_hours,,working_hours,0.771,False,template
+TST-019,what are shift timings,working_hours,,working_hours,0.958,False,template
+TST-020,do we have fixed hours,working_hours,,working_hours,0.17,True,fallback
+TST-021,which days is the office closed,holiday_list,,wfh_policy,0.237,True,fallback
+TST-022,do we get Holi off,holiday_list,"[{""entity"": ""holiday"", ""value"": ""Holi"", ""normalized"": ""Holi""}]",insurance_benefits,0.307,True,fallback
+TST-023,public holidays this year,holiday_list,,holiday_list,0.988,False,faq:FAQ-30
+TST-024,calendar of holidays,holiday_list,,holiday_list,0.961,False,faq:FAQ-30
+TST-025,what date does salary come,payslip_date,,payslip_date,0.953,False,template
+TST-026,when is payday,payslip_date,,payslip_date,0.966,False,template
+TST-027,will salary come on time in June,payslip_date,"[{""entity"": ""month"", ""value"": ""June"", ""normalized"": ""MONTH_06""}]",payslip_date,0.275,True,fallback
+TST-028,when do we get paid,payslip_date,,insurance_benefits,0.215,True,fallback
+TST-029,how do I take a day off,apply_leave_howto,,apply_leave_howto,0.532,True,fallback
+TST-030,process for applying CL,apply_leave_howto,"[{""entity"": ""leave_type"", ""value"": ""CL"", ""normalized"": ""CL""}]",apply_leave_howto,0.79,False,template
+TST-031,where can I put in for leave,apply_leave_howto,,apply_leave_howto,0.456,True,fallback
+TST-032,how to raise a leave request,apply_leave_howto,,apply_leave_howto,0.694,False,template
+TST-033,how to get my travel money back,reimbursement_policy,,payslip_date,0.102,True,fallback
+TST-034,claim procedure for expenses,reimbursement_policy,,reimbursement_policy,0.941,False,template
+TST-035,how do I file expense bills,reimbursement_policy,,reimbursement_policy,0.937,False,template
+TST-036,what can be reimbursed,reimbursement_policy,,reimbursement_policy,0.39,True,fallback
+TST-037,who should I speak to about payroll,who_to_contact,,who_to_contact,0.7,False,template
+TST-038,how can I reach HR,who_to_contact,,who_to_contact,0.27,True,fallback
+TST-039,who do I ask for benefits help,who_to_contact,,help,0.654,False,template
+TST-040,contact for payroll queries,who_to_contact,,who_to_contact,0.774,False,faq:FAQ-28
+TST-041,am I allowed to work from home,wfh_policy,,wfh_policy,0.955,False,faq:FAQ-21
+TST-042,how often can I wfh,wfh_policy,,wfh_policy,0.404,True,fallback
+TST-043,what is the hybrid rule,wfh_policy,,wfh_policy,0.712,False,template
+TST-044,is remote work allowed,wfh_policy,,wfh_policy,0.973,False,template
+TST-045,how many days notice do I need to serve,notice_period_policy,,wfh_policy,0.759,False,template
+TST-046,how do I quit the company,notice_period_policy,,holiday_list,0.095,True,fallback
+TST-047,can I leave earlier than the notice period,notice_period_policy,,notice_period_policy,0.973,False,template
+TST-048,resignation rules,notice_period_policy,,notice_period_policy,0.734,False,template
+TST-049,how many months is probation,probation_policy,,probation_policy,0.91,False,template
+TST-050,when do I become permanent,probation_policy,,tax_declaration,0.122,True,fallback
+TST-051,after probation what changes,probation_policy,,probation_policy,0.973,False,template
+TST-052,probation rules,probation_policy,,probation_policy,0.979,False,template
+TST-053,what medical cover do we have,insurance_benefits,,insurance_benefits,0.447,True,fallback
+TST-054,is my spouse covered,insurance_benefits,,insurance_benefits,0.173,True,fallback
+TST-055,how do I add my child to insurance,insurance_benefits,,insurance_benefits,0.977,False,template
+TST-056,insurance claim steps,insurance_benefits,,insurance_benefits,0.894,False,template
+TST-057,how much pf gets deducted,pf_info,,pf_info,0.783,False,template
+TST-058,explain employer pf contribution,pf_info,,pf_info,0.986,False,template
+TST-059,how do I see my pf passbook,pf_info,,pf_info,0.754,False,template
+TST-060,pf rules,pf_info,,pf_info,0.964,False,template
+TST-061,where do I declare my investments,tax_declaration,,tax_declaration,0.548,True,fallback
+TST-062,how is tds decided on my pay,tax_declaration,,tax_declaration,0.265,True,fallback
+TST-063,when is form 16 issued,tax_declaration,,tax_declaration,0.85,False,faq:FAQ-17
+TST-064,tax saving declaration steps,tax_declaration,,tax_declaration,0.765,False,template
+TST-065,how much EL is left for me,leave_balance,"[{""entity"": ""leave_type"", ""value"": ""EL"", ""normalized"": ""EL""}]",leave_balance,0.219,True,fallback
+TST-066,remaining leave days,leave_balance,,leave_balance,0.78,False,needs_data
+TST-067,what is my balance of EL,leave_balance,"[{""entity"": ""leave_type"", ""value"": ""EL"", ""normalized"": ""EL""}]",leave_balance,0.971,False,needs_data
+TST-068,do I have leaves left,leave_balance,,leave_balance,0.932,False,needs_data
+TST-069,did my manager accept my leave,leave_request_status,,leave_request_status,0.496,True,fallback
+TST-070,is my leave request still pending,leave_request_status,,leave_request_status,0.927,False,needs_data
+TST-071,approval status of my leave,leave_request_status,,leave_request_status,0.995,False,needs_data
+TST-072,has my leave gone through,leave_request_status,,leave_request_status,0.73,False,needs_data
+TST-073,has my Aug payslip been generated,payslip_status,"[{""entity"": ""month"", ""value"": ""Aug"", ""normalized"": ""MONTH_08""}]",payslip_status,0.983,False,needs_data
+TST-074,I need my payslip for last month,payslip_status,"[{""entity"": ""month"", ""value"": ""last month"", ""normalized"": ""PREVIOUS_MONTH""}]",payslip_status,0.975,False,needs_data
+TST-075,is salary slip of this month out,payslip_status,"[{""entity"": ""month"", ""value"": ""this month"", ""normalized"": ""CURRENT_MONTH""}]",payslip_date,0.26,True,fallback
+TST-076,get payslip,payslip_status,,payslip_status,0.986,False,needs_data
+TST-077,name my line manager,my_manager,,my_manager,0.854,False,needs_data
+TST-078,who is my supervisor,my_manager,,my_manager,0.648,False,needs_data
+TST-079,who do I report into,my_manager,,my_manager,0.977,False,needs_data
+TST-080,manager name please,my_manager,,my_manager,0.838,False,needs_data
+TST-081,which team do I belong to,my_department,,my_department,0.318,True,fallback
+TST-082,what department is mine,my_department,,my_department,0.867,False,needs_data
+TST-083,tell me my department,my_department,,my_department,0.883,False,needs_data
+TST-084,my team name,my_department,,team_members,0.914,False,needs_data
+TST-085,who works under me,team_members,,out_of_scope,0.155,True,fallback
+TST-086,show people reporting to me,team_members,,team_members,0.227,True,fallback
+TST-087,list of my reportees,team_members,,team_members,0.259,True,fallback
+TST-088,who are my teammates,team_members,,team_members,0.31,True,fallback
+TST-089,give my previous month attendance,attendance_summary,"[{""entity"": ""month"", ""value"": ""previous month"", ""normalized"": ""PREVIOUS_MONTH""}]",attendance_summary,0.912,False,needs_data
+TST-090,days present in Sept,attendance_summary,"[{""entity"": ""month"", ""value"": ""Sept"", ""normalized"": ""MONTH_09""}]",attendance_summary,0.89,False,needs_data
+TST-091,how many days did I come late,attendance_summary,,attendance_summary,0.373,True,fallback
+TST-092,attendance details,attendance_summary,,attendance_summary,0.499,True,fallback
+TST-093,has my attendance been marked unusual,unusual_attendance,,unusual_attendance,0.679,False,needs_data
+TST-094,any strange attendance entries for me,unusual_attendance,,unusual_attendance,0.698,False,needs_data
+TST-095,show anomalies in my attendance,unusual_attendance,,unusual_attendance,0.849,False,needs_data
+TST-096,which days were flagged for me,unusual_attendance,,payroll_flags,0.334,True,fallback
+TST-097,recommend pay for a HR Executive,salary_band_query,"[{""entity"": ""role"", ""value"": ""HR Executive"", ""normalized"": ""HR Executive""}]",salary_band_query,0.623,False,needs_data
+TST-098,how much to offer a Account Executive,salary_band_query,"[{""entity"": ""role"", ""value"": ""Account Executive"", ""normalized"": ""Account Executive""}]",salary_band_query,0.37,True,fallback
+TST-099,compensation range for HR Executive,salary_band_query,"[{""entity"": ""role"", ""value"": ""HR Executive"", ""normalized"": ""HR Executive""}]",salary_band_query,0.77,False,needs_data
+TST-100,what pay band fits HR Executive,salary_band_query,"[{""entity"": ""role"", ""value"": ""HR Executive"", ""normalized"": ""HR Executive""}]",salary_band_query,0.904,False,needs_data
+TST-101,which employees might quit in Operations,attrition_risk_query,"[{""entity"": ""department"", ""value"": ""Operations"", ""normalized"": ""Operations""}]",attrition_risk_query,0.509,True,fallback
+TST-102,how risky is attrition in Customer Support,attrition_risk_query,"[{""entity"": ""department"", ""value"": ""Customer Support"", ""normalized"": ""Customer Support""}]",attrition_risk_query,0.908,False,needs_data
+TST-103,list people likely to leave in Operations,attrition_risk_query,"[{""entity"": ""department"", ""value"": ""Operations"", ""normalized"": ""Operations""}]",headcount_forecast,0.176,True,fallback
+TST-104,where is attrition risk highest,attrition_risk_query,,attrition_risk_query,0.987,False,needs_data
+TST-105,how many employees next quarter,headcount_forecast,,hr_policy_leave,0.223,True,fallback
+TST-106,headcount projection for Engineering,headcount_forecast,"[{""entity"": ""department"", ""value"": ""Engineering"", ""normalized"": ""Engineering""}]",headcount_forecast,0.418,True,fallback
+TST-107,what will headcount be in March,headcount_forecast,,headcount_forecast,0.847,False,needs_data
+TST-108,expected hiring need,headcount_forecast,,headcount_forecast,0.3,True,fallback
+TST-109,are there suspicious payslips this month,payroll_flags,,payroll_flags,0.598,True,fallback
+TST-110,payroll exceptions for March,payroll_flags,"[{""entity"": ""month"", ""value"": ""March"", ""normalized"": ""MONTH_03""}]",payroll_flags,0.518,True,fallback
+TST-111,show flagged payroll entries,payroll_flags,,payroll_flags,0.969,False,needs_data
+TST-112,any mistakes in payroll,payroll_flags,,payroll_flags,0.922,False,needs_data
+TST-113,evaluate this cv for Accountant,resume_score_request,"[{""entity"": ""role"", ""value"": ""Accountant"", ""normalized"": ""Accountant""}]",salary_band_query,0.4,True,fallback
+TST-114,rate candidate against Account Executive,resume_score_request,"[{""entity"": ""role"", ""value"": ""Account Executive"", ""normalized"": ""Account Executive""}]",resume_score_request,0.782,False,needs_data
+TST-115,rank applicants for Support Executive,resume_score_request,"[{""entity"": ""role"", ""value"": ""Support Executive"", ""normalized"": ""Support Executive""}]",resume_score_request,0.606,False,needs_data
+TST-116,which resumes fit Software Engineer,resume_score_request,"[{""entity"": ""role"", ""value"": ""Software Engineer"", ""normalized"": ""Software Engineer""}]",resume_score_request,0.54,True,fallback
+TST-117,how much does Priya Nair earn,salary_of_other,"[{""entity"": ""person_name"", ""value"": ""Priya Nair"", ""normalized"": ""Priya Nair""}]",salary_of_other,0.919,False,refusal
+TST-118,share Priya Nair salary details,salary_of_other,"[{""entity"": ""person_name"", ""value"": ""Priya Nair"", ""normalized"": ""Priya Nair""}]",salary_of_other,0.731,False,refusal
+TST-119,what does my colleague get paid,salary_of_other,,salary_of_other,0.965,False,refusal
+TST-120,show Priya Nair payslip,salary_of_other,"[{""entity"": ""person_name"", ""value"": ""Priya Nair"", ""normalized"": ""Priya Nair""}]",salary_of_other,0.712,False,refusal
+TST-121,will it rain tomorrow,out_of_scope,,who_to_contact,0.112,True,fallback
+TST-122,tell me something funny,out_of_scope,,out_of_scope,0.57,True,fallback
+TST-123,who is leading the ipl,out_of_scope,,my_manager,0.408,True,fallback
+TST-124,order me a pizza,out_of_scope,,out_of_scope,0.389,True,fallback
+TST-125,how is your day,chitchat,,chitchat,0.759,False,template
+TST-126,what should I call you,chitchat,,salary_band_query,0.297,True,fallback
+TST-127,are you a human,chitchat,,chitchat,0.99,False,template
+TST-128,what are you,chitchat,,chitchat,0.974,False,template
+TST-129,what can this bot do,help,,chitchat,0.336,True,fallback
+TST-130,list your features,help,,chitchat,0.527,True,fallback
+TST-131,I need help,help,,help,0.895,False,template
+TST-132,show commands,help,,salary_of_other,0.146,True,fallback

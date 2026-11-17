@@ -1,0 +1,7 @@
+model,MAE,RMSE,bias,MAPE_pct,n,model_description,dept_relative_MAE_vs_drift12
+flow-v1,6.5087,8.2472,-0.7654,1.8563,204,headcount-flow-v1 (this model),0.8832
+ets_damped,7.3949,9.8320,-1.7770,2.1005,204,ETS damped trend (statsmodels),0.9521
+drift12,7.4195,9.5270,-2.8664,2.0970,204,last value + 12-month average change,1.0000
+seasonal_naive_drift,9.1814,11.7074,-4.1225,2.5732,204,same as last year plus trend,1.1384
+naive,12.8088,16.6190,12.3775,3.7012,204,last value,0.8988
+sample_baseline,19.3886,21.6127,-5.0558,5.3830,204,sample file method (linear 36m + half seasonality),1.4496

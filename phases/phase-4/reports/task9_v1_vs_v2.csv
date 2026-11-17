@@ -1,0 +1,4 @@
+,accuracy_best_guess,answered,accuracy_when_answered,wrong_but_answered,right_but_declined
+"v1: word TF-IDF, C=10, threshold 0.40, plain CV, any-edit typo fixer",0.7651515151515151,69.0,0.9420289855072463,4.0,36.0
+"v2: word+char, C=3, threshold 0.30, grouped CV, any-edit typo fixer",0.7954545454545454,86.0,0.9302325581395349,6.0,25.0
+"final: word+char, filler stripped, C=30, threshold 0.50 (grouped CV), swap-only typo fixer, fixed vocabulary rule",0.803030303030303,77.0,0.948051948051948,4.0,33.0

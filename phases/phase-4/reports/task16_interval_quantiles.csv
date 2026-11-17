@@ -1,0 +1,25 @@
+group,months_ahead,lower_offset,upper_offset,errors_used,unit
+headcount_end|dept,1,-0.2675,0.2713,450,per sqrt(headcount)
+headcount_end|dept,2,-0.3866,0.4082,440,per sqrt(headcount)
+headcount_end|dept,3,-0.4343,0.5081,430,per sqrt(headcount)
+headcount_end|dept,4,-0.5487,0.5983,420,per sqrt(headcount)
+headcount_end|dept,5,-0.6192,0.6780,410,per sqrt(headcount)
+headcount_end|dept,6,-0.6886,0.7669,400,per sqrt(headcount)
+headcount_end|ALL,1,-5.4965,5.4726,45,people / points
+headcount_end|ALL,2,-6.5645,8.2257,44,people / points
+headcount_end|ALL,3,-9.4194,10.7585,43,people / points
+headcount_end|ALL,4,-10.8104,11.8165,42,people / points
+headcount_end|ALL,5,-11.8420,12.5037,41,people / points
+headcount_end|ALL,6,-14.5717,12.5037,40,people / points
+exits|ALL,1,-2.9531,2.1962,45,people / points
+exits|ALL,2,-2.9621,2.1962,44,people / points
+exits|ALL,3,-2.9621,2.1962,43,people / points
+exits|ALL,4,-2.9621,2.1962,42,people / points
+exits|ALL,5,-2.9621,2.1962,41,people / points
+exits|ALL,6,-2.9885,2.1962,40,people / points
+attrition_rate_pct|ALL,1,-0.7858,0.7910,45,people / points
+attrition_rate_pct|ALL,2,-0.7862,0.7910,44,people / points
+attrition_rate_pct|ALL,3,-0.7862,0.7910,43,people / points
+attrition_rate_pct|ALL,4,-0.7862,0.7910,42,people / points
+attrition_rate_pct|ALL,5,-0.7862,0.7910,41,people / points
+attrition_rate_pct|ALL,6,-0.7862,0.7910,40,people / points

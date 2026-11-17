@@ -1,0 +1,35 @@
+{
+  "model_version": "resume-rank-v1",
+  "what": "Task 11 resume ranker: skills and years found in redacted text, similarity over job words only (no label read, no name/gender/age/college tier)",
+  "weights": {
+    "required": 0.45,
+    "nice": 0.15,
+    "similarity": 0.25,
+    "experience": 0.15
+  },
+  "similarity_full": 0.18780483520864977,
+  "skill_dictionary_size": 79,
+  "jobs": [
+    "J01",
+    "J02",
+    "J03",
+    "J04",
+    "J05",
+    "J06",
+    "J07",
+    "J08",
+    "J09",
+    "J10"
+  ],
+  "fitted_on": {
+    "job_descriptions_rows": 10,
+    "resumes_rows": 185,
+    "note": "resume text is NOT stored in the saved file"
+  },
+  "libraries": {
+    "pandas": "2.3.3",
+    "numpy": "2.2.6",
+    "scikit-learn": "1.5.2"
+  },
+  "owner": "(project owner to fill in)"
+}

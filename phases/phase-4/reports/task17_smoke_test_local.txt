@@ -1,0 +1,17 @@
+Local run of the Task 17 service exactly as the container starts it: python serve.py (API + mock HR service), Python 3.12.3, runtime-only packages (requirements-api.txt).
+Command: python smoke_test.py http://127.0.0.1:8795   (CORTEXHR_API_KEY set)
+
+PASS  GET /v1/health: all 7 models listed      status=ok api=1.0.0 auth=enabled mock_hr=up models=7 (0.00s)
+PASS  GET /v1/forecast (open)                  6 months, 2026-10-01 = 444.6, headcount-flow-v1 (0.03s)
+PASS  GET /v1/attrition/risk/{id}              score=0.104 band=Low attrition-v2 (0.00s)
+PASS  POST /v1/anomaly/payroll                 flagged=Y code=NEGATIVE_NET_PAY at_risk=67137.39 (0.08s)
+PASS  POST /v1/anomaly/attendance              flagged=Y code=NO_ATTENDANCE (0.05s)
+PASS  POST /v1/chat (FAQ)                      intent=hr_policy_leave source=faq:FAQ-01 confidence=0.986 (0.01s)
+PASS  POST /v1/chat (HR service)               intent=leave_balance source=service (the mock HR service answered) (0.01s)
+PASS  POST /v1/resumes/rank                    top=A score=0.76 then 0.15 (0.02s)
+PASS  POST /v1/pay/recommend                   207000 / 230000 / 255000 INR (0.01s)
+PASS  API key is required                      no key -> 401, wrong key -> 401 (0.01s)
+PASS  bad input is a 422                       extra field gender -> 422 (0.00s)
+
+11 of 11 checks passed against http://127.0.0.1:8795
+exit code: 0

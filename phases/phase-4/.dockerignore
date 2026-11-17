@@ -1,0 +1,27 @@
+# Allow-list: the image contains ONLY what the live service reads. Everything else (tests, notebooks, reports, docs, raw data, the vault) stays out.
+*
+!Dockerfile
+!requirements-api.txt
+!serve.py
+!smoke_test.py
+!api
+!anomaly.py
+!anomaly_results.py
+!payroll_anomaly.py
+!nlu.py
+!dialogue.py
+!slots.py
+!hr_client.py
+!attrition_model.py
+!attrition_risk.py
+!features.py
+!pay_model.py
+!resume_rank.py
+!forecast.py
+!05_Starter/cortexhr_helpers.py
+!05_Starter/mock_services
+!models
+!03_Data/csv/attrition_scoring_2026.csv
+!03_Data/csv/chatbot_responses.csv
+**/__pycache__
+**/*.pyc

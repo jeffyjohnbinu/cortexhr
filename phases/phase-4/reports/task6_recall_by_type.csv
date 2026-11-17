@@ -1,0 +1,9 @@
+anomaly_type,injected,caught_combined,IsolationForest only (2.5%),Rules only (R1-R6),Combined (model OR rules): reported
+MISSED_DEDUCTION,15,1,0.067,0.0,0.067
+OVERTIME_SPIKE,15,10,0.6,0.533,0.667
+STALE_SALARY,12,12,0.0,1.0,1.0
+DOUBLE_PAYMENT,15,15,0.0,1.0,1.0
+ZERO_PAY,5,5,0.0,1.0,1.0
+ROLE_MISMATCH,15,15,0.133,1.0,1.0
+NEGATIVE_NET,8,8,1.0,1.0,1.0
+WRONG_DECIMAL,15,15,1.0,1.0,1.0

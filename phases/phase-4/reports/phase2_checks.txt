@@ -1,0 +1,7 @@
+notebook 04_attendance_anomaly            OK   14.0s
+notebook 06_payroll_anomaly               OK   11.5s
+notebook 07_explain_flags                 OK   16.5s
+notebook 09_intent_classifier             OK   50.0s
+export_models.py                 OK    7.6s
+pytest: 263 passed, 1 warning in 49.78s
+total run time: 150s

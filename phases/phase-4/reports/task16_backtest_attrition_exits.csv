@@ -1,0 +1,6 @@
+metric,model,MAE,RMSE,bias,MAPE_pct,n
+attrition_rate_pct,flow-v1,0.4344,0.6058,-0.0093,36.7855,204
+attrition_rate_pct,mean12,0.4505,0.6160,-0.0067,38.0660,204
+attrition_rate_pct,sample_same_month_3y,0.5768,0.7378,-0.0155,43.5425,204
+exits,flow-v1,1.5088,2.1383,-0.0261,36.7659,204
+exits,mean12,1.6520,2.2147,0.4853,37.2433,204

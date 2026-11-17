@@ -1,0 +1,10 @@
+,value
+messages,132.0
+accuracy_best_guess,0.803030303030303
+macro_f1_best_guess,0.7983405483405482
+answered,77.0
+answered_share,0.5833333333333334
+accuracy_when_answered,0.948051948051948
+wrong_but_answered,4.0
+right_but_declined,33.0
+wrong_and_declined,22.0

@@ -1,0 +1,12 @@
+# Runtime packages of the live CortexHR service (what the Docker image installs). Exact versions: the saved models were written by these versions of
+# pandas, numpy, scikit-learn and lightgbm, and the service refuses to start with others (see models/release_manifest.json and models/manifest.json).
+# The tests and notebooks need more (pytest, httpx, matplotlib, statsmodels, shap, nbconvert): see requirements.txt.
+fastapi==0.140.0
+pydantic==2.13.4
+uvicorn==0.54.0
+pandas==2.3.3
+numpy==2.2.6
+scikit-learn==1.5.2
+scipy==1.18.1
+joblib==1.6.0
+lightgbm==4.7.0

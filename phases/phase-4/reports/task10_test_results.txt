@@ -1,0 +1,60 @@
+TASK 10 TEST RESULTS: HONEST RECORD OF WHAT WAS AND WAS NOT RUN
+Generated: 2026-10-31T06:20Z in the Claude sandbox
+
+== 1. Environment: actual vs required
+component     required    actual here
+Python        3.10.x      3.12.3
+pandas        2.3.3       3.0.2
+numpy         2.2.6       2.4.4
+scikit-learn  1.5.2       1.8.0
+FastAPI       0.140.0     NOT INSTALLED (no network, offline pip/uv install failed)
+Pydantic      2.13.4      NOT INSTALLED (no network, offline pip/uv install failed)
+pytest        (requirements.txt)NOT INSTALLED (no network, offline pip/uv install failed)
+uvicorn       (requirements.txt)NOT INSTALLED (no network, offline pip/uv install failed)
+httpx         (requirements.txt)NOT INSTALLED (no network, offline pip/uv install failed)
+
+== 2. 'python -m pytest -q' on the complete project:  NOT RUN.
+   pytest, fastapi, uvicorn, pydantic and httpx cannot be installed here (pip: 'No matching distribution found'). No full-suite number exists from this sandbox.
+   tests/test_api.py (33 test functions, 6 of them new for Task 10) needs FastAPI and could not be run at all.
+
+== 3. Stand-in runner results (NOT pytest; NOT your required environment; Python 3.12 / pandas 3.0.2 / numpy 2.4.4 / scikit-learn 1.8.0)
+   The stand-in implements fixture/parametrize/raises only, and runs the same test files. Test cases = parametrised cases.
+   test_anomaly.py         8 passed, 0 failed
+   test_payroll_anomaly.py 11 passed, 0 failed
+   test_anomaly_results.py 28 passed, 0 failed
+   test_official_files.py  3 passed, 0 failed
+   test_nlu.py             19 passed, 0 failed
+   test_dialogue.py        84 passed, 0 failed
+   Task 6-9 regression (all test files except test_api.py): test_anomaly + test_payroll_anomaly + test_anomaly_results + test_official_files + test_nlu
+   Task 10 new tests: test_dialogue.py (the 12 dialogues, follow-ups, memory, session isolation, permissions, refusals, chit-chat, HR service down, slot extraction)
+
+== 4. Mutation check (proves the Task 10 tests can fail): permission check and other-people's-pay guard disabled in a scratch copy
+   mutated copy: 71 passed, 13 failed
+
+== 5. Python 3.10 grammar check (ast, feature_version=(3,10)) of every .py file
+   30 files parsed with the Python 3.10 grammar, 0 problems 
+   (this proves syntax only, not behaviour on Python 3.10)
+
+== 6. HR client over real HTTP sockets (sandbox stand-in servers hosting the REAL mock_server.py route functions; NOT uvicorn)
+   200 own leave balance with X-Demo-User: 200 | 401 without header: 401 | 401 unknown user: 401 | 404 payslip for 2026-03: 404 | 200 payslip 2026-09: 200 | connection refused -> HRUnavailable
+   --live evidence generator against stand-in :8000 /v1/chat + :9000: dialogues 28/28, permission matrix 57/57, transcripts all checks pass (scratch copy; files discarded)
+
+== 7. NOT VERIFIED here (needs your environment)
+   - python -m pytest -q (complete project), tests/test_api.py incl. the 6 new Task 10 API tests
+   - real uvicorn mock service on :9000 and real FastAPI /v1/chat on :8000, real Pydantic validation of employee_id (422 cases)
+   - Python 3.10.x, pandas 2.3.3, numpy 2.2.6, scikit-learn 1.5.2, FastAPI 0.140.0, Pydantic 2.13.4
+   - the earlier 116-pass and 80-pass results (not re-run)
+
+== 8. Correction made during this verification
+   The first version of the evidence generator let a request count as 'allowed' even when the bot answered with the low-confidence fallback (it showed up for
+   unusual_attendance: 'any unusual days this month' has classifier probability 0.44, below the 0.50 threshold, so on its own it falls back; the Task 9 classifier is
+   unchanged). The pass rule now requires a real answer, the canonical message is 'flag unusual attendance last month' (0.95), and a scratch copy with the role check
+   disabled makes the generator report 7 problems (50/57), so the check can fail. Final in-process run: dialogues 28/28, permission matrix 57/57.
+
+== 9. Final verification round (2026-10-31)
+   Task 10 tests grew from 84 to 140 cases (punctuation variants, punctuation-only messages, slot leakage, session contents); 11 of the new cases fail on the
+   previous dialogue.py, all pass on the fixed one. Stand-in totals: anomaly 8, payroll 11, anomaly_results 28, official_files 3, NLU 19, dialogue 140 = 209 passed, 0 failed.
+   Evidence generator (in-process, stand-in fastapi): dialogues 28/28, permission matrix 57/57.
+   Notebooks 04, 06, 07 re-executed from scratch: reports byte-identical; notebook 09: same intents/accuracy, 1 of 132 'source' labels differs under scikit-learn 1.8.0.
+   The three Task 7 / API failures reported from Windows were NOT reproduced; see docs/task10_summary.md.
+

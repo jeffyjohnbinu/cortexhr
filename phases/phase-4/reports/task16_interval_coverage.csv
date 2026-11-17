@@ -1,0 +1,5 @@
+group,coverage,mean_width,n
+attrition_rate_pct|ALL,0.8163,1.6431,147
+exits|ALL,0.7959,5.4379,147
+headcount_end|ALL,0.8571,21.0833,147
+headcount_end|dept,0.8095,5.7131,1470

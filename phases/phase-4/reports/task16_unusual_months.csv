@@ -1,0 +1,27 @@
+month,what,value,trailing_12m_median,event
+2021-01,hires,7,3.5000,none listed
+2021-04,hires,6,3.0000,EV-02 Reduced increment cycle
+2021-05,hires,8,3.5000,none listed
+2021-06,hires,12,4.5000,none listed
+2022-01,hires,11,4.0000,none listed
+2022-02,hires,10,4.0000,none listed
+2022-05,exits,7,2.0000,none listed
+2022-06,exits,6,2.0000,none listed
+2022-06,hires,18,5.0000,none listed
+2022-07,hires,14,5.0000,none listed
+2023-01,exits,6,3.0000,none listed
+2023-04,exits,6,3.0000,none listed
+2023-04,hires,2,8.5000,none listed
+2023-07,hires,16,8.5000,EV-04 Hybrid work policy introduced; EV-05 Engineering hiring drive
+2023-08,exits,6,3.0000,EV-05 Engineering hiring drive
+2023-09,hires,17,8.5000,none listed
+2023-10,exits,0,3.5000,none listed
+2023-12,exits,8,3.5000,none listed
+2024-03,hires,4,12.0000,none listed
+2024-04,exits,0,4.0000,none listed
+2024-05,exits,8,4.0000,none listed
+2024-12,hires,2,8.0000,none listed
+2025-03,exits,9,5.0000,EV-07 Data & AI team build-out
+2025-10,exits,10,5.0000,none listed
+2026-01,exits,1,5.0000,none listed
+2026-09,hires,17,8.0000,none listed

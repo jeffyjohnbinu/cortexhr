@@ -1,0 +1,2 @@
+seconds_to_healthy,rss_mb_idle_api,rss_mb_idle_mock_hr,rss_mb_idle_total,rss_mb_after_load_api,rss_mb_after_load_total,python
+14.7,191,91,282.0,266,357.0,3.12.3

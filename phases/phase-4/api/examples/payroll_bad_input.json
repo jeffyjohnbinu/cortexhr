@@ -1,0 +1,8 @@
+{
+  "employee_id": "E00001",
+  "month": "2026-01-01",
+  "monthly_fixed_gross": 100000,
+  "payable_days": -3,
+  "gross_pay": "a lot",
+  "total_deductions": 12000
+}

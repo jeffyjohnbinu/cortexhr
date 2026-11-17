@@ -1,0 +1,4 @@
+effect_on,event_kind,rate_ratio,ci95_low,ci95_high,p_value,department_months,observed,expected,used_in_scenarios
+hires,freeze,0.0000,0.0000,0.3083,0.0000,30,0.0000,11.9657,True
+hires,drive,2.3368,1.6536,3.2074,0.0000,13,38.0000,16.2618,True
+exits,freeze,0.7726,0.3193,1.8699,0.5673,3,5.0000,,False

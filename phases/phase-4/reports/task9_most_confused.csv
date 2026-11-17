@@ -1,0 +1,26 @@
+pair,wrong_messages
+chitchat <-> help,2
+attrition_risk_query <-> headcount_forecast,1
+chitchat <-> greet,1
+chitchat <-> salary_band_query,1
+goodbye <-> thanks,1
+headcount_forecast <-> hr_policy_leave,1
+help <-> salary_of_other,1
+help <-> who_to_contact,1
+holiday_list <-> insurance_benefits,1
+holiday_list <-> notice_period_policy,1
+holiday_list <-> wfh_policy,1
+hr_policy_leave <-> working_hours,1
+insurance_benefits <-> payslip_date,1
+my_department <-> team_members,1
+my_manager <-> out_of_scope,1
+notice_period_policy <-> wfh_policy,1
+out_of_scope <-> team_members,1
+out_of_scope <-> who_to_contact,1
+payroll_flags <-> unusual_attendance,1
+payslip_date <-> payslip_status,1
+payslip_date <-> reimbursement_policy,1
+pf_info <-> thanks,1
+probation_policy <-> tax_declaration,1
+resume_score_request <-> salary_band_query,1
+thanks <-> who_to_contact,1

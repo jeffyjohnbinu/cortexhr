@@ -1,0 +1,3 @@
+series,months_used,LR_statistic,df,p_value,dispersion,reading
+exits,69,12.3771,11,0.3360,0.9788,no clear month-of-year pattern
+hires,56,33.0887,11,0.0005,2.5404,month-of-year pattern present

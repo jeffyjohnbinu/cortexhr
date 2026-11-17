@@ -1,0 +1,22 @@
+{
+  "files": {
+    "models/attrition-v2/model.joblib": "fb61cedaa60f7c86af57dd6808a1c23447ba9be35e93b4d69aed605f1f53c3bb",
+    "models/payband-v1/model.joblib": "83d8cc2b4d0a8555f21de2be393c93bfd1b73b0e5c9bae5f9fab600110af2b40",
+    "models/resume-rank-v1/ranker.joblib": "5b00befb7e224da84e8fc1a2250d1b64881bcfc450b55f339b05dea4597f3759",
+    "models/headcount-flow-v1/model.json": "b38ecf6f25e2d3f545f199ece87cb546d53308b46f3447d4cc3305a679a3cc5a",
+    "03_Data/csv/attrition_scoring_2026.csv": "34e7f23e5d7705db02f4f0936a5538a933ea924364ac626f6cccd2a70a30d876"
+  },
+  "libraries": {
+    "python": "3.12.3",
+    "pandas": "2.3.3",
+    "numpy": "2.2.6",
+    "scikit-learn": "1.5.2",
+    "lightgbm": "4.7.0"
+  },
+  "model_versions": {
+    "attrition": "attrition-v2",
+    "pay_band": "payband-v1",
+    "resume_ranker": "resume-rank-v1",
+    "forecast": "headcount-flow-v1"
+  }
+}
