@@ -3,8 +3,8 @@
     "attendance_detector.joblib": "7a43425fd4dfcc4d3624371206e28e59a6dcd4f064cdfc12f8240207ffcde0a1",
     "payroll_detector.joblib": "4e8a916d49d4bd0cb686ac11e86f64c57157c65773fe2421b05efd49ce1bd75c",
     "intent_classifier.joblib": "d58dba24eb44ff4bb2e92d34ee275d179b35eb884232c671c6a932dd586113a7",
-    "reason_catalogue.json": "d6ce56d1914a96344e48894362d7e3854a750619fbebe781ca52d515258048ff",
-    "MODEL_CARD.md": "f9e674b3752bb66875d10462c263ecc24de651e916f22f792bb64dd50af09dbe"
+    "reason_catalogue.json": "96a5199139cd5accc6b420577192a61dd5b136f358f4fbd29d384d5f9f4bfd2e",
+    "MODEL_CARD.md": "d1cc61cd1030b8be6133ccefd1af61e519671d0c800d0d97e7735d86c2ad69af"
   },
   "libraries": {
     "python": "3.10.11",

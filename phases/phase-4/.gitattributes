@@ -1,0 +1,3 @@
+models/*.json text eol=lf
+models/*.md text eol=lf
+models/*.joblib -text
