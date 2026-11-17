@@ -419,6 +419,23 @@ The workbook contains the source data and answer-key sheets. Exported CSV datase
 ---
 
 ## Installation and Execution
+## Clone the Repository
+
+Clone the Phase 3 repository from GitHub:
+
+```cmd
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+```
+
+Navigate to the Phase 3 project directory:
+
+```cmd
+cd <REPOSITORY_FOLDER>\phases\phase3_all_files
+```
+
+If the repository contains Phase 3 directly at its root, navigate to the cloned repository folder instead.
+
+After cloning, follow the **Installation and Execution** steps below to create the virtual environment, install dependencies and run the project.
 
 Create and activate a virtual environment:
 
