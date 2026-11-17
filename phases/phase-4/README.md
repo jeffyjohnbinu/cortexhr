@@ -1,152 +1,821 @@
-# CortexHR | Phase 4 in progress (Tasks 16 and 17 built locally), on top of the Phase 2 and Phase 3 work
+# CortexHR | AI-Powered Workforce Analytics & HR Assistant
 
-AI/ML track project for Zenith Nova Technologies (Aura Workforce). Task 16 (headcount and exits forecast) was added on top of Phase 3, which covers Tasks 11 to 15: resume ranking, a fairness audit, attrition model v2, explained attrition risk scoring, and salary band recommendations.
-This folder is a **clean Phase 3 workspace**: the Phase 2 anomaly detectors, chatbot and API were removed (they are kept in the owner's Phase 2 backup).
+## Project Overview
 
-## Status
+CortexHR is an AI-powered workforce analytics and HR assistance system developed for **Zenith Nova Technologies, part of Aura Workforce**.
 
-Phase 4, Task 16 (this folder adds): see **Task 16 in short** below. Phase 3 tasks:
+The project combines machine learning, anomaly detection, natural language processing, predictive analytics, and conversational AI to help HR teams identify unusual workforce patterns, assess employee attrition risk, rank resumes, recommend salary ranges, forecast workforce changes, and support employee HR queries.
 
-| Task | Topic | Status |
-|---|---|---|
-| 11 | Rank resumes against job descriptions | **Done** (code, notebook, 34 tests, reports, docs) |
-| 12 | Fairness audit of the screener | **Done** (twin test, counterfactual test, ties fix, report; `unlock_CX-12` not available, see Known gaps) |
-| 13 | Attrition model v2 | **Done**: LightGBM saved as `attrition-v2`; **no gain over logistic regression could be proven** (see Task 13 in short); the fold seed is not yet verified against your Task 3 |
-| 14 | Explained attrition risk (SHAP) for 430 employees | **Done** (430 rows, score, band, 3 plain-English reasons, sample format; decisions and limits in `docs/task14_risk_report.md`; the read-aloud test by a person is recorded as done by the project owner; reviewer name, date and findings not recorded) |
-| 15 | Fair pay bands | **Done** (linear model on job-related inputs, range low / mid / high, gaps by gender and career break tested with `group_gap`; `docs/task15_pay_bands_report.md`) |
+Phase 4 extends the earlier CortexHR foundation by integrating the existing workforce intelligence capabilities into one unified, versioned FastAPI service.
 
-## Task 11 in short
-`resume text -> take out name / e-mail / city / gender words / age words / college tier / employer names / education lines -> find skills and years -> score against each job -> rank per job -> one sentence of explanation`
+The unified API brings together attendance and payroll anomaly detection, attrition prediction, conversational HR assistance, resume ranking, pay recommendations, and workforce forecasting.
 
-`score = 0.45 x must-have skill coverage + 0.15 x nice-to-have coverage + 0.25 x text similarity (TF-IDF) + 0.15 x experience fit` (experience fit is capped at the years the job asks for). The skill dictionary comes from the job descriptions only; the similarity counts only words that stand in a job.
+The system is designed as a locally runnable prototype using project datasets, saved model artifacts, and mock HR services.
 
-- Against the human labels (555 pairs, 10 jobs; every metric computed inside each job, then averaged): precision@5 **0.94** (best possible 0.96, random 0.17), NDCG@5 0.98, ROC-AUC 0.99, Spearman 0.81 (worst job 0.47). The practice data is generated, so expect a lower number on real resumes.
-- Protected, employer and education information never reaches the score: 0 left in the text, 0.0 score change after swapping names / e-mails / cities / college tiers, and after swapping every employer and degree, 0.0 effect of the resumes' skills column, 0.0 gap in all 25 twin pairs. This shows the score does not *read* them; whether it is *fair* is Task 12.
-- Read `docs/task11_summary.md` (result, misranks, limits) and `docs/task11_ranking_api_notes.md` (endpoint idea, not built).
+## Project Status
 
-## Task 12 in short
-The screener gives both resumes of a twin pair **exactly the same score** (0 gap in 250 comparisons on the 25 given pairs and in 1,850 on a counterfactual twin I built for every resume). A deliberately unprotected build of the same screener shows a small gap (mean 0.0003, at most 0.008, in both directions), which each of the two protections removes alone. The one real gap was in the **ranking**: 48% of scores tie and ties were listed by resume id, so the twin sat below the original in all 250 comparisons; `rank_tied` fixes it. Precision@5 is 0.94 with and without the protections. Remaining risks (only names and tier tested, reading errors on resumes with a missing skills block, small generated data) are in `docs/task12_fairness_report.md`.
+- **Development phase:** Phase 4, Task 17
+- **Project objective:** Unified CortexHR API Advanced
+- **API deployment:** Local development and verification completed
+- **Python version:** 3.12.7
+- **Automated tests:** 549 passed, 1 skipped, 21 warnings
+- **Full workflow:** Forecast notebook and automated test suite completed successfully
+- **API smoke tests:** 11 of 11 checks passed
+- **Loaded models:** 7
+- **Live production deployment:** Not yet deployed
 
-## Task 13 in short
-LightGBM on your Task 2 pipeline (`features.py`) and the Task 3 folds (`StratifiedKFold(5, shuffle=True, random_state=42)`, **seed provisional**). Reproduced logistic regression 0.709 ROC-AUC (original sheet 0.713); LightGBM tuned inside each fold (nested CV) **0.716 ± 0.027**. Gain over logistic regression over 25 paired folds: **+0.004, 95% interval -0.020 to +0.028: not demonstrated** (pre-stated bar: +0.010 with the interval above 0). The 12 monthly attendance and payroll columns add nothing and exist for only 16% of the training rows, so they are excluded. The sigmoid-calibrated probabilities are close to honest (ECE 0.013). 333 of the 430 employees to be scored also appear in the training data as 2025-09-30 rows labelled "stayed"; the report documents what that does and does not change. Read `docs/task13_attrition_v2_report.md`; the model is `models/attrition-v2/` (with `metadata.json` and `MODEL_CARD.md`).
+## Features
 
-## Task 14 in short
-`attrition-v2` scores the 430 employees (43 High, 86 Medium, 301 Low by `risk_bands()`). `risk_score_12m` is the calibrated probability of leaving within 12 months, for ranking and discussion, not a promise. Exact SHAP values (computed in `exact_shap`, cross-checked with `shap.TreeExplainer`) are put on the scale of the reported score and add up to it exactly. They are measured against a typical current employee and joined into 20 driver groups (17 can be shown, 3 never are); the 3 largest shown per person become one sentence each (`Raises risk` / `Lowers risk`, with `a lot` / `a little`, and the typical value next to numbers). The three never-shown groups (experience, absence and leave, place and education) can stand in for age, health or background; they are still used by the model and move a score by 0.02 log-odds on average (documented in `reports/task14_suppressed_features.csv`); in this data none was ever in a top 3. Output: `reports/task14_attrition_risk.csv`, the 11 columns of `sample_attrition_risk`, every row marked as needing human review. The read-aloud test by a person is recorded as done by the project owner (`reports/task14_human_review_log.csv`; reviewer name, date and findings not recorded). Main limit: reasons change with the reference chosen (same first reason for 72%, all three for 14%), so read them as "main drivers", not a strict order. Read `docs/task14_risk_report.md`.
+### 1. Attendance Anomaly Detection
 
-## Task 15 in short
-A linear regression on log offered pay, using only job-related inputs (role pay band, pay-inflation index, years of experience, job level), with a range from the spread of past offers: recommended low = mid minus 10.0%, high = mid plus 10.6% (80% of offers fall inside, checked out of fold and out of time). Typical error 5.3% against 12.5% for the simple average by role (MAE ₹53,473 against ₹115,413, R2 0.9824 against 0.9268); against a fairer inflation-corrected baseline the gain is real but small (₹1,697). Gradient boosting is worse and cannot extrapolate the index (out of time MAE ₹89,380 against ₹61,445). History contains a career-break penalty (about 2% lower pay) and a gender gap (about 1.1% after the break), and a break is five times more common among women, so `career_gap_months` is left out; the variant that sees it copies 2 to 3 points of penalty, the chosen model recommends the same to every group (gaps 0.02 points). It does not repair history: past offers to women and to people with long breaks fall below the recommended low more often. Gender and age are only read to test, never trained on. Read `docs/task15_pay_bands_report.md`.
+- Identifies unusual attendance patterns using rule-based and machine-learning approaches.
+- Detects potentially inconsistent or suspicious attendance records.
+- Produces anomaly flags and structured results.
+- Supports individual and batch attendance analysis.
+- Provides reason codes to help HR teams understand flagged records.
 
-## Task 17 in short (one live API, built and tested locally; not deployed)
-All six models behind one versioned `/v1` API: anomaly (attendance, payroll), chatbot (with the mock HR service started inside the same container), attrition risk with reasons, resume ranking, pay bands and the headcount forecast. `python serve.py` runs it; `smoke_test.py` checks it (health plus one real prediction per model); `Dockerfile` and `.dockerignore` (allow-list) describe the image; `requirements-api.txt` has the nine runtime packages. Full detail, run steps, environment variables, measurements and the pending hosting steps: **`docs/task17_api_report.md`**.
-- **Phase 2 files merged byte for byte** from `phase-2.zip` (code, models, API package, mock services, data and vault labels, reports, tests, README as `docs/phase2/README_phase2.md`); not rewritten. Two Phase 2 tests were updated because Task 17 changes what they checked: the health test (seven models instead of three) and the old "attrition stays 501" test (the endpoint is live now; an unknown id is a 404). A third (`models loaded once`) now says every file is read once, with four more models loaded.
-- **Security:** one shared key in the header `X-API-Key` for every endpoint that handles employee-level data; health, the company forecast and the demo page are open. The container refuses to start without the key. No secret is in the repository (a test scans for it).
-- **Measured (1 vCPU):** 282 MB idle, 357 MB after load; 100 callers at once: no errors, throughput about 54 requests per second (CPU-bound), median 1.8 s; 100 heavy calls at once: no errors, median 24 s.
-- **Not verified:** `docker build`, any real host, a live URL.
+### 2. Payroll Anomaly Detection
 
-## Task 16 in short
-Forecast of company and department headcount, exits and monthly attrition rate for Oct 2026 to Mar 2027 (trained through Sep 2026), with 80% ranges. Code `forecast.py`, evidence builder `forecast_evidence.py`, notebook `notebooks/16_forecast.ipynb`, report `docs/task16_forecast_report.md`, model `models/headcount-flow-v1/` (model.json, MODEL_CARD.md), official output `reports/task16_forecast.csv` (same 10 columns and 72 rows as `sample_forecast`), extra `reports/task16_forecast_exits.csv`.
-- **Model `headcount-flow-v1`:** hires minus exits per department (statsmodels Poisson regressions for the exit rate and the hires rate), event months (hiring freeze, hiring drives) left out of the levels, company = sum of departments, range = past errors of the same method for the same horizon. No seasonal term: hires have a month-of-year pattern (p = 0.001) but using it made forecasts worse out of sample; exits have none (p = 0.34).
-- **Company total forecast:** 444.6 in Oct 2026 rising to 461.8 (80% range 447.3 to 474.3) in Mar 2027. The sample file method gives 439.8 for Mar 2027; it starts from a line below the real Sep 2026 headcount (441).
-- **Backtest A (34 rolling origins, company MAE in people):** flow-v1 6.5, ETS damped 7.4, last value + 12-month change 7.4, same as last year plus trend 9.2, sample file method 19.4. Settings were chosen on these origins.
-- **Backtest B (hide Apr to Sep 2026):** company MAE flow-v1 6.5, **not the best** (same as last year plus trend 5.5, last value + 12-month change 5.9); sample file method 8.2. One month, Sep 2026 (17 hires, no event on file), explains the gap. Best on departments (mean absolute error 1.25 against 1.49 for the next best, ETS damped).
-- **Ranges** hold the real value 81% (departments), 86% (company), 80% (exits), 82% (rate) of the time out of sample (target 80%).
-- **Added data:** the sheets `monthly_headcount_history`, `workforce_events` and `sample_forecast` were exported to `03_Data/csv/` (manifest and data test updated). History says 441 people at 30 Sep 2026; the Task 14 scoring file has 430: unresolved.
-- **For Task 17:** `forecast.load_artifact("models/headcount-flow-v1/model.json")` then `forecast.forecast_from_artifact(art)` gives the official table without any data file; `forecast.scenario_from_artifact(art, [...])` gives what-if tables.
+- Identifies unusual payroll records and payment inconsistencies.
+- Combines deterministic rules with Isolation Forest anomaly detection.
+- Detects negative net pay and other suspicious payroll patterns.
+- Estimates financial exposure associated with flagged records.
+- Supports individual and batch payroll analysis.
 
-## Phase 4 starting point (cleaned Phase 3 workspace; Task 16 added since)
-This folder is the base for Phase 4. The Phase 3 code was not retrained or changed; Task 16 added files. 200 tests pass on the pinned stack (195 before the Phase 3 evidence was archived, 172 after, 28 new in Task 16 plus 3 data rows).
-- **Reusable assets:** `models/attrition-v2/` (needs `features.py` + `attrition_model.py` importable), `models/payband-v1/` (needs `pay_model.py`), `resume_rank.py` (`ResumeRanker.fit` must be re-run on the job and resume tables: no fitted ranker is saved), `attrition_risk.py`, `05_Starter/cortexhr_helpers.py`.
-- **Things to handle when serving live:** `risk_bands()` cuts bands from the scored group's own quantiles, so a single person cannot be banded alone (store the cut-offs of the 430-person cohort); SHAP reasons use the scored cohort as the reference, so a live call needs a stored background and reference; saved models are tied to scikit-learn 1.5.2 and lightgbm 4.7.0.
-- **Data for forecasting is not exported yet:** the workbook sheets `monthly_headcount_history`, `workforce_events` and `sample_forecast` exist only in `03_Data/02_CortexHR_AI_ML_Dataset.xlsx` (the workbook was kept for this reason). Export them when Phase 4 needs them.
-- **Still open from Phase 3:** Phase 3 report PDF, `git tag phase-3`, `fobesitech` collaborator, upload; Task 3 notebook / baseline numbers (fold seed 42 unverified).
+### 3. Explainable Anomaly Results
 
-## Cleanup log (before Phase 4)
-Removed in two steps (everything is in the two archive zips kept outside this folder):
-1. All `__pycache__` folders and 13 intermediate files in `reports/` that nothing read.
-2. At the owner's request, because Phase 4 does not need them: the whole `docs/` folder (Task 11 to 15 reports and notes), the whole `reports/` folder (evidence tables, frozen files with hashes, figures) and the five Phase 3 notebooks.
-   - 23 tests that only checked those removed files (frozen-file hashes, evidence-file shapes, the numbers quoted in the reports, the section headings of the reports) were removed with them; their source is in the archive. 172 tests remain and all pass. No remaining test was changed or weakened.
-   - Kept: all code, `models/` (with `MODEL_CARD.md` and `metadata.json`), `03_Data`, `04_Validation_Vault`, `05_Starter`, `tools/`, `run_all.py` (now with an empty notebook list).
-   - The README text above about Tasks 11 to 15 still names files and folders that are now archived; read them as a record of what Phase 3 produced.
-   - `metadata.json` of `attrition-v2` still mentions `reports/task13_tuning_log.csv` (archived).
-   - The Phase 3 report (PDF) needs the archived evidence; do not delete the archive before it is submitted.
+- Generates structured reason codes for detected anomalies.
+- Provides explanations associated with flagged records.
+- Supports consistent interpretation of attendance and payroll anomalies.
+- Includes financial exposure information to help prioritize HR review.
 
-## Folder structure
-```text
-cortexhr/
-├── 03_Data/
-│   ├── 02_CortexHR_AI_ML_Dataset.xlsx     the source workbook (all sheets, incl. answer keys)
-│   ├── DATA_MANIFEST.csv                  every data file: rows, columns, source sheet, which task needs it
-│   └── csv/                               15 datasets exported from the workbook (checked equal to it); 3 added for Task 16
-├── 04_Validation_Vault/                   TEST-ONLY data (gender, age, college tier): never a model input
-│   ├── protected_attributes.csv
-│   └── resume_protected_attrs.csv
-├── 05_Starter/
-│   ├── cortexhr_helpers.py                kit helpers: risk_bands, binary_report, group_gap, psi (for Tasks 12, 14, 15)
-│   └── MODEL_CARD_TEMPLATE.md             for the Task 13 and 15 model cards
-├── models/attrition-v2/                   model.joblib, metadata.json, MODEL_CARD.md
-├── models/headcount-flow-v1/              model.json (state, ranges, event effects, data hashes), MODEL_CARD.md
-├── models/                                Phase 2 detectors and chatbot, plus attrition-v2, payband-v1, resume-rank-v1, headcount-flow-v1, release_manifest.json
-├── 05_Starter/mock_services/              the mock HR service (Phase 2, unchanged)
-├── notebooks/16_forecast.ipynb            Task 16, executed, with outputs
-├── docs/task16_forecast_report.md         Task 16 report (numbers read from reports/)
-├── reports/task16_*.csv, figures/         Task 16 evidence (backtest, hold-out, ranges, events, forecast, charts)
-├── tests/                                 test_resume_rank.py (34), test_fairness_audit.py (21), test_attrition_model.py (19), test_attrition_risk.py (50), test_pay_model.py (29), test_data_files.py (19): 172 in all
-├── tools/make_data_manifest.py
-├── serve.py                               Task 17: starts the mock HR service (loopback only) and the API, one container
-├── smoke_test.py                          Task 17: /v1/health + one real prediction per model against any address (standard library only)
-├── Dockerfile, .dockerignore, requirements-api.txt   Task 17: image, allow-list of what it contains, exact runtime pins
-├── api/app/                               main.py (all endpoints), live.py (Task 11 to 16 models, hash and library checks), security.py, schemas*.py, static/index.html (demo page)
-├── anomaly.py, anomaly_results.py, payroll_anomaly.py, nlu.py, dialogue.py, slots.py, hr_client.py, export_models.py   Phase 2 code (unchanged)
-├── forecast.py                            Task 16 code (data, events, flow model, baselines, backtest, ranges, artifact)
-├── forecast_evidence.py                   Task 16: builds reports/, figures, model.json, report and model card (python forecast_evidence.py)
-├── resume_rank.py                         Task 11 code
-├── fairness_audit.py                      Task 12 code (twin gaps, counterfactual twins, group tables)
-├── features.py                            Task 2 attrition pipeline (your file, unchanged)
-├── attrition_model.py                     Task 13 code (folds, nested tuning, calibration, saved-model helpers)
-├── pay_model.py                           Task 15 code (baselines, pay-band model, honest scores, group gap tables)
-├── attrition_risk.py                      Task 14 code (SHAP, driver groups, plain-English reason lookup, risk report)
-├── run_all.py                             reruns the notebooks, then all tests, writes reports/phase4_checks.txt
-├── requirements.txt                       core packages
-└── requirements-models.txt                Task 14 and 15 packages (shap and statsmodels used and tested; fairlearn not used)
+Anomaly scores and flags are intended to support human investigation, not automatically determine employee actions.
+
+### 4. Employee Attrition Risk Prediction
+
+- Predicts employee attrition risk using the saved `attrition-v2` model.
+- Provides employee-specific risk assessments.
+- Returns risk scores and risk categories.
+- Exposes attrition predictions through a dedicated API endpoint.
+
+The predictions are intended to support workforce planning and HR review rather than determine employment decisions automatically.
+
+### 5. Conversational HR Assistant
+
+- Classifies employee messages into HR-related intents.
+- Uses TF-IDF and Logistic Regression for intent classification.
+- Supports FAQ-based responses.
+- Integrates with mock HR services for employee-specific queries.
+- Supports session-based conversational interactions.
+- Uses confidence-based fallback handling.
+- Returns structured chatbot responses with intent, confidence, source, and model information.
+
+The chatbot uses the saved `tfidf-lr-intent-1.0` model.
+
+### 6. Resume Ranking
+
+- Evaluates resumes against job descriptions.
+- Combines must-have skills, nice-to-have skills, TF-IDF similarity, and experience matching.
+- Produces structured candidate ranking scores.
+- Returns ranked resume results through the unified API.
+
+The saved model identifier is `resume-rank-v1`.
+
+### 7. Pay Recommendation
+
+- Generates salary recommendations based on the saved pay-band model.
+- Returns low, midpoint, and high salary recommendations.
+- Supports individual and batch pay recommendations.
+- Uses INR as the salary currency in the verified API example.
+
+The saved model identifier is `payband-v1`.
+
+### 8. Workforce Forecasting
+
+- Provides workforce headcount forecasts.
+- Supports exit forecasting.
+- Includes scenario-based forecasting capabilities.
+- Uses the saved `headcount-flow-v1` model.
+- Exposes forecast information through dedicated API endpoints.
+
+The forecast notebook, `16_forecast`, was successfully executed during the full workflow verification.
+
+### 9. Unified FastAPI Service
+
+All major CortexHR capabilities are accessible through one versioned API.
+
+Implemented capabilities include:
+
+- Centralized API entry point.
+- FastAPI and Pydantic request validation.
+- Integrated saved model loading.
+- Attendance and payroll anomaly endpoints.
+- Attrition risk endpoint.
+- HR chatbot endpoint.
+- Resume ranking endpoint.
+- Pay recommendation endpoints.
+- Workforce forecasting endpoints.
+- Batch processing for supported operations.
+- Health monitoring and model identification.
+- Interactive API documentation through Swagger UI.
+
+The API uses `/v1` as its versioned route prefix.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming language | Python 3.12 |
+| Data processing | Pandas, NumPy |
+| Machine learning | Scikit-learn |
+| Anomaly detection | Isolation Forest, rule-based detection |
+| Gradient boosting | LightGBM |
+| Explainable AI | SHAP |
+| Statistical modelling | Statsmodels |
+| NLP | TF-IDF, Logistic Regression |
+| API development | FastAPI, Pydantic, Uvicorn |
+| Data validation | Pydantic |
+| Model serialization | Joblib |
+| Development environment | Jupyter Notebook |
+| Testing | Pytest, HTTPX |
+| Containerization | Docker |
+| Version control | Git, GitHub |
+
+## Project Architecture
+
+```mermaid
+flowchart TD
+    A["Workforce Data"] --> B["Data Processing and Feature Preparation"]
+
+    B --> C["Attendance Anomaly Detection"]
+    B --> D["Payroll Anomaly Detection"]
+    B --> E["Attrition Risk Prediction"]
+    B --> F["Workforce Forecasting"]
+
+    G["Employee Resumes"] --> H["Resume Ranking"]
+    I["Salary and Employee Data"] --> J["Pay Recommendation"]
+
+    K["Employee HR Messages"] --> L["Intent Classification"]
+    L --> M["Conversational HR Assistant"]
+    N["Mock HR Service"] <--> M
+
+    C --> O["Unified CortexHR API"]
+    D --> O
+    E --> O
+    F --> O
+    H --> O
+    J --> O
+    M --> O
+
+    O --> P["HR Teams and Employees"]
 ```
-Data note: gender, age and college tier of people live **only** in `04_Validation_Vault/`. A test fails if a gender or age column appears in `03_Data/csv/`. The resumes themselves still contain a `college_tier` column and a name, which Task 11 removes before scoring.
 
-## Run it
+The architecture consists of several connected intelligence capabilities exposed through a centralized API.
+
+**Workforce analytics**
+
+- Processes workforce data.
+- Detects unusual attendance and payroll patterns.
+- Generates employee attrition risk assessments.
+- Provides workforce forecasting.
+
+**Recruitment intelligence**
+
+- Evaluates resumes against job descriptions.
+- Generates candidate ranking scores.
+- Provides structured salary recommendations.
+
+**Conversational HR assistance**
+
+- Classifies employee messages.
+- Handles HR-related queries.
+- Integrates with mock HR services.
+- Returns structured conversational responses.
+
+**Unified API layer**
+
+- Integrates all major capabilities.
+- Loads and serves the saved model artifacts.
+- Validates incoming requests.
+- Provides health checks and API documentation.
+
+All capabilities are accessible through one CortexHR API service.
+
+## Running the Project Locally
+
+### Prerequisites
+
+- Python 3.12.7.
+- Git.
+- pip.
+- Internet connection for initial dependency installation.
+
+### 1. Clone the repository
+
 ```bash
-python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python run_all.py                                        # notebook 16 (in the same Python as the script), then all tests
-python -m pytest -q                                      # tests only
+git clone https://github.com/jeffyjohnbinu/cortexhr.git
+cd cortexhr
 ```
 
-## Verification
+Navigate to the Phase 4 project directory:
+
+```bash
+cd phases/phase-4
+```
+
+### 2. Create a virtual environment
+
+**Windows (Command Prompt):**
+
+```cmd
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+```
+
+**Windows (PowerShell):**
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+**macOS/Linux:**
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
+Verify the Python version:
+
+```bash
+python --version
+```
+
+Expected version:
+
+```text
+Python 3.12.7
+```
+
+### 3. Upgrade pip
+
+```bash
+python -m pip install --upgrade pip
+```
+
+### 4. Install dependencies
+
+Install the development, testing, API, and model dependencies:
+
+```bash
+python -m pip install -r requirements.txt -r requirements-models.txt
+```
+
+The `requirements.txt` file contains the core development and API dependencies.
+
+The `requirements-models.txt` file includes additional dependencies required for model-related functionality, including SHAP and Statsmodels.
+
+The separate `requirements-api.txt` file specifies the runtime dependencies for the API deployment environment.
+
+Check for dependency conflicts:
+
+```bash
+python -m pip check
+```
+
+A successful installation should report:
+
+```text
+No broken requirements found.
+```
+
+### 5. Verify package imports
+
+Run:
+
+```bash
+python -c "import fastapi, uvicorn, pydantic, pandas, numpy, sklearn, lightgbm, shap, statsmodels, httpx; print('All imports successful')"
+```
+
+Expected output:
+
+```text
+All imports successful
+```
+
+### 6. Run the complete Phase 4 workflow
+
+From the `phase-4` project directory:
+
+```bash
+python run_all.py
+```
+
+This runs the configured Phase 4 workflow, including the forecast notebook and automated tests.
+
+The recorded successful execution produced:
+
+```text
+python 3.12.7 | pandas 2.3.3 | numpy 2.2.6 | scikit-learn 1.5.2
+
+notebook 16_forecast                  OK
+
+pytest: 549 passed, 1 skipped, 21 warnings
+
+total run time: 167s
+```
+
+The workflow verifies the forecast notebook and executes the complete automated test suite.
+
+### 7. Start the unified CortexHR API
+
+From the `phase-4` project directory, run:
+
+```bash
+python serve.py
+```
+
+Wait until the terminal displays a message similar to:
+
+```text
+INFO:     Started server process
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000
+```
+
+Keep this terminal window open while using the API.
+
+The service listens on port `8000` by default.
+
+### 8. Open the API documentation
+
+Open the following address in your web browser:
+
+http://127.0.0.1:8000/docs
+
+The Swagger UI provides interactive API documentation and allows you to:
+
+- Inspect available API endpoints.
+- View request and response schemas.
+- Submit test requests.
+- Examine API responses.
+- Verify individual CortexHR capabilities.
+
+The OpenAPI specification is available at:
+
+http://127.0.0.1:8000/openapi.json
+
+### 9. Check API health
+
+Open a second Command Prompt or terminal window. Do not stop the running API server.
+
+Run:
+
+```cmd
+curl http://127.0.0.1:8000/v1/health
+```
+
+A successful response should contain information similar to:
+
+```json
+{
+  "status": "ok",
+  "service": "cortexhr",
+  "api_version": "1.0.0",
+  "models": {
+    "attendance": "iforest-rules-attendance-1.0",
+    "payroll": "iforest-rules-payroll-1.0",
+    "chat": "tfidf-lr-intent-1.0",
+    "attrition": "attrition-v2",
+    "pay_band": "payband-v1",
+    "resume_ranker": "resume-rank-v1",
+    "forecast": "headcount-flow-v1"
+  },
+  "max_batch_rows": 1000,
+  "auth": "disabled",
+  "mock_hr": "up"
+}
+```
+
+The health endpoint reports:
+
+- API status and version.
+- Loaded model identifiers.
+- Maximum batch size.
+- Authentication status.
+- Mock HR service availability.
+
+The exact response may differ depending on the runtime configuration.
+
+### 10. Run API smoke tests
+
+Keep the CortexHR API running.
+
+Open another terminal window and navigate to the Phase 4 directory:
+
+```cmd
+cd /d "C:\Users\jeffy\cortexhr\phases\phase-4"
+```
+
+Activate the virtual environment:
+
+```cmd
+.venv\Scripts\activate
+```
+
+Run the included API smoke test:
+
+```cmd
+python smoke_test.py
+```
+
+The smoke test checks the main API capabilities, including:
+
+- Health and model loading.
+- Workforce forecasting.
+- Employee attrition risk.
+- Payroll anomaly detection.
+- Attendance anomaly detection.
+- FAQ chatbot interaction.
+- Mock HR service chatbot interaction.
+- Resume ranking.
+- Pay recommendations.
+- API key development mode.
+- Invalid request validation.
+
+A successful verification should report:
+
+```text
+11 of 11 checks passed against http://127.0.0.1:8000
+```
+
+This verifies that the local API responds successfully to the included smoke-test requests.
+
+## API Overview
+
+The unified CortexHR service exposes endpoints for workforce analytics, recruitment intelligence, pay recommendations, and conversational HR assistance.
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/v1/health` | GET | API health check and model status |
+| `/v1/anomaly/attendance` | POST | Attendance anomaly analysis |
+| `/v1/anomaly/payroll` | POST | Payroll anomaly analysis |
+| `/v1/anomaly/attendance/batch` | POST | Batch attendance analysis |
+| `/v1/anomaly/payroll/batch` | POST | Batch payroll analysis |
+| `/v1/attrition/risk/{employee_id}` | GET | Employee attrition risk lookup |
+| `/v1/resumes/rank` | POST | Resume ranking against a job description |
+| `/v1/pay/recommend` | POST | Individual pay recommendation |
+| `/v1/pay/recommend/batch` | POST | Batch pay recommendations |
+| `/v1/forecast` | GET | Workforce headcount forecast |
+| `/v1/forecast/exits` | GET | Workforce exit forecast |
+| `/v1/forecast/scenario` | POST | Scenario-based workforce forecast |
+| `/v1/chat` | POST | Conversational HR interaction |
+
+Interactive request and response schemas are available through `/docs`.
+
+The API uses Pydantic request validation and returns appropriate validation errors for invalid input.
+
+## Configuration and Deployment Requirements
+
+### Environment Variables
+
+The API supports the following configuration variables:
+
+| Variable | Purpose |
+|---|---|
+| `CORTEXHR_API_KEY` | API authentication secret |
+| `PORT` | API listening port; default 8000 |
+| `HOST` | API host configuration |
+| `MOCK_HR_PORT` | Mock HR service port; default 9000 |
+
+### API Authentication
+
+The API supports configuration through `CORTEXHR_API_KEY`.
+
+The local verification environment reported:
+
+```json
+{
+  "auth": "disabled"
+}
+```
+
+This indicates that authentication was disabled during the recorded development verification.
+
+For production deployment, configure `CORTEXHR_API_KEY` as a secret environment variable on the hosting platform.
+
+Never commit API keys, passwords, or other secrets to the Git repository.
+
+### Docker Support
+
+The project includes a `Dockerfile` and `.dockerignore` for container-based deployment.
+
+The service can be started using:
+
+```bash
+python serve.py
+```
+
+or through the Docker configuration.
+
+### Production Health Check
+
+The recommended health-check endpoint is:
+
+```text
+/v1/health
+```
+
+The deployment environment should use this endpoint to verify service availability.
+
+### Deployment Status
+
+The local API has been started and verified successfully.
+
+However, public production deployment has not yet been performed.
+
+The Docker configuration and deployment requirements are included in the project, but live hosting, environment configuration, production authentication, and public URL verification remain separate deployment steps.
+
+## Verification and Testing
+
+The Phase 4 project was verified using a fresh GitHub clone and a newly created Python 3.12.7 virtual environment.
+
+The verification included dependency checks, package imports, the full automated test suite, the project workflow, API startup, endpoint discovery, health checks, and API smoke testing.
+
+### 1. Environment Verification
+
 | Check | Result |
 |---|---|
-| `python run_all.py` in the sandbox (Python 3.12, pandas 3.0.2, numpy 2.4.4, scikit-learn 1.5.2, lightgbm 4.7.0): notebooks 11, 12, 13 in the same Python, then all tests | 103 passed (36 Task 11, 22 Task 12, 26 Task 13, 19 data files); before Task 14 was added |
-| `python run_all.py` after adding Task 15, on the pinned stack (pandas 2.3.3, numpy 2.2.6, scikit-learn 1.5.2, lightgbm 4.7.0, shap 0.54.1, statsmodels 0.14.5, Python 3.12): notebooks 11 to 15, then all tests | 195 passed (103 earlier + 57 Task 14 + 35 Task 15). `run_all.py` re-executes notebooks 11 to 13 and rewrites a few of their output files; the delivered copies of those files are the Task 13 originals |
-| The same on the pinned stack (pandas 2.3.3, numpy 2.2.6, scikit-learn 1.5.2, lightgbm 4.7.0, Python 3.12) | 103 passed; every `reports/*` file byte-identical to the sandbox run (only `phase3_checks.txt`, which holds timings, differs); the saved model gives the 430 scoring employees exactly the same probabilities |
-| Two consecutive sandbox runs | every report file, `metadata.json` and the saved model's predictions identical (the runs are deterministic) |
-| Exported CSVs against the workbook | all 14 equal (shape, headers, values) |
-| Python 3.10 (the owner's version) | **not tested** (no 3.10 interpreter in the sandbox) |
+| Python version | 3.12.7 |
+| Pandas | 2.3.3 |
+| NumPy | 2.2.6 |
+| Scikit-learn | 1.5.2 |
+| Dependency check | No broken requirements |
+| Required package imports | Successful |
 
-`run_all.py` runs the notebooks with a temporary Jupyter kernel that points at the Python running the script, so the notebooks, the tests and the package versions always match.
+### 2. Automated Test Results
 
-## Known gaps
-1. **Task 3 is not available to check against.** `features.py` (Task 2) was supplied and is used unchanged, but I only have the kit's starter `02_baselines.ipynb` (all `# TODO`), not your filled Task 3. The fold seed 42 comes from that starter and is **unverified** (it is recorded as such in the model metadata), and your own Task 3 baseline numbers are missing: the tables label the logistic regression a *reproduced* baseline, not your Task 3 result. Please send your filled Task 3 notebook or numbers.
-2. `unlock_CX-12` and `unlock_CX-15` were not in the Task 13 workspace. They are now in the project files and are **identical** (same shape, headers and values) to `04_Validation_Vault/resume_protected_attrs.csv` and `protected_attributes.csv`, which Tasks 12 and 14 used; so the Task 12 caveat about an unverified source is closed. Task 15 can use the vault copy as it is.
-3. `shap` (Task 14) is installed in the sandbox and tested with 0.54.1 (`pip install -r requirements.txt -r requirements-models.txt`). `statsmodels` 0.14.5 (Task 15) is installed and tested; `fairlearn` is listed but not used (the kit's `group_gap` does the group tests). `lightgbm` is pinned in `requirements.txt`.
-4. Starter notebooks `01_data_audit`, the filled `02_baselines`, and the Task 1 to 4 outputs are not here; they belong to the Phase 1 repo.
+The complete automated test suite was executed using:
 
-## Retained from Phase 2 (and why)
-Nothing of the Phase 2 code was kept: none of it is needed by Tasks 11 to 15. `features.py` is your Phase 1 (Task 2) file, supplied later and kept unchanged. Kept from the Phase 2 workspace: the kit helpers `05_Starter/cortexhr_helpers.py` and `MODEL_CARD_TEMPLATE.md`, `attendance_monthly_features` and `payroll_monthly_features` (inputs to the attrition features in Task 2), and the working conventions (frozen output file with a hash, tests next to every result).
+```bash
+python -m pytest -v
+```
 
-## Limitations (Task 13)
-- Only 349 leavers: every model comparison has wide intervals, and no gain from LightGBM was demonstrated.
-- The training data mixes two populations (383 snapshot rows, 2,000 historical rows) and the people to be scored resemble the smaller one; 333 of the 430 also appear in the training data. See `docs/task13_attrition_v2_report.md`.
-- The fold seed (42) is provisional, and the reproduced baselines are not your Task 3 results.
-- No fairness test of the attrition model has been done yet.
+Recorded results:
 
-## Limitations (Task 11)
-- Skills are found by dictionary and exact words (plus a short alias list); a missing skills block or unusual wording is under-read, and a skill found only in an experience line counts like a listed one.
-- The ranking is a reading list for a person, never a hiring decision, and it ranks within one job only.
-- 333 of the 430 employees in `attrition_scoring_2026` also appear in `attrition_dataset`; keep that in mind for Tasks 13 and 14.
+| Metric | Result |
+|---|---:|
+| Passed | 549 |
+| Skipped | 1 |
+| Failed | 0 |
+| Warnings | 21 |
+| Execution time | 111.75 seconds |
+
+All executed tests passed successfully.
+
+One test was skipped according to the test suite's configuration. The 21 warnings did not prevent successful test execution.
+
+### 3. Full Workflow Verification
+
+The complete project workflow was executed using:
+
+```bash
+python run_all.py
+```
+
+Recorded results:
+
+| Component | Result |
+|---|---|
+| Python environment | Verified |
+| Forecast notebook (`16_forecast`) | OK |
+| Automated tests | 549 passed |
+| Skipped tests | 1 |
+| Failed tests | 0 |
+| Total execution time | 167 seconds |
+
+The forecast notebook completed successfully, followed by the automated test suite.
+
+### 4. API Verification
+
+The API was started using:
+
+```bash
+python serve.py
+```
+
+The application startup completed successfully, and Uvicorn began listening on port `8000`.
+
+The health endpoint returned:
+
+- Status: `ok`
+- Service: `cortexhr`
+- API version: `1.0.0`
+- Loaded models: 7
+- Maximum batch rows: 1000
+- Mock HR service: `up`
+- Authentication: `disabled`
+
+### 5. API Smoke Test Results
+
+The included smoke test was executed using:
+
+```bash
+python smoke_test.py
+```
+
+Recorded results:
+
+| Test | Result |
+|---|---|
+| API health and model loading | PASS |
+| Workforce forecast | PASS |
+| Attrition risk prediction | PASS |
+| Payroll anomaly detection | PASS |
+| Attendance anomaly detection | PASS |
+| FAQ chatbot interaction | PASS |
+| Mock HR service interaction | PASS |
+| Resume ranking | PASS |
+| Pay recommendation | PASS |
+| API key development mode | PASS |
+| Invalid input validation | PASS |
+| **Total** | **11/11 PASS** |
+
+Additional verified examples included:
+
+- Forecast output: 444.6 for the reported October 2026 forecast.
+- Attrition prediction: Low risk, score 0.104.
+- Payroll anomaly: `NEGATIVE_NET_PAY`.
+- Attendance anomaly: `NO_ATTENDANCE`.
+- FAQ chatbot intent: `hr_policy_leave`.
+- HR service chatbot intent: `leave_balance`.
+- Resume ranking: Candidate A ranked first with a score of 0.76.
+- Pay recommendation: ₹207,000 / ₹230,000 / ₹255,000.
+
+These values represent recorded smoke-test examples and are not universal model performance guarantees.
+
+### Overall Verification Summary
+
+| Verification Stage | Result |
+|---|---|
+| Fresh GitHub clone | Successful |
+| Python environment | Successful |
+| Dependency installation | Successful |
+| Package imports | Successful |
+| Automated test suite | 549 passed, 1 skipped |
+| Full project workflow | Successful |
+| Forecast notebook | Successful |
+| API startup | Successful |
+| Health endpoint | Successful |
+| API smoke tests | 11/11 passed |
+| Production deployment | Not performed |
+
+The recorded results confirm that the local Phase 4 project passed its automated and API-level verification.
+
+## Limitations
+
+- **Dataset limitations:** Model behaviour is based on the available project datasets and may differ on larger or real-world HR datasets.
+- **Anomaly detection:** Legitimate workforce variations can be flagged. Human review is necessary before taking action.
+- **Attrition predictions:** Risk scores are predictive indicators and should not be treated as definitive employee outcomes.
+- **Resume ranking:** Candidate ranking depends on the quality of resumes, job descriptions, and the configured matching approach.
+- **Pay recommendations:** Salary recommendations are model-generated estimates and require review against actual organizational compensation policies.
+- **Forecasting:** Workforce forecasts depend on available historical data and modelling assumptions.
+- **Mock integrations:** HR interactions use mock services rather than live enterprise HR systems.
+- **Authentication:** Authentication was disabled in the recorded local verification. Production authentication must be configured and tested.
+- **Production readiness:** Hosting, persistent storage, monitoring, audit logging, security hardening, and production configuration require additional validation.
+- **Model monitoring:** The system requires ongoing monitoring to identify changes in data distributions and model performance.
+
+## Future Improvements
+
+- Deploy the unified API to a suitable cloud hosting platform.
+- Enable and verify production API authentication.
+- Integrate with real HR management systems.
+- Introduce persistent storage for employee and conversational data.
+- Improve anomaly detection using larger and more diverse datasets.
+- Expand resume ranking and recruitment intelligence capabilities.
+- Improve pay recommendation accuracy with additional compensation data.
+- Enhance workforce forecasting with new operational indicators.
+- Introduce monitoring, audit logging, and model performance tracking.
+- Implement production-grade security, access control, and error monitoring.
+- Evaluate all models on new and independently collected datasets.
+
+## Project Structure
+
+```text
+phase-4/
+├── 03_Data/
+├── 04_Validation_Vault/
+├── 05_Starter/
+├── api/
+├── artifact_backups/
+├── docs/
+├── models/
+├── notebooks/
+├── reports/
+├── tests/
+├── tools/
+├── anomaly.py
+├── anomaly_results.py
+├── attrition_model.py
+├── attrition_risk.py
+├── dialogue.py
+├── export_models.py
+├── fairness_audit.py
+├── features.py
+├── forecast.py
+├── forecast_evidence.py
+├── hr_client.py
+├── nlu.py
+├── payroll_anomaly.py
+├── pay_model.py
+├── resume_rank.py
+├── serve.py
+├── slots.py
+├── smoke_test.py
+├── run_all.py
+├── Dockerfile
+├── requirements.txt
+├── requirements-api.txt
+├── requirements-models.txt
+└── README.md
+```
+
+## Project History
+
+CortexHR was developed across four phases.
+
+### Phase 1: Foundation (Tasks 1–4)
+
+The first phase established the workforce analytics foundation.
+
+Key capabilities included:
+
+- Workforce data auditing.
+- Feature engineering and data preparation.
+- Attrition modelling and baseline comparisons.
+- Model evaluation and calibration.
+- Risk-band analysis.
+- Initial workforce anomaly detection foundations.
+
+### Phase 2: Core Development (Tasks 5–10)
+
+The second phase extended the project with:
+
+- Attendance anomaly detection.
+- Payroll anomaly detection.
+- Explainable anomaly results and reason catalogues.
+- FastAPI anomaly service development.
+- HR intent classification.
+- Conversational HR assistant development.
+- Session memory and slot filling.
+- Role-based access control.
+- Mock HR service integration.
+- Automated testing and model export.
+
+### Phase 3: Intelligence (Tasks 11–15)
+
+The third phase introduced additional workforce intelligence capabilities.
+
+Key developments included:
+
+- Resume ranking against job descriptions.
+- Resume ranking evaluation and fairness auditing.
+- Advanced attrition modelling using LightGBM.
+- Explainable attrition risk analysis using SHAP.
+- Salary prediction and pay-band recommendations.
+- Model evaluation and validation evidence.
+
+### Phase 4: Unified API and Release (Task 17)
+
+The fourth phase integrates the existing CortexHR capabilities into one advanced API.
+
+Key developments included:
+
+- Unified FastAPI service.
+- Integration of attendance and payroll anomaly detection.
+- Attrition risk prediction.
+- Conversational HR assistance.
+- Resume ranking.
+- Pay recommendations.
+- Workforce forecasting.
+- Centralized model loading.
+- Health checks and API documentation.
+- API smoke testing.
+- Docker and deployment configuration.
+- Full automated verification.
+
+Phase 4 represents the transition from separate workforce intelligence capabilities to one integrated CortexHR API service.
+
+## Repository
+
+**GitHub:** https://github.com/jeffyjohnbinu/cortexhr
+
+**Current development branch:** `main`
+
+**Phase 4 directory:** `phases/phase-4`
+
+---
+
+*Developed as part of the CortexHR AI/ML project for Zenith Nova Technologies, part of Aura Workforce. This repository contains a workforce analytics and HR assistance prototype intended for development, evaluation, and demonstration purposes.*
