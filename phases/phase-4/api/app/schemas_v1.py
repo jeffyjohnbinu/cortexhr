@@ -169,3 +169,20 @@ class ScenarioOut(BaseModel):
     scenario: list[dict]
     rows: list[ScenarioRow]
     notice: str
+
+
+# ------------------------------------------------------------------ monitoring (Task 18): the stored report of monitor.py, aggregates only
+class MonitoringOut(BaseModel):
+    schema_version: int
+    generated_at: str
+    report_age_days: float
+    stale: bool                       # True when the last report is older than monitoring.STALE_AFTER_DAYS: the scheduled job may have stopped
+    status: Literal["OK", "WATCH", "ALERT"]
+    status_reasons: list[str]
+    thresholds: dict
+    models: dict
+    drift: dict
+    fairness: dict
+    inputs_sha256: dict
+    notes: list[str]
+    notice: str

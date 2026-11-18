@@ -4,6 +4,7 @@ Task 8: the anomaly endpoints (single row and batch). Task 9: /v1/chat (intent +
 sha256 is checked against models/manifest.json.
 Task 17: one live service. Adds attrition risk (Task 14), resume ranking (Task 11), pay bands (Task 15) and the headcount forecast (Task 16), loaded once at start-up after their
 sha256 is checked against models/release_manifest.json; a shared API key (security.py) for everything that handles employee-level data; a demo page at /.
+Task 18: GET /v1/monitoring returns the latest stored drift and fairness report of monitor.py (read only; key needed).
 Start the whole thing (this API and the mock HR service the chatbot calls) with:  python serve.py
 """
 from __future__ import annotations
@@ -17,7 +18,7 @@ from fastapi import Path as Path_
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 
-from . import live, service
+from . import live, monitoring, service
 from .security import auth_enabled, require_key
 from . import schemas_v1 as V
 from .schemas import (MAX_BATCH_ROWS, AnomalyResult, AttendanceBatchIn, AttendanceIn, BatchOut, ChatIn, ChatOut,
@@ -148,6 +149,16 @@ def forecast_scenario(body: V.ScenarioIn):
     f = app.state.v1.forecast
     return {"model_version": f["model_version"], "trained_through": f["as_of"], "scenario": [e.model_dump() for e in body.events], "rows": rows,
             "notice": live.FORECAST_NOTICE + " Event sizes come from only a few past events and are rough."}
+
+
+@app.get("/v1/monitoring", response_model=V.MonitoringOut, dependencies=PROTECTED)
+def monitoring_status():
+    """Task 18: the latest stored drift (PSI) and fairness report, with its overall status OK / WATCH / ALERT and how old it is. It is written by monitor.py on a schedule
+    and only read here. 503 when there is no valid report (a monitor that says nothing must not look healthy). Aggregates only: no person, no resume text."""
+    r = monitoring.load_report()
+    if r is None:
+        raise HTTPException(503, "no valid monitoring report is available (run: python monitor.py)")
+    return r
 
 
 @app.post("/v1/chat", response_model=ChatOut, dependencies=PROTECTED)

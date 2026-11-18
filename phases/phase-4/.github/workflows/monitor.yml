@@ -1,0 +1,38 @@
+# Task 18: runs monitor.py on a timer (drift and fairness), and stores the report where the live API reads it (models/monitoring/latest_status.json).
+# This is NOT a deployment: it only refreshes one JSON file in the repository. Because the file lives in the repository, a host that deploys on every push
+# (for example Render with auto-deploy on) will redeploy after each weekly commit; turn auto-deploy off on the host if that is not wanted.
+name: monitor
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"        # every Monday 03:00 UTC
+  workflow_dispatch: {}          # and by hand: Actions tab, "monitor", "Run workflow"
+
+permissions:
+  contents: write                # needed to commit the refreshed report
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-api.txt
+      - name: Install the pinned runtime packages (the saved models need these exact versions)
+        run: pip install -r requirements-api.txt
+      - name: Run the monitor (prints the report, writes models/monitoring/latest_status.json)
+        run: python monitor.py
+      - name: Commit the report if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/monitoring/latest_status.json
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "monitor: refresh models/monitoring/latest_status.json" && git push; fi
