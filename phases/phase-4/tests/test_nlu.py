@@ -161,3 +161,38 @@ def test_test_set_predictions_are_reproducible_and_clear_the_floors(data, bot):
     saved = pd.read_csv(ROOT / "reports" / "task9_test_predictions.csv")
     assert list(saved.pred) == list(pred) and list(saved.fallback) == list(fb)           # same answers as the frozen file
     assert (pred == y).mean() >= 0.70 and (pred[~fb] == y[~fb]).mean() >= 0.90 and ((~fb) & (pred != y)).sum() <= 10
+
+
+# ---------------------------------------------------------------- Task 19: "what is my salary" is not the salary-credit-date question
+OWN_SALARY = ["What's my salary?", "what is my salary", "how much is my salary", "show my salary", "tell me my salary for last month", "what's my salary for August",
+              "what is my net pay", "how much do I earn", "what's my take home", "my ctc", "what is my slaary", "how much do I get paid"]
+CREDIT_DATE = ["when is my salary credited", "when will salary be credited", "what date do I get paid", "when is salary credited", "what is the salary credit date", "when is payday"]
+
+
+@pytest.mark.parametrize("text", OWN_SALARY)
+def test_my_salary_is_a_salary_question_and_never_the_credit_date_intent(bot, text):
+    r = bot.reply(text)
+    assert r.intent == "salary_query" and r.intent != "payslip_date" and r.fallback is False and r.source == "needs_data", (text, r.intent, r.source)
+    assert "credited" not in r.reply.lower()
+
+
+@pytest.mark.parametrize("text", CREDIT_DATE)
+def test_salary_credit_date_questions_stay_payslip_date(bot, text):
+    r = bot.reply(text)
+    assert r.intent == "payslip_date" and r.fallback is False and "first working day" in r.reply.lower(), (text, r.intent)
+
+
+@pytest.mark.parametrize("text", ["what is Priya Nair salary", "what is the salary of my colleague", "tell me the salary of Divya Menon", "how much does my colleague earn",
+                                  "show the payslip of EMP-0002 for August", "salary band for Product Manager", "what should we pay a Data Analyst", "show my payslip", "is my August payslip ready",
+                                  "has my Aug salary been processed", "how much tds on my salary"])
+def test_the_own_pay_rule_does_not_touch_other_people_bands_payslips_or_tax(bot, vocab, text):
+    assert nlu.own_pay_rule(text, vocab) is None, text
+    assert bot.reply(text).intent not in ("salary_query",), text
+
+
+def test_the_own_pay_rule_never_disagrees_with_a_labelled_message_and_the_two_pay_intents_are_in_the_topic_table(data, bot):
+    for df, col in [(data["train"], "intent"), (data["test"], "expected_intent")]:
+        for text, label in zip(df.text, df[col]):
+            ruled = nlu.own_pay_rule(text, bot.vocab_)
+            assert ruled is None or ruled == label, (text, label, ruled)
+    assert nlu.TOPIC["salary_query"] == "your salary" and "salary_query" not in nlu.FAQ_MAP and "salary_query" not in nlu.STATIC_INTENTS

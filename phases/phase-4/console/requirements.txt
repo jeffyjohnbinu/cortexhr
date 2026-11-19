@@ -1,0 +1,6 @@
+# Packages of the CortexHR Insights Console (Task 19) only. The console talks to the live API over HTTP; it does not need the models, the data or the training stack.
+# Exact versions: these are the ones the console was tested with (Python 3.12).
+streamlit==1.67.0
+httpx==0.28.1
+pandas==2.3.3
+altair==6.3.0

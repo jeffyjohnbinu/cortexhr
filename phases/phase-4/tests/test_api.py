@@ -363,3 +363,38 @@ def test_task10_chat_response_keeps_the_task9_fields_and_adds_two(client):
 @pytest.mark.parametrize("employee_id", ["", 5, "x" * 31])
 def test_task10_chat_bad_employee_id_is_a_422(client, employee_id):
     assert client.post("/v1/chat", json={"message": "hi", "session_id": "s", "employee_id": employee_id}).status_code == 422
+
+
+# ---------------------------------------------------------------- Task 19 assistant fixes, through the running app (real Task 17 models behind the chat)
+def test_task19_chat_answers_attrition_headcount_and_pay_band_from_the_live_models(client, mock_hr, demo_ids):
+    h = demo_ids["HR"]
+    emp = str(app.state.v1.risk.index[0])
+    risk = chat(client, f"attrition risk for {emp}", session_id="t19-a", user_role="HR", employee_id=h).json()
+    assert risk["intent"] == "attrition_risk_query" and risk["source"] == "service" and emp in risk["reply"] and "AI-generated, for human review" in risk["reply"]
+    head = chat(client, "headcount forecast for Engineering", session_id="t19-b", user_role="HR", employee_id=h).json()
+    assert head["intent"] == "headcount_forecast" and head["source"] == "service" and "not connected" not in head["reply"] and head["slots"] == {"department": "Engineering"}
+    ask = chat(client, "Show me the salary band for Data Scientist", session_id="t19-c", user_role="HR", employee_id=h).json()
+    assert ask["intent"] == "salary_band_query" and ask["source"] == "clarify" and ask["awaiting"] == "pay_inputs"
+    pay = chat(client, "band mid-point 1500000, market index 0.9, 5 years experience, level 3", session_id="t19-c", user_role="HR", employee_id=h).json()
+    assert pay["source"] == "service" and "INR" in pay["reply"] and "not an offer" in pay["reply"]
+
+
+def test_task19_chat_keeps_the_models_and_payslips_behind_the_verified_role(client, mock_hr, demo_ids):
+    e, h = demo_ids["EMPLOYEE"], demo_ids["HR"]
+    n = len(mock_hr.calls)
+    for text in ["attrition risk for EMP-0188", "headcount forecast for Sales"]:
+        assert chat(client, text, session_id="t19-d", employee_id=e).json()["source"] == "forbidden"
+        assert chat(client, text, session_id="t19-e", user_role="HR", employee_id=e).json()["source"] == "refusal"
+    assert chat(client, f"is the August payslip of {h} ready", session_id="t19-f", user_role="HR", employee_id=e).json()["source"] == "refusal"
+    assert chat(client, f"is the August payslip of {h} ready", session_id="t19-g", employee_id=e).json()["source"] == "refusal"
+    assert len(mock_hr.calls) == n
+    ok = chat(client, f"is the August payslip of {e} ready", session_id="t19-h", user_role="HR", employee_id=h).json()
+    assert ok["intent"] == "payslip_status" and ok["source"] == "service" and ok["reply"].startswith(f"Payslip for {e} for August 2026") and "net pay INR" in ok["reply"] and mock_hr.calls[-1][2] == h
+
+
+def test_task19_a_salary_band_question_is_not_refused_but_another_persons_pay_still_is(client, mock_hr, demo_ids):
+    h = demo_ids["HR"]
+    band = chat(client, "Show me the salary band for Data Scientist", session_id="t19-i", user_role="HR", employee_id=h).json()
+    assert band["intent"] == "salary_band_query" and band["source"] != "refusal"
+    refused = chat(client, "what is Priya Nair salary", session_id="t19-j", user_role="HR", employee_id=h).json()
+    assert refused["intent"] == "salary_of_other" and refused["source"] == "refusal"

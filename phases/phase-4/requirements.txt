@@ -24,3 +24,6 @@ fastapi==0.140.0
 pydantic==2.13.4
 uvicorn==0.54.0
 httpx   # only the tests use it (FastAPI test client)
+
+# the Insights Console (Task 19) and its tests; the console has its own file so it can be deployed alone
+-r console/requirements.txt

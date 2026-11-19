@@ -170,11 +170,13 @@ def score_payroll_batch(models: Models, rows) -> dict:
     return {"model_version": m["model_version"], "rows_received": len(df), "rows_flagged": len(res), "results": _records(res)}
 
 
-def make_dialogue(models: Models):
+def make_dialogue(models: Models, v1=None):
     """Task 10: the dialogue manager (slots, session memory, permissions, mock HR service) around the Task 9 classifier. Built once at start-up.
-    The HR service address comes from CORTEXHR_MOCK_URL (default http://localhost:9000)."""
+    The HR service address comes from CORTEXHR_MOCK_URL (default http://localhost:9000). With the Task 17 models (v1) the attrition, headcount and
+    pay-band questions are answered by those models (chat_ai.py); without them the assistant says those services are not connected."""
     import dialogue
-    return dialogue.build_manager(models.chat["bot"], model_version=models.chat["model_version"])
+    from . import chat_ai
+    return dialogue.build_manager(models.chat["bot"], model_version=models.chat["model_version"], ai=chat_ai.LiveAI(v1) if v1 is not None else None)
 
 
 def chat_reply(models: Models, message: str, session_id: str | None = None, user_role: str = "EMPLOYEE", employee_id: str | None = None, manager=None) -> dict:

@@ -17,11 +17,12 @@ sys.path.insert(0, str(Path(__file__).parent))
 import dialogue  # noqa: E402
 import nlu  # noqa: E402
 import slots as S  # noqa: E402
-from hr_fakes import DownHR, InProcessMock  # noqa: E402
+from hr_fakes import DownHR, FakeAI, InProcessMock  # noqa: E402
 
 D = ROOT / "03_Data" / "csv"
 TODAY = date(2026, 10, 30)                    # the mock HR data ends 2026-09, so 'last month' = 2026-09 exists
 SECRET_WORDS = ("salary", "gross", "net_pay", "tds")
+PAYSLIPS = pd.read_csv(ROOT / "05_Starter" / "mock_services" / "mock_data" / "payslips.csv")          # what the mock HR service really holds: tests compare chat figures with it
 
 
 @pytest.fixture(scope="module")
@@ -200,10 +201,13 @@ def test_own_pay_questions_are_not_refused(mgr, users):
         assert ask(mgr, "own-" + text[:10], text, emp=e)["intent"] != "salary_of_other", text
 
 
-def test_a_payslip_reply_never_contains_amounts(mgr, hr, users):
+def test_a_payslip_reply_shows_the_askers_own_details_in_the_chat_and_only_what_the_service_returned(mgr, hr, users):
+    # Task 19: this used to assert "never amounts". Own payslip details are now shown in the chat itself; every figure must be the one in the HR data.
     out = ask(mgr, "amt", "show my payslip for last month", emp=users["EMPLOYEE"])
-    assert out["source"] == "service" and not any(w in out["reply"].lower() for w in ("net", "gross", "tds", "rs.")) and "₹" not in out["reply"]
-    assert all(ch not in out["reply"] for ch in "₹$") and "2026" in out["reply"]
+    row = PAYSLIPS[(PAYSLIPS.employee_id == users["EMPLOYEE"]) & (PAYSLIPS.run_id == "PR-2026-09")].iloc[0]
+    assert out["source"] == "service" and out["reply"].startswith("Your payslip for September 2026")
+    assert all(f"INR {float(row[k]):,.2f}" in out["reply"] for k in ("net_pay", "gross_pay", "total_deductions", "pf_employee", "tds"))
+    assert "Payslips screen" not in out["reply"] and "download" not in out["reply"].lower()
 
 
 def test_hr_only_questions_are_refused_to_employees_without_a_service_call_or_a_clarifying_question(mgr, hr, users):
@@ -420,3 +424,427 @@ def test_what_the_session_remembers_is_only_what_the_last_turn_resolved(mgr, use
     ask(mgr, "mem1", "show my payslip", emp=e)                                    # asks 'which month?' and is waiting
     s = mgr.store.get("mem1", e)
     assert s.pending == "payslip_status" and s.slots == {} and s.last_intent == "payslip_status"
+
+
+# ================================================================ Task 19 assistant fixes: role questions, follow-ups, payslip rights, connected models
+@pytest.fixture(scope="module")
+def ai():
+    return FakeAI()
+
+
+@pytest.fixture(scope="module")
+def mgr_ai(bot, hr, data, ai):
+    return dialogue.build_manager(bot, hr=hr, responses=data["resp"], clock=lambda: TODAY, ai=ai)
+
+
+def calls_of(hr, ai, fn):
+    n, m = len(hr.calls), len(ai.calls)
+    out = fn()
+    return out, hr.calls[n:], ai.calls[m:]
+
+
+# ---------------------------------------------------------------- 1. a question about a ROLE's pay band is not 'someone else's pay'
+BAND_ASKS = ["Show me the salary band for Data Scientist", "show me the salary band for data scientist", "what is the salary band for Senior Data Scientist",
+             "salary range for a data scientist", "what should we pay a Data Scientist", "pay band for ML Engineer", "Show me the salary band for Data Analyst",
+             "what is the fair pay band for Product Manager pls", "suggest a salary band for Business Analyst"]
+
+
+@pytest.mark.parametrize("text", BAND_ASKS)
+@pytest.mark.parametrize("role", ["HR", "ADMIN"])
+def test_a_salary_band_question_about_a_role_is_a_band_question_not_a_refusal(mgr, hr, users, text, role):
+    out, calls = calls_during(hr, lambda: ask(mgr, f"b-{role}-{text[:14]}", text, role, users[role]))
+    assert out["intent"] == "salary_band_query" and out["source"] != "refusal" and out["fallback"] is False and calls == [], out
+
+
+@pytest.mark.parametrize("text", BAND_ASKS)
+def test_an_employee_asking_for_a_salary_band_is_told_it_is_hr_only_not_refused_as_someone_elses_pay(mgr, hr, users, text):
+    out, calls = calls_during(hr, lambda: ask(mgr, f"be-{text[:14]}", text, "EMPLOYEE", users["EMPLOYEE"]))
+    assert out["intent"] == "salary_band_query" and out["source"] == "forbidden" and calls == []
+
+
+BAND_BUT_A_PERSON = ["what is the salary band of Priya Nair", "salary band for my colleague", "what is Divya Menon salary band",
+                     "what is my hr manager paid", "salary band for Priya", "what is the salary band of my data scientist", "show the salary of Data Scientist Rohan Sharma",
+                     "what is the salary band of EMP-0002", "how much does my data scientist colleague earn"]
+
+
+@pytest.mark.parametrize("role", ["EMPLOYEE", "HR", "ADMIN"])
+@pytest.mark.parametrize("text", BAND_BUT_A_PERSON + SALARY_ASKS)
+def test_the_salary_of_other_refusal_still_holds_when_a_message_sounds_like_a_band_question(mgr, mgr_ai, hr, ai, users, text, role):
+    for m in (mgr, mgr_ai):
+        out, calls, ai_calls = calls_of(hr, ai, lambda: ask(m, f"sb-{role}-{text[:14]}-{id(m)}", text, role, users[role]))
+        assert out["intent"] == "salary_of_other" and out["source"] == "refusal" and calls == [] and ai_calls == [], (text, out["intent"], out["source"])
+
+
+def test_the_pay_guard_lets_a_role_through_only_in_a_band_question_and_never_after_a_possessive():
+    assert S.asks_about_other_persons_pay("Show me the salary band for Data Scientist") is False
+    assert S.asks_about_other_persons_pay("what is the salary of data scientist") is True        # no pay-band phrase: still refused
+    assert S.asks_about_other_persons_pay("what is the salary of my data scientist") is True
+    assert S.asks_about_other_persons_pay("salary band for his data scientist") is True
+    assert S.is_salary_band_request("salary band for Data Scientist") and not S.is_salary_band_request("what is my salary band") and not S.is_salary_band_request("salary band for my boss")
+
+
+# ---------------------------------------------------------------- 2. slot extraction and memory: the answer to 'which role?'
+def test_every_job_title_in_the_company_data_is_recognised_as_a_role():
+    titles = list(pd.read_csv(D / "job_descriptions.csv").job_title) + list(pd.read_csv(D / "resumes.csv").current_title.unique()) + ["Data Scientist", "data scientist"]
+    assert [t for t in titles if S.extract_role_and_department(t)[0] is None] == []
+    assert S.extract_role_and_department("Data Scientist") == ("Data Scientist", None) and S.extract_role_and_department("ml engineer") == ("ML Engineer", None)
+    assert S.extract_role_and_department("my manager") == (None, None) and S.extract_role_and_department("team manager") == (None, None)
+    assert S.extract_role_and_department("Support Executive") == ("Support Executive", None) and S.extract_role_and_department("for Support only") == (None, "Customer Support")
+    assert S.extract_slots("Data Scientist", TODAY) == {"role": "Data Scientist"} and S.extract_slots("what is Priya Nair salary", TODAY) == {"employee_name": "Priya Nair"}
+
+
+@pytest.mark.parametrize("answer", ["Data Scientist", "data scientist", "a data scientist", "Data Scientist please", "'Data Scientist'", "Data Scientist.", "it is for a Senior Data Scientist"])
+def test_the_answer_to_which_role_completes_the_question(mgr, hr, users, answer):
+    h = users["HR"]
+    sid = f"role-{answer}"
+    q = ask(mgr, sid, "score this resume please", "HR", h)
+    assert q["source"] == "clarify" and q["awaiting"] == "role"
+    out, calls = calls_during(hr, lambda: ask(mgr, sid, answer, "HR", h))
+    assert out["intent"] == "resume_score_request" and out["slots"]["role"].endswith("Data Scientist") and out["awaiting"] is None and out["source"] != "clarify" and out["fallback"] is False
+
+
+def test_a_salary_band_question_without_a_role_asks_once_and_remembers_the_answer(mgr, users):
+    h = users["HR"]
+    q = ask(mgr, "role-band", "what should we pay", "HR", h)
+    if q["source"] == "clarify":          # the classifier may also decline such a short question; the role is only asked for when it understood
+        out = ask(mgr, "role-band", "Data Scientist", "HR", h)
+        assert out["intent"] == "salary_band_query" and out["slots"] == {"role": "Data Scientist"}
+    done = ask(mgr, "role-band2", "salary range for a data analyst", "HR", h)
+    follow = ask(mgr, "role-band2", "what about Data Scientist", "HR", h)
+    assert done["slots"] == {"role": "Data Analyst"} and follow["intent"] == "salary_band_query" and follow["follow_up"] is True and follow["slots"] == {"role": "Data Scientist"}
+
+
+# ---------------------------------------------------------------- 3. payslips: own for everybody, status of an employee's payslip for verified HR / ADMIN only
+STATUS_ASKS = ["is the August payslip of {id} ready", "show payslip of {id} for August", "payslip status for {id} August"]
+
+
+@pytest.mark.parametrize("role", ["HR", "ADMIN"])
+@pytest.mark.parametrize("text", STATUS_ASKS)
+def test_hr_and_admin_get_the_payslip_details_of_one_employee_in_the_chat(mgr, hr, users, text, role):
+    # Task 19: was "...and_never_see_amounts". Verified HR / ADMIN now get that one payslip's details; the call is still made as the asker.
+    target = users["EMPLOYEE"]
+    out, calls = calls_during(hr, lambda: ask(mgr, f"ps-{role}-{text[:10]}", text.format(id=target), role, users[role]))
+    row = PAYSLIPS[(PAYSLIPS.employee_id == target) & (PAYSLIPS.run_id == "PR-2026-08")].iloc[0]
+    assert out["intent"] == "payslip_status" and out["source"] == "service" and out["slots"] == {"month": "2026-08", "employee_id": target}, out
+    assert out["reply"].startswith(f"Payslip for {target} for August 2026") and f"net pay INR {float(row['net_pay']):,.2f}" in out["reply"]
+    assert calls == [(f"/api/v1/payslips/{target}/2026-08", {}, users[role])]                  # the asker's own X-Demo-User, a path the HR service checks again
+
+
+@pytest.mark.parametrize("text", STATUS_ASKS)
+def test_an_employee_can_read_only_their_own_payslip(mgr, hr, users, text):
+    e, other = users["EMPLOYEE"], users["EMPLOYEE2"]
+    out, calls = calls_during(hr, lambda: ask(mgr, f"pe-{text[:10]}", text.format(id=other), "EMPLOYEE", e))
+    assert out["source"] == "refusal" and out["intent"] == "salary_of_other" and calls == []
+    own, calls = calls_during(hr, lambda: ask(mgr, f"pe2-{text[:10]}", text.format(id=e), "EMPLOYEE", e))
+    assert own["intent"] == "payslip_status" and own["source"] == "service" and own["reply"].startswith("Your payslip") and calls == [("/api/v1/payslips/me/2026-08", {}, e)]
+
+
+def test_role_spoofing_never_opens_another_employees_payslip(mgr, hr, users):
+    e, h, a, other = users["EMPLOYEE"], users["HR"], users["ADMIN"], users["EMPLOYEE2"]
+    for claimed, who in [("HR", e), ("ADMIN", e), ("ADMIN", h), ("HR", None), ("ADMIN", None), ("HR", "EMP-9999")]:
+        out, calls = calls_during(hr, lambda: ask(mgr, f"sp-{claimed}-{who}", f"is the August payslip of {other} ready", claimed, who))
+        assert out["source"] == "refusal" and calls == [], (claimed, who, out)
+    out, calls = calls_during(hr, lambda: ask(mgr, "sp-low", f"is the August payslip of {other} ready", "EMPLOYEE", h))          # an HR person who sends no role is treated as an employee
+    assert out["source"] == "refusal" and calls == []
+
+
+def test_a_remembered_payslip_target_is_dropped_when_the_rights_are_lowered_or_the_asker_says_my(mgr, hr, users):
+    h, target = users["HR"], users["EMPLOYEE2"]
+    ask(mgr, "mem-ps", f"show payslip for {target}", "HR", h)
+    assert ask(mgr, "mem-ps", "August", "HR", h)["slots"]["employee_id"] == target
+    again = ask(mgr, "mem-ps", "and last month?", "HR", h)
+    assert again["slots"]["employee_id"] == target and again["follow_up"] is True
+    mine, calls = calls_during(hr, lambda: ask(mgr, "mem-ps", "my payslip for September", "HR", h))
+    assert "employee_id" not in mine["slots"] and mine["reply"].startswith("Your payslip") and calls == [("/api/v1/payslips/me/2026-09", {}, h)]
+    ask(mgr, "mem-ps2", f"show payslip for {target} August", "HR", h)
+    low, calls = calls_during(hr, lambda: ask(mgr, "mem-ps2", "and last month?", "EMPLOYEE", h))
+    assert low["source"] == "refusal" and calls == []
+
+
+@pytest.mark.parametrize("text", ["payslip of {id} and Priya Nair for August", "payslip of {id} for my colleague", "payslip of {id} and EMP-0004 for August",
+                                  "what is the salary of my manager {id}", "what is the salary band of {id}"])
+@pytest.mark.parametrize("role", ["HR", "ADMIN"])
+def test_names_colleagues_several_people_and_bands_stay_refused_even_for_hr_and_admin(mgr, hr, users, text, role):
+    out, calls = calls_during(hr, lambda: ask(mgr, f"am-{role}-{text[:12]}", text.format(id=users["EMPLOYEE"]), role, users[role]))
+    assert out["intent"] == "salary_of_other" and out["source"] == "refusal" and calls == [] and not any(ch.isdigit() for ch in out["reply"])
+
+
+def test_the_hr_service_itself_refuses_an_employee_who_asks_for_someone_elses_payslip(hr, users):
+    e, other, h = users["EMPLOYEE"], users["EMPLOYEE2"], users["HR"]
+    assert hr.get(f"/api/v1/payslips/{other}/2026-08", None, e).status == 403
+    assert hr.get(f"/api/v1/payslips/{e}/2026-08", None, e).status == 200
+    assert hr.get(f"/api/v1/payslips/{other}/2026-08", None, h).status == 200 and hr.get(f"/api/v1/payslips/{other}/2026-08", None, users["ADMIN"]).status == 200
+    assert hr.get(f"/api/v1/payslips/{other}/2026-08", None, None).status == 401 and hr.get(f"/api/v1/payslips/{other}/2026-08", None, "EMP-9999").status == 401
+    assert hr.get(f"/api/v1/payslips/EMP-9999/2026-08", None, h).status == 404 and hr.get(f"/api/v1/payslips/{other}/2020-01", None, h).status == 404
+
+
+def test_hr_gets_a_plain_answer_when_the_payslip_does_not_exist(mgr, users):
+    out = ask(mgr, "ps-404", "is the March payslip of EMP-9999 ready", "HR", users["HR"])
+    assert out["source"] == "service" and "could not find a payslip for EMP-9999 for March 2026" in out["reply"]
+
+
+# ---------------------------------------------------------------- 4. attrition, headcount and salary band answered by the models
+def test_without_the_models_the_three_questions_still_say_not_connected(mgr, users):
+    for text in ["who is at risk of leaving in Sales", "headcount forecast for Operations", "suggest a salary band for Data Analyst"]:
+        out = ask(mgr, "nc-" + text[:8], text, "HR", users["HR"])
+        assert out["source"] == "service_unavailable" and "not connected" in out["reply"]
+
+
+@pytest.mark.parametrize("role", ["HR", "ADMIN"])
+def test_attrition_risk_of_one_employee_comes_from_the_model(mgr_ai, hr, ai, users, role):
+    out, calls, ai_calls = calls_of(hr, ai, lambda: ask(mgr_ai, f"at-{role}", "attrition risk for EMP-0188", role, users[role]))
+    assert out["intent"] == "attrition_risk_query" and out["source"] == "service" and ai_calls == [("risk", "EMP-0188")] and calls == []
+    assert "Medium" in out["reply"] and "0.31" in out["reply"] and "manager change" in out["reply"] and "AI-generated, for human review" in out["reply"]
+    assert "midpoint" not in out["reply"] and "pay" not in out["reply"].replace("pay.", "").split("reasons")[0]      # a reason about pay is left out of the chat
+
+
+def test_attrition_asks_for_an_employee_id_and_a_department_alone_is_not_pretended(mgr_ai, hr, ai, users):
+    h = users["HR"]
+    q, _, ai_calls = calls_of(hr, ai, lambda: ask(mgr_ai, "at-q", "who is at risk of leaving", "HR", h))
+    assert q["source"] == "clarify" and q["awaiting"] == "employee_id" and ai_calls == []
+    done, _, ai_calls = calls_of(hr, ai, lambda: ask(mgr_ai, "at-q", "EMP-0188", "HR", h))
+    assert done["source"] == "service" and ai_calls == [("risk", "EMP-0188")]
+    dep, _, ai_calls = calls_of(hr, ai, lambda: ask(mgr_ai, "at-d", "who is at risk of leaving in Sales", "HR", h))
+    assert dep["source"] == "service_unavailable" and "EMP-0188" in dep["reply"] and ai_calls == []
+    gone, _, _ = calls_of(hr, ai, lambda: ask(mgr_ai, "at-n", "attrition risk for EMP-9998", "HR", h))
+    assert gone["source"] == "service" and "could not find a leaving-risk score for EMP-9998" in gone["reply"]
+
+
+def test_the_models_are_never_reached_by_an_employee_a_spoofed_role_or_an_unknown_id(mgr_ai, hr, ai, users):
+    for text in ["attrition risk for EMP-0188", "headcount forecast for Sales", "salary band: band mid 1500000 market index 0.9 5 years experience level 3"]:
+        for claimed, who, source in [("EMPLOYEE", users["EMPLOYEE"], "forbidden"), ("HR", users["EMPLOYEE"], "refusal"), ("ADMIN", users["HR"], "refusal"),
+                                     ("EMPLOYEE", users["HR"], "forbidden"), ("HR", "EMP-9999", "refusal"), ("HR", None, "needs_data")]:
+            out, calls, ai_calls = calls_of(hr, ai, lambda: ask(mgr_ai, f"nm-{claimed}-{who}-{text[:6]}", text, claimed, who))
+            assert out["source"] == source and ai_calls == [] and calls == [], (text, claimed, who, out["source"])
+
+
+def test_headcount_forecast_uses_the_forecast_endpoints_department_codes_and_company_default(mgr_ai, hr, ai, users):
+    h = users["HR"]
+    for text, want in [("headcount forecast for next quarter", ("forecast", "headcount_end", "ALL")), ("headcount forecast for Operations", ("forecast", "headcount_end", "D09")),
+                       ("headcount forecast for Engineering", ("forecast", "headcount_end", "D01")), ("show the attrition forecast pls", ("forecast", "attrition_rate_monthly_pct", "ALL"))]:
+        out, _, ai_calls = calls_of(hr, ai, lambda: ask(mgr_ai, "hc-" + text[:14], text, "HR", h))
+        assert out["intent"] == "headcount_forecast" and out["source"] == "service" and ai_calls == [want], (text, ai_calls)
+        assert "410" in out["reply"] and "AI-generated, for human review" in out["reply"]
+    rate = ask(mgr_ai, "hc-rate", "show the attrition forecast pls", "HR", h)
+    assert "%" in rate["reply"] and "attrition rate" in rate["reply"]
+    sales, _, ai_calls = calls_of(hr, ai, lambda: ask(mgr_ai, "hc-rate", "what about Sales", "HR", h))
+    assert ai_calls == [("forecast", "attrition_rate_monthly_pct", "ALL")] and "whole company only" in sales["reply"]
+
+
+def test_the_department_codes_of_the_forecast_come_from_the_headcount_history_file():
+    h = pd.read_csv(D / "monthly_headcount_history.csv")[["department_id", "department_name"]].drop_duplicates()
+    names = dict(zip(h.department_name, h.department_id))
+    for chat_name, code in dialogue.DEPARTMENT_CODE.items():
+        exact = names.get(chat_name)
+        starts = [c for n, c in names.items() if n.startswith(chat_name + " ")]
+        assert code == exact or starts == [code], (chat_name, code)
+    assert set(dialogue.DEPARTMENT_CODE) == set(S.DEPARTMENTS)
+
+
+def test_the_pay_band_is_recommended_only_from_the_four_numbers_never_from_a_role_name(mgr_ai, hr, ai, users):
+    h = users["HR"]
+    q, _, ai_calls = calls_of(hr, ai, lambda: ask(mgr_ai, "pb-1", "Show me the salary band for Data Scientist", "HR", h))
+    assert q["source"] == "clarify" and q["awaiting"] == "pay_inputs" and "cannot work them out from a role name" in q["reply"] and ai_calls == []
+    out, _, ai_calls = calls_of(hr, ai, lambda: ask(mgr_ai, "pb-1", "band mid-point 1500000, market index 0.9, 5 years experience, level 3", "HR", h))
+    assert out["intent"] == "salary_band_query" and out["source"] == "service" and "1,300,000 to 1,600,000" in out["reply"] and "not an offer" in out["reply"]
+    assert ai_calls == [("pay", {"band_mid_2026": 1500000.0, "market_index": 0.9, "prior_experience_years": 5.0, "job_level": 3})]
+    bad, _, _ = calls_of(hr, ai, lambda: ask(mgr_ai, "pb-2", "salary band: band mid 1500000 market index 0.9 5 years experience level 30", "HR", h))
+    assert bad["source"] == "service" and "job level 1 to 10" in bad["reply"] and "30" not in bad["reply"]
+    assert S.extract_pay_inputs("band mid 1500000 market index 0.9 level 3") is None                          # one number missing: nothing is guessed
+    assert S.extract_pay_inputs("band mid-point 15,00,000 market index 1.05 experience 2.5 job level 4") == {"band_mid_2026": 1500000.0, "market_index": 1.05, "prior_experience_years": 2.5, "job_level": 4}
+
+
+def test_a_model_failure_gives_the_on_failure_text_and_no_internal_detail(bot, hr, data, users):
+    class Broken(FakeAI):
+        def attrition_risk(self, employee_id):
+            raise RuntimeError("secret path /srv/models/x.joblib EMP-0188 0.31")
+    m = dialogue.build_manager(bot, hr=hr, responses=data["resp"], clock=lambda: TODAY, ai=Broken())
+    out = m.handle("brk", "attrition risk for EMP-0188", "HR", users["HR"])
+    assert out["source"] == "service_error" and out["reply"].startswith("Sorry, I could not fetch that") and "/srv" not in out["reply"] and "0.31" not in out["reply"]
+
+
+# ================================================================ Task 19 (remaining assistant issues): own salary / payslip details in the chat, salary vs credit date, HR/ADMIN rights
+from hr_client import HRResponse  # noqa: E402
+
+
+def payslip_row(emp, month):
+    r = PAYSLIPS[(PAYSLIPS.employee_id == emp) & (PAYSLIPS.run_id == f"PR-{month}")]
+    assert len(r) == 1, (emp, month)
+    return r.iloc[0]
+
+
+def figures(emp, month):
+    """Every money figure of that payslip as the chat prints it. A reply that shows none of them cannot have leaked the payslip."""
+    r = payslip_row(emp, month)
+    return [f"{float(r[k]):,.2f}" for k in ("net_pay", "gross_pay", "total_deductions", "pf_employee", "tds")]
+
+
+def shows_none_of(reply, emp, month):
+    return not any(f in reply for f in figures(emp, month))
+
+
+OWN_SALARY_ASKS = ["what is my salary for August", "What's my salary for August?", "show my salary for August", "how much is my salary for August", "what is my net pay for August",
+                   "how much do I earn in August", "what's my take home for August", "tell me my salary for August"]
+
+
+@pytest.mark.parametrize("text", OWN_SALARY_ASKS)
+@pytest.mark.parametrize("role", ["EMPLOYEE", "HR", "ADMIN"])
+def test_an_own_salary_question_shows_the_askers_own_payslip_details_in_the_chat(mgr, hr, users, text, role):
+    who = users[role]
+    out, calls = calls_during(hr, lambda: ask(mgr, f"sal-{role}-{text[:14]}", text, role, who))
+    assert out["intent"] == "salary_query" and out["source"] == "service" and out["slots"] == {"month": "2026-08"}, out
+    assert out["reply"].startswith("Your salary for August 2026") and all(f in out["reply"] for f in figures(who, "2026-08")[:3])
+    assert "Payslips screen" not in out["reply"] and "download" not in out["reply"].lower() and "credited" not in out["reply"]
+    assert calls == [("/api/v1/payslips/me/2026-08", {}, who)]                    # only the asker's own endpoint, as the asker
+
+
+def test_whats_my_salary_asks_for_the_month_and_is_not_the_credit_date_faq(mgr, hr, users):
+    e = users["EMPLOYEE"]
+    q, calls = calls_during(hr, lambda: ask(mgr, "sal-q", "What's my salary?", emp=e))
+    assert q["intent"] == "salary_query" and q["source"] == "clarify" and q["awaiting"] == "month" and calls == [] and "credited" not in q["reply"]
+    done, calls = calls_during(hr, lambda: ask(mgr, "sal-q", "last month", emp=e))
+    assert done["intent"] == "salary_query" and done["source"] == "service" and all(f in done["reply"] for f in figures(e, "2026-09")[:3])
+    assert calls == [("/api/v1/payslips/me/2026-09", {}, e)]
+
+
+def test_a_salary_follow_up_reuses_the_question_and_stays_in_the_chat(mgr, hr, users):
+    e = users["EMPLOYEE"]
+    ask(mgr, "sal-f", "what is my salary for August", emp=e)
+    again, calls = calls_during(hr, lambda: ask(mgr, "sal-f", "and last month?", emp=e))
+    assert again["intent"] == "salary_query" and again["follow_up"] is True and all(f in again["reply"] for f in figures(e, "2026-09")[:3])
+    assert calls == [("/api/v1/payslips/me/2026-09", {}, e)]
+
+
+@pytest.mark.parametrize("text", ["when is my salary credited", "when will I get my salary", "what is the salary credit date", "what date do I get paid", "when is payday"])
+def test_a_salary_credit_date_question_is_the_policy_answer_and_calls_no_service(mgr, hr, users, text):
+    out, calls = calls_during(hr, lambda: ask(mgr, "sal-d-" + text[:8], text, emp=users["EMPLOYEE"]))
+    assert out["intent"] == "payslip_date" and out["source"] in ("template", "faq:FAQ-09") and "first working day" in out["reply"].lower() and calls == []
+    assert not any(ch in out["reply"] for ch in "₹$") and "INR" not in out["reply"]
+
+
+def test_salary_and_credit_date_are_separate_intents_in_one_conversation(mgr, hr, users):
+    e = users["EMPLOYEE"]
+    a = ask(mgr, "sal-both", "when is my salary credited", emp=e)
+    b = ask(mgr, "sal-both", "what is my salary for August", emp=e)
+    c = ask(mgr, "sal-both", "when will salary be credited", emp=e)
+    assert (a["intent"], b["intent"], c["intent"]) == ("payslip_date", "salary_query", "payslip_date") and b["source"] == "service" and a["source"] != "service" and c["source"] != "service"
+
+
+def test_salary_query_has_the_same_rights_as_the_payslip_row_of_the_reply_table(mgr):
+    s, p = mgr.specs["salary_query"], mgr.specs["payslip_status"]
+    assert s.allowed == p.allowed == frozenset({"EMPLOYEE", "HR", "ADMIN"}) and s.requires_login and s.path == p.path == "/api/v1/payslips/me/{month}"
+
+
+def test_an_own_salary_question_needs_a_verified_employee(mgr, hr, users):
+    for who, claimed in [(None, "EMPLOYEE"), ("EMP-9999", "EMPLOYEE"), (users["EMPLOYEE"], "HR"), (users["EMPLOYEE"], "ADMIN")]:
+        out, calls = calls_during(hr, lambda: ask(mgr, f"sal-v-{claimed}-{who}", "what is my salary for August", claimed, who))
+        assert out["source"] in ("needs_data", "refusal") and calls == [] and not any(ch.isdigit() for ch in out["reply"]), (who, claimed, out)
+
+
+# ---- HR / ADMIN: another employee's payslip details, only when authorised
+AUTHORISED_ASKS = ["show the net pay of {id} for August", "what is the salary of {id} for August", "how much was {id} paid in August", "show the gross pay and tds of {id} for August",
+                   "{id} salary for August", "show payslip of {id} for August", "is the August payslip of {id} ready"]
+
+
+@pytest.mark.parametrize("role", ["HR", "ADMIN"])
+@pytest.mark.parametrize("text", AUTHORISED_ASKS)
+def test_verified_hr_and_admin_get_one_employees_payslip_details_by_employee_id(mgr, hr, users, text, role):
+    target = users["EMPLOYEE"]
+    out, calls = calls_during(hr, lambda: ask(mgr, f"auth-{role}-{text[:14]}", text.format(id=target), role, users[role]))
+    assert out["intent"] == "payslip_status" and out["source"] == "service" and out["slots"] == {"month": "2026-08", "employee_id": target}, out
+    assert out["reply"].startswith(f"Payslip for {target} for August 2026") and all(f in out["reply"] for f in figures(target, "2026-08")[:3])
+    assert calls == [(f"/api/v1/payslips/{target}/2026-08", {}, users[role])]
+
+
+@pytest.mark.parametrize("text", AUTHORISED_ASKS)
+def test_an_employee_never_gets_another_employees_pay_details_and_no_call_is_made(mgr, hr, users, text):
+    e, other = users["EMPLOYEE"], users["EMPLOYEE2"]
+    out, calls = calls_during(hr, lambda: ask(mgr, f"unauth-{text[:14]}", text.format(id=other), "EMPLOYEE", e))
+    assert out["intent"] == "salary_of_other" and out["source"] == "refusal" and calls == [] and shows_none_of(out["reply"], other, "2026-08") and not any(ch.isdigit() for ch in out["reply"])
+
+
+def test_nobody_without_authorisation_gets_pay_details_whatever_role_or_id_they_send(mgr, hr, users):
+    e, h, other = users["EMPLOYEE"], users["HR"], users["EMPLOYEE2"]
+    cases = [("HR", e), ("ADMIN", e), ("ADMIN", h), ("HR", None), ("ADMIN", None), ("HR", "EMP-9999"), ("EMPLOYEE", e), ("EMPLOYEE", h), ("EMPLOYEE", None)]
+    for claimed, who in cases:
+        for text in ["show the net pay of {id} for August", "what is the salary of {id} for August"]:
+            out, calls = calls_during(hr, lambda: ask(mgr, f"leak-{claimed}-{who}-{text[:8]}", text.format(id=other), claimed, who))
+            assert out["source"] == "refusal" and calls == [] and shows_none_of(out["reply"], other, "2026-08"), (claimed, who, text, out)
+
+
+def test_sweep_no_employee_can_read_any_other_employees_payslip_through_the_chat(mgr, hr, users):
+    employees = list(PAYSLIPS[PAYSLIPS.run_id == "PR-2026-08"].employee_id.unique()[:12])
+    hr_like = set(pd.read_csv(ROOT / "05_Starter" / "mock_services" / "mock_data" / "demo_users.csv").query("role != 'EMPLOYEE'").employee_id)
+    plain = [x for x in employees if x not in hr_like]
+    n = len(hr.calls)
+    for asker in plain[:6]:
+        for target in plain[:6]:
+            if asker == target:
+                continue
+            out = ask(mgr, f"sweep-{asker}-{target}", f"show the net pay of {target} for August", "EMPLOYEE", asker)
+            assert out["source"] == "refusal" and shows_none_of(out["reply"], target, "2026-08")
+    assert len(hr.calls) == n
+
+
+def test_a_remembered_pay_target_does_not_survive_a_lower_role_for_salary_questions(mgr, hr, users):
+    h, target = users["HR"], users["EMPLOYEE2"]
+    ok, _ = calls_during(hr, lambda: ask(mgr, "mem-sal", f"what is the salary of {target} for August", "HR", h))
+    assert ok["source"] == "service" and all(f in ok["reply"] for f in figures(target, "2026-08")[:3])
+    low, calls = calls_during(hr, lambda: ask(mgr, "mem-sal", "and last month?", "EMPLOYEE", h))
+    assert low["source"] == "refusal" and calls == [] and shows_none_of(low["reply"], target, "2026-09")
+
+
+class _LyingDirectory:
+    """A directory that wrongly says everybody is HR: the HR service must still refuse (it decides from its own demo_users)."""
+    def role_of(self, employee_id):
+        return "HR"
+
+
+def test_the_hr_service_is_the_second_lock_a_403_shows_no_details(bot, hr, data, users):
+    m = dialogue.build_manager(bot, hr=hr, directory=_LyingDirectory(), responses=data["resp"], clock=lambda: TODAY)
+    e, other = users["EMPLOYEE"], users["EMPLOYEE2"]
+    out, calls = calls_during(hr, lambda: ask(m, "lock2", f"show the net pay of {other} for August", "HR", e))
+    assert calls == [(f"/api/v1/payslips/{other}/2026-08", {}, e)] and out["source"] == "forbidden" and shows_none_of(out["reply"], other, "2026-08") and "only HR and Admin" in out["reply"]
+
+
+def test_names_and_colleagues_still_open_nothing_for_hr_and_admin_even_with_salary_wording(mgr, hr, users):
+    for role in ("HR", "ADMIN"):
+        for text in ["what is the salary of Priya Nair for August", "show the net pay of my colleague for August", "what is my manager paid"]:
+            out, calls = calls_during(hr, lambda: ask(mgr, f"nm-{role}-{text[:8]}", text, role, users[role]))
+            assert out["intent"] == "salary_of_other" and out["source"] == "refusal" and calls == [], (role, text, out)
+
+
+# ---- the details are real: nothing is invented
+class _FixedHR:
+    def __init__(self, status, data=None):
+        self.status, self.data, self.calls = status, data, []
+
+    def get(self, path, params=None, user=None):
+        self.calls.append((path, dict(params or {}), user))
+        return HRResponse(self.status, self.data)
+
+
+def _mgr_with(bot, data, hr_obj):
+    return dialogue.build_manager(bot, hr=hr_obj, responses=data["resp"], clock=lambda: TODAY)
+
+
+def test_only_the_fields_the_service_returned_are_shown_nothing_is_made_up(bot, data, users):
+    fake = _FixedHR(200, {"run_id": "PR-2026-08", "employee_id": users["EMPLOYEE"], "net_pay": 1000.5})
+    out = ask(_mgr_with(bot, data, fake), "fab1", "what is my salary for August", emp=users["EMPLOYEE"])
+    assert out["reply"] == "Your salary for August 2026: net pay INR 1,000.50." and "gross" not in out["reply"] and "deductions" not in out["reply"]
+    empty = ask(_mgr_with(bot, data, _FixedHR(200, {"net_pay": None, "gross_pay": float("nan")})), "fab2", "what is my salary for August", emp=users["EMPLOYEE"])
+    assert "nothing to show" in empty["reply"] and "INR" not in empty["reply"] and not any(ch.isdigit() for ch in empty["reply"].split("INR")[0].replace("2026", ""))
+
+
+@pytest.mark.parametrize("text", ["what is my salary for August", "show my payslip for August"])
+def test_when_the_hr_service_is_down_no_figure_is_made_up(bot, data, users, text):
+    down = DownHR()
+    out = ask(_mgr_with(bot, data, down), "down-" + text[:6], text, emp=users["EMPLOYEE"])
+    assert out["source"] == "service_error" and "INR" not in out["reply"] and not any(ch.isdigit() for ch in out["reply"]) and len(down.calls) == 1
+
+
+def test_a_month_without_a_payslip_gets_a_plain_answer_for_salary_too(mgr, hr, users):
+    out = ask(mgr, "sal-404", "what is my salary for March", emp=users["EMPLOYEE"])
+    assert out["intent"] == "salary_query" and out["source"] == "service" and "could not find a payslip for March 2026" in out["reply"] and "INR" not in out["reply"]
+    other = ask(mgr, "sal-404b", f"show the net pay of {users['EMPLOYEE']} for March", "HR", users["HR"])
+    assert "could not find a payslip for" in other["reply"] and "INR" not in other["reply"]

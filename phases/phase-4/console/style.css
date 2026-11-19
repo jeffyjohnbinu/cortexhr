@@ -1,0 +1,98 @@
+/* CortexHR Insights Console: visual styling only. Loaded by app.py (inject_style). No data, no logic, no external fonts or requests. */
+:root {
+  --cx-primary: #4F46E5; --cx-primary-dark: #4338CA; --cx-primary-soft: #EEF2FF; --cx-primary-line: #C7D2FE;
+  --cx-ink: #111827; --cx-body: #374151; --cx-muted: #6B7280;
+  --cx-line: #E5E7EB; --cx-bg: #F5F7FB; --cx-card: #FFFFFF; --cx-sunken: #F9FAFB;
+  --cx-radius: 12px; --cx-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .07);
+}
+
+/* ---------- page ---------- */
+html, body, .stApp, button, input, textarea, select {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.stApp { background: var(--cx-bg); color: var(--cx-body); }
+[data-testid="stHeader"] { background: transparent; }
+footer, #MainMenu { visibility: hidden; }
+.block-container { max-width: 1080px; padding: 2.75rem 2rem 4rem; }
+[data-testid="stElementContainer"]:has(> [data-testid="stMarkdown"] style),
+.element-container:has(> .stMarkdown style) { display: none; }          /* the element that carries this stylesheet takes no space */
+
+/* ---------- type ---------- */
+h1 { color: var(--cx-ink); font-size: 2.05rem; font-weight: 750; letter-spacing: -0.025em; line-height: 1.2; padding: 0 0 .35rem; }
+h2, h3 { color: var(--cx-ink); font-weight: 650; letter-spacing: -0.015em; }
+h3 { font-size: 1.3rem; }
+p, li, label { line-height: 1.6; }
+[data-testid="stCaptionContainer"], .stCaption { color: var(--cx-muted); }
+[data-testid="stHeaderActionElements"] { display: none; }               /* the little anchor icons next to headings */
+hr { border-color: var(--cx-line); }
+
+/* ---------- tabs: the five modules ---------- */
+[data-baseweb="tab-list"] { gap: .25rem; border-bottom: 1px solid var(--cx-line); }
+[data-baseweb="tab-border"] { background: transparent; }
+button[data-baseweb="tab"] { padding: .75rem 1.15rem; border-radius: 10px 10px 0 0; color: var(--cx-muted); font-weight: 600; transition: color .15s, background .15s; }
+button[data-baseweb="tab"]:hover { background: rgba(79, 70, 229, .06); color: var(--cx-primary); }
+button[data-baseweb="tab"][aria-selected="true"] { color: var(--cx-primary); }
+[data-baseweb="tab-highlight"] { background: var(--cx-primary); height: 3px; border-radius: 3px 3px 0 0; }
+[data-baseweb="tab-panel"] {
+  background: var(--cx-card); border: 1px solid var(--cx-line); border-radius: 14px; box-shadow: var(--cx-shadow);
+  margin-top: 1rem; padding: 1.75rem 1.9rem 2rem;
+}
+
+/* ---------- buttons ---------- */
+div.stButton > button, div[data-testid="stFormSubmitButton"] > button, [data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-secondaryFormSubmit"] {
+  border-radius: 9px; border: 1px solid var(--cx-line); background: var(--cx-card); color: var(--cx-ink);
+  font-weight: 600; padding: .5rem 1rem; box-shadow: 0 1px 1px rgba(16, 24, 40, .04); transition: all .15s;
+}
+div.stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover, [data-testid="stBaseButton-secondary"]:hover {
+  border-color: var(--cx-primary-line); background: var(--cx-primary-soft); color: var(--cx-primary-dark);
+}
+button[kind="primary"], button[kind="primaryFormSubmit"], [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"] {
+  background: var(--cx-primary); border: 1px solid var(--cx-primary); color: #fff; box-shadow: 0 1px 2px rgba(79, 70, 229, .35);
+}
+button[kind="primary"]:hover, button[kind="primaryFormSubmit"]:hover, [data-testid="stBaseButton-primary"]:hover, [data-testid="stBaseButton-primaryFormSubmit"]:hover {
+  background: var(--cx-primary-dark); border-color: var(--cx-primary-dark); color: #fff;
+}
+[data-testid="stHorizontalBlock"] div.stButton > button { width: 100%; }  /* example / suggestion buttons sit in an even row */
+
+/* ---------- inputs ---------- */
+[data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div {
+  background: var(--cx-card); border-color: var(--cx-line); border-radius: 9px;
+}
+[data-baseweb="input"]:focus-within, [data-baseweb="textarea"]:focus-within, [data-baseweb="select"] > div:focus-within {
+  border-color: var(--cx-primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, .15);
+}
+[data-testid="stWidgetLabel"] p { color: var(--cx-ink); font-weight: 600; font-size: .92rem; }
+[data-testid="stFileUploaderDropzone"] { border: 1.5px dashed var(--cx-primary-line); background: #F5F7FF; border-radius: var(--cx-radius); }
+
+/* ---------- cards: forms, metrics, expanders, tables ---------- */
+[data-testid="stForm"] { background: var(--cx-sunken); border: 1px solid var(--cx-line); border-radius: var(--cx-radius); padding: 1.35rem 1.4rem; }
+[data-testid="stMetric"] { background: var(--cx-sunken); border: 1px solid var(--cx-line); border-radius: var(--cx-radius); padding: 1rem 1.15rem; }
+[data-testid="stMetricLabel"] { color: var(--cx-muted); font-weight: 600; }
+[data-testid="stMetricValue"] { color: var(--cx-ink); font-weight: 750; letter-spacing: -0.02em; }
+[data-testid="stExpander"] { background: var(--cx-card); border: 1px solid var(--cx-line); border-radius: var(--cx-radius); overflow: hidden; }
+[data-testid="stExpander"] summary { font-weight: 600; color: var(--cx-ink); }
+[data-testid="stExpander"] summary:hover { background: var(--cx-sunken); }
+[data-testid="stForm"] [data-testid="stExpander"] { background: var(--cx-card); }
+[data-testid="stDataFrame"] { border: 1px solid var(--cx-line); border-radius: 10px; overflow: hidden; }
+[data-testid="stAlert"] { border-radius: 10px; border: 1px solid rgba(17, 24, 39, .06); }
+[data-testid="stVegaLiteChart"], [data-testid="stArrowVegaLiteChart"] { padding-top: .5rem; }
+
+/* ---------- assistant chat ---------- */
+[data-testid="stChatMessage"] { background: var(--cx-card); border: 1px solid var(--cx-line); border-radius: 14px; padding: 1rem 1.15rem; margin-bottom: .75rem; box-shadow: var(--cx-shadow); }
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) { background: var(--cx-primary-soft); border-color: #E0E7FF; box-shadow: none; }
+[data-testid="stChatInput"] { border-radius: 14px; border-color: var(--cx-line); box-shadow: var(--cx-shadow); }
+[data-testid="stChatInput"]:focus-within { border-color: var(--cx-primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, .15); }
+
+/* ---------- sidebar: service status ---------- */
+[data-testid="stSidebar"] { background: var(--cx-card); border-right: 1px solid var(--cx-line); }
+[data-testid="stSidebar"] h2 { font-size: 1.1rem; font-weight: 700; }
+[data-testid="stSidebar"] h3 { font-size: .95rem; font-weight: 650; color: var(--cx-ink); margin-top: .5rem; }
+[data-testid="stSidebar"] [data-testid="stAlert"] { padding: .6rem .8rem; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 720px) {
+  .block-container { padding: 1.5rem 1rem 3rem; }
+  h1 { font-size: 1.6rem; }
+  [data-baseweb="tab-panel"] { padding: 1.15rem 1rem 1.4rem; }
+  button[data-baseweb="tab"] { padding: .6rem .8rem; }
+}

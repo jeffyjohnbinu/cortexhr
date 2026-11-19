@@ -29,7 +29,7 @@ from .schemas import (MAX_BATCH_ROWS, AnomalyResult, AttendanceBatchIn, Attendan
 async def lifespan(app: FastAPI):
     app.state.models = service.load_models()          # once, not on every request
     app.state.v1 = live.load_v1()                     # Task 17: the other four models, same rule
-    app.state.dialogue = service.make_dialogue(app.state.models)      # Task 10: session memory lives here, one per process
+    app.state.dialogue = service.make_dialogue(app.state.models, app.state.v1)      # Task 10: session memory lives here, one per process
     yield
 
 

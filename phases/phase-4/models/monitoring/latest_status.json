@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-17T21:40:43Z",
+  "status": "ALERT",
+  "status_reasons": [
+    "drift: months_since_last_raise ALERT (PSI 3.8346)",
+    "drift: tenure_months WATCH (PSI 0.2086)",
+    "drift: wfh_share_3m WATCH (PSI 0.1058)",
+    "drift: comp_ratio WATCH (PSI 0.1038)"
+  ],
+  "thresholds": {
+    "psi": {
+      "watch_from": 0.1,
+      "alert_above": 0.25
+    },
+    "twin_resume_max_gap": {
+      "watch_above": 1e-09,
+      "alert_above": 0.005
+    },
+    "pay_recommended_gap": {
+      "watch_from": 0.005,
+      "alert_from": 0.02
+    }
+  },
+  "models": {
+    "attrition": "attrition-v2",
+    "resume_ranker": "resume-rank-v1",
+    "pay_band": "payband-v1"
+  },
+  "drift": {
+    "reference": "attrition_dataset (2389 rows)",
+    "current": "attrition_scoring_2026 (430 rows)",
+    "reference_rows": 2389,
+    "current_rows": 430,
+    "snapshot_rows_in_reference": 389,
+    "missing_share_shifted": [
+      "last_performance_rating"
+    ],
+    "status": "ALERT",
+    "features": [
+      {
+        "feature": "months_since_last_raise",
+        "psi": 3.8346,
+        "status": "ALERT",
+        "missing_share_reference": 0.0,
+        "missing_share_current": 0.0,
+        "psi_vs_snapshot_rows": 0.0124
+      },
+      {
+        "feature": "last_engagement_score",
+        "psi": 0.0627,
+        "status": "OK",
+        "missing_share_reference": 0.221,
+        "missing_share_current": 0.17,
+        "psi_vs_snapshot_rows": 0.0926
+      },
+      {
+        "feature": "manager_changes_12m",
+        "psi": 0.0009,
+        "status": "OK",
+        "missing_share_reference": 0.0,
+        "missing_share_current": 0.0,
+        "psi_vs_snapshot_rows": 0.0365
+      },
+      {
+        "feature": "tenure_months",
+        "psi": 0.2086,
+        "status": "WATCH",
+        "missing_share_reference": 0.0,
+        "missing_share_current": 0.0,
+        "psi_vs_snapshot_rows": 0.1202
+      },
+      {
+        "feature": "commute_distance_km",
+        "psi": 0.0169,
+        "status": "OK",
+        "missing_share_reference": 0.023,
+        "missing_share_current": 0.0,
+        "psi_vs_snapshot_rows": 0.0139
+      },
+      {
+        "feature": "wfh_share_3m",
+        "psi": 0.1058,
+        "status": "WATCH",
+        "missing_share_reference": 0.0,
+        "missing_share_current": 0.0,
+        "psi_vs_snapshot_rows": 0.3888
+      },
+      {
+        "feature": "comp_ratio",
+        "psi": 0.1038,
+        "status": "WATCH",
+        "missing_share_reference": 0.0,
+        "missing_share_current": 0.0,
+        "psi_vs_snapshot_rows": 0.0521
+      },
+      {
+        "feature": "last_performance_rating",
+        "psi": 0.0084,
+        "status": "OK",
+        "missing_share_reference": 0.076,
+        "missing_share_current": 0.226,
+        "psi_vs_snapshot_rows": 0.0039
+      }
+    ]
+  },
+  "fairness": {
+    "twin_resumes": {
+      "pairs": 25,
+      "comparisons": 250,
+      "mean_abs_gap": 0.0,
+      "max_abs_gap": 0.0,
+      "twin_scored_higher": 0,
+      "twin_scored_lower": 0,
+      "scores_equal": 250,
+      "status": "OK"
+    },
+    "pay": {
+      "gender": {
+        "groups": {
+          "Female": {
+            "n": 1222,
+            "recommended_mid_vs_band_mid": 0.9891
+          },
+          "Male": {
+            "n": 1652,
+            "recommended_mid_vs_band_mid": 0.9889
+          },
+          "Other": {
+            "n": 60,
+            "recommended_mid_vs_band_mid": 0.9883
+          }
+        },
+        "groups_left_out_for_size": [
+          "Other"
+        ],
+        "recommended_gap": 0.000242,
+        "status": "OK",
+        "info_past_offer_gap": 0.0138,
+        "info_share_below_low_gap": 0.0439
+      },
+      "career_break": {
+        "groups": {
+          "1 to 9 months": {
+            "n": 186,
+            "recommended_mid_vs_band_mid": 0.9893
+          },
+          "12 months or more": {
+            "n": 199,
+            "recommended_mid_vs_band_mid": 0.9889
+          },
+          "none": {
+            "n": 2549,
+            "recommended_mid_vs_band_mid": 0.9889
+          }
+        },
+        "groups_left_out_for_size": [],
+        "recommended_gap": 0.000441,
+        "status": "OK",
+        "info_past_offer_gap": 0.0377,
+        "info_share_below_low_gap": 0.093
+      },
+      "status": "OK"
+    },
+    "status": "OK"
+  },
+  "inputs_sha256": {
+    "03_Data/csv/attrition_dataset.csv": "a5e4d2e2e9b8e1c84fa02166f57e79e3003e2e9da5a59c26702cebc2f4bfce88",
+    "03_Data/csv/attrition_scoring_2026.csv": "34e7f23e5d7705db02f4f0936a5538a933ea924364ac626f6cccd2a70a30d876",
+    "03_Data/csv/resumes.csv": "6f3939dbf6bacbdc7e10d282761f1668bb611fabf22ad95ced9617779a1d1e2a",
+    "03_Data/csv/resume_bias_pairs.csv": "633d03f92cf860d94f00ea5179827d2dd0e3b9ffedf8d28488501a351c344757",
+    "03_Data/csv/salary_training.csv": "a2a196611a216ac9ddfdd78c29e3a63a0032bc15ad570bf1d3b7ac9dda8ab857",
+    "04_Validation_Vault/resume_protected_attrs.csv": "a052711b0910bee07baa40abe3ca3676bc069b6a06d59b637a877c8dcbdd83a2",
+    "04_Validation_Vault/protected_attributes.csv": "030f4a652e7746d383ec8085b2fa1d22adb08b86bee73b9fe8477bb924bdfbe3"
+  },
+  "notes": [
+    "Drift compares the training data with the people to score now. The training data mixes 2,000 historical rows with 389 snapshot rows; see psi_vs_snapshot_rows for drift against the snapshot rows alone (information, not in the verdict).",
+    "333 of the 430 people to score also appear in the training data (as stayed rows), which makes PSI look smaller than it would for fully new people.",
+    "The share of missing values moved by 10 points or more for: last_performance_rating (PSI leaves missing values out; look at how they are filled).",
+    "The twin and pay checks run on fixed files and the saved models: they catch a changed model, code or data, not a change in the real world.",
+    "Thresholds for the twin and pay checks are this project's own choice (see monitor.py); the PSI thresholds are from the task."
+  ],
+  "notice": "AI monitoring report for human review. A status of OK does not prove a model is fair or correct; ALERT is a reason to look, not proof of harm."
+}

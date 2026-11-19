@@ -69,7 +69,7 @@ STATIC_INTENTS = ["greet", "goodbye", "thanks", "help", "chitchat", "out_of_scop
 DATA_REPLY = ("I understood that you are asking about {topic}, but I cannot look up that information in this version of the assistant. "
               f"Please use the matching screen in the HR portal or contact HR at {HR_CONTACT}.")
 TOPIC = {
-    "leave_balance": "your leave balance", "leave_request_status": "the status of your leave request", "payslip_status": "your payslip",
+    "leave_balance": "your leave balance", "leave_request_status": "the status of your leave request", "payslip_status": "your payslip", "salary_query": "your salary",
     "my_manager": "who your manager is", "my_department": "your department", "team_members": "your team", "attendance_summary": "your attendance",
     "unusual_attendance": "unusual attendance", "salary_band_query": "a salary band", "attrition_risk_query": "attrition risk",
     "headcount_forecast": "the headcount forecast", "payroll_flags": "payroll flags", "resume_score_request": "resume scoring",
@@ -171,6 +171,32 @@ def strip_carriers(text: str, carriers, min_core_words: int = 2) -> str:
             if words[-len(p):] == p and len(words) - len(p) >= min_core_words:
                 words = words[:-len(p)]; changed = True
     return " ".join(words)
+
+
+# ------------------------------------------------------------------ own-pay rules (Task 19)
+# The classifier has no "what is my salary" intent: it was trained on salary-CREDIT-DATE questions ("when is salary credited" -> payslip_date) and
+# on payslip questions, so "What's my salary?" used to land on payslip_date and get the credit-date FAQ. A small rule layer separates the two:
+#   payslip_date  = WHEN is the salary credited (a policy answer, no login, no data)
+#   salary_query  = HOW MUCH is MY pay (personal data: dialogue.py shows the asker's own payslip details, after the permission checks)
+# Rules fire only for a message about the ASKER's own pay: an own-pay word, a first-person word, nobody else in it (slots.asks_about_other_persons_pay),
+# and none of the topics the classifier already owns (payslip wording, tax, bands, advances ...). Everything else is left to the classifier.
+PAY_WORD = re.compile(r"\b(salary|salaries|pay|paid|ctc|earn\w*|take home|net pay|gross pay|net salary|gross salary|wages?|compensation)\b")
+OWN_WORD = re.compile(r"\b(my|mine|me|i|i'm|ive|i've)\b")
+DATE_WORD = re.compile(r"\b(when|date|dates|credit|credits|credited|crediting|payday|which day|what day|what time|how soon|how early)\b")
+LEAVE_TO_CLASSIFIER = re.compile(r"\b(pay ?slips?|slips?|tax|tds|form ?16|declaration|advance|certificate|increment|hike|raise|revision|appraisal|band|bands|range|bracket|"
+                                 r"scale|grade|deductions?|insurance|reimburs\w*|pf|provident|loan|processed|ready|status|download|leave|leaves|bonus|policy|structure|we|our|us|fair)\b")
+
+
+def own_pay_rule(message: str, vocab=None) -> str | None:
+    """'payslip_date' | 'salary_query' | None. See the comment above. Typo-repaired when a vocabulary is given ('slaary')."""
+    import slots as _slots                                            # slots.py has no import of this module; imported here to keep nlu importable alone
+    text = fix_typos(message, vocab) if vocab is not None else clean_text(message)
+    text = re.sub(r"(?<![a-z0-9])'+|'+(?![a-z0-9])", " ", text)
+    if not PAY_WORD.search(text) or not OWN_WORD.search(text) or LEAVE_TO_CLASSIFIER.search(text):
+        return None
+    if _slots.asks_about_other_persons_pay(message) or _slots.asks_about_other_persons_pay(text):
+        return None
+    return "payslip_date" if DATE_WORD.search(text) else "salary_query"
 
 
 # ------------------------------------------------------------------ model
@@ -307,6 +333,10 @@ class IntentBot:
         order = np.argsort(p)[::-1]
         top = [(classes[i], round(float(p[i]), 3)) for i in order[:3]]
         intent, conf = classes[order[0]], float(p[order[0]])
+        ruled = own_pay_rule(message, getattr(self, "vocab_", None))
+        if ruled and not (ruled == intent and conf >= self.threshold):      # an own-pay message: the rule decides between 'when' (payslip_date) and 'how much' (salary_query)
+            intent, conf = ruled, max(conf if ruled == intent else 0.0, 0.90)
+            top = [(intent, round(conf, 3))] + [t for t in top if t[0] != intent][:2]
         if conf < self.threshold:
             return Reply(intent, round(conf, 3), FALLBACK_REPLY, "fallback", True, top)
         if intent in FAQ_MAP:

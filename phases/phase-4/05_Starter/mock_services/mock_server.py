@@ -30,6 +30,15 @@ def payslip(month: str, x_demo_user: str | None = Header(None)):
     e, _ = me(x_demo_user); r = pay[(pay.employee_id == e) & (pay.run_id == f"PR-{month}")]
     if r.empty: raise HTTPException(404, "No payslip for that month (use YYYY-MM within the last 6 months)")
     return r.iloc[0].to_dict()
+@app.get("/api/v1/payslips/{employee_id}/{month}")
+def payslip_of(employee_id: str, month: str, x_demo_user: str | None = Header(None)):
+    """Another employee's payslip: only for HR and ADMIN, decided here from demo_users.csv (the header X-Demo-User), never from anything the caller claims.
+    An employee asking for anyone but themselves gets 403. 'me' is served by the route above."""
+    e, role = me(x_demo_user)
+    if employee_id != e and role not in ("HR", "ADMIN"): raise HTTPException(403, "Only HR and ADMIN may read another employee's payslip")
+    r = pay[(pay.employee_id == employee_id) & (pay.run_id == f"PR-{month}")]
+    if r.empty: raise HTTPException(404, "No payslip for that employee and month (use YYYY-MM within the last 6 months)")
+    return r.iloc[0].to_dict()
 @app.get("/api/v1/attendance/summary")
 def attendance(month: str, employee: str = "me", x_demo_user: str | None = Header(None)):
     e, _ = me(x_demo_user); r = att[(att.employee_id == e) & att.period_end_date.str.startswith(month)]
