@@ -25,7 +25,7 @@ EMPLOYEE_ID = re.compile(r"^[A-Za-z0-9_\-]{1,30}$")        # the same rule as th
 TIMEOUT = httpx.Timeout(connect=15.0, read=75.0, write=15.0, pool=15.0)      # a sleeping free host needs up to a minute to wake up
 
 WAKE_MAX_ENV, WAKE_INTERVAL_ENV = "CONSOLE_WAKE_MAX_SECONDS", "CONSOLE_WAKE_INTERVAL"
-WAKE_MAX_SECONDS, WAKE_INTERVAL, WAKE_ATTEMPT_TIMEOUT = 180.0, 5.0, 10.0      # a cold free host needs about a minute; each try is short so the page can say it is still waiting
+WAKE_MAX_SECONDS, WAKE_INTERVAL, WAKE_ATTEMPT_TIMEOUT = 180.0, 5.0, 60.0      # a cold free host needs about a minute; each try is short so the page can say it is still waiting
 WAKING = "The service is waking up (free hosting sleeps when unused). This can take about a minute. Please wait: the console opens by itself."
 NOT_AWAKE = "The service did not wake up in time. Press Try again in a moment; if it keeps happening, tell the administrator."
 
