@@ -6,17 +6,26 @@ The platform combines workforce analytics, machine learning, explainable AI, ano
 
 ## Live Application
 
-| Component | Link |
-|---|---|
-| **CortexHR HR Console** | https://cortexhr-console-u3i7.onrender.com/ |
-| **FastAPI Backend** | https://cortexhr.onrender.com |
-| **API Health Check** | https://cortexhr.onrender.com/v1/health |
-| **Interactive API Documentation** | https://cortexhr.onrender.com/docs |
-| **GitHub Repository** | https://github.com/jeffyjohnbinu/cortexhr |
+| Component                         | Link                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------ |
+| **CortexHR HR Console**           | [https://cortexhr-console-u3i7.onrender.com/](https://cortexhr-console-u3i7.onrender.com/) |
+| **FastAPI Backend**               | [https://cortexhr.onrender.com](https://cortexhr.onrender.com)                             |
+| **API Health Check**              | [https://cortexhr.onrender.com/v1/health](https://cortexhr.onrender.com/v1/health)         |
+| **Interactive API Documentation** | [https://cortexhr.onrender.com/docs](https://cortexhr.onrender.com/docs)                   |
+| **GitHub Repository**             | [https://github.com/jeffyjohnbinu/cortexhr](https://github.com/jeffyjohnbinu/cortexhr)     |
 
 The application uses a Streamlit frontend connected to a FastAPI backend. The backend is deployed separately from the frontend.
 
 **Deployment note:** The backend uses Render's free instance, which may sleep during periods of inactivity. The first request after inactivity can take additional time while the service starts. The frontend includes backend availability checks and loading feedback to handle this cold-start behavior.
+
+### Team Verification Access
+
+The following credentials are provided for mentor evaluation and project verification.
+
+- **Console URL:** [https://cortexhr-console-u3i7.onrender.com/](https://cortexhr-console-u3i7.onrender.com/)
+- **Console Password:** `@jeffy123`
+
+Please use these credentials to access and review the deployed CortexHR HR Console.
 
 ## Project Development
 
@@ -133,19 +142,19 @@ flowchart TB
 
 ## Technology Stack
 
-| Area | Technologies |
-|---|---|
-| Programming | Python, SQL |
-| Data Processing | Pandas, NumPy |
-| Machine Learning | Scikit-learn, LightGBM |
-| Explainable AI | SHAP |
+| Area                | Technologies            |
+| ------------------- | ----------------------- |
+| Programming         | Python, SQL             |
+| Data Processing     | Pandas, NumPy           |
+| Machine Learning    | Scikit-learn, LightGBM  |
+| Explainable AI      | SHAP                    |
 | Deep Learning / NLP | TensorFlow, TF-IDF, NLP |
-| Backend | FastAPI, Pydantic |
-| Frontend | Streamlit |
-| Data Visualization | Matplotlib |
-| Testing | Pytest |
-| Deployment | Render, Docker |
-| Version Control | Git, GitHub |
+| Backend             | FastAPI, Pydantic       |
+| Frontend            | Streamlit               |
+| Data Visualization  | Matplotlib              |
+| Testing             | Pytest                  |
+| Deployment          | Render, Docker          |
+| Version Control     | Git, GitHub             |
 
 ## Repository Structure
 
@@ -217,6 +226,6 @@ The four development phases are maintained in the repository to preserve the pro
 
 ---
 
-**Repository:** https://github.com/jeffyjohnbinu/cortexhr  
-**Application:** https://cortexhr-console-u3i7.onrender.com/  
-**Backend API:** https://cortexhr.onrender.com
+**Repository:** [https://github.com/jeffyjohnbinu/cortexhr](https://github.com/jeffyjohnbinu/cortexhr)
+**Application:** [https://cortexhr-console-u3i7.onrender.com/](https://cortexhr-console-u3i7.onrender.com/)
+**Backend API:** [https://cortexhr.onrender.com](https://cortexhr.onrender.com)
