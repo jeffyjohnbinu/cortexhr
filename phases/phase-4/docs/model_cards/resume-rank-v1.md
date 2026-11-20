@@ -19,4 +19,4 @@ The practice data are generated, so expect a lower number on real resumes.
 
 **Limits & risks** Skill dictionary has 79 skills and comes from 10 jobs only; new job types need new dictionaries. Synonyms outside the alias list are missed. Weakest job: Spearman 0.47. Drift signs: new job families, many resumes with no skills section, any twin gap above 0.
 
-**Version & owner** `resume-rank-v1` (Task 11, listed in `models/release_manifest.json`), card dated 2026-11-20. Owner: <your name>
+**Version & owner** `resume-rank-v1` (Task 11, listed in `models/release_manifest.json`), card dated 2026-11-20. Owner: Jeffy John Binu

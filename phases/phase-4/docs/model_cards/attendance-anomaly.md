@@ -19,4 +19,4 @@ Recall by type: absence streak 1.00, sudden drop 1.00, zero attendance 1.00, lat
 
 **Limits & risks** Misses almost all impossible-hours and late-spike rows. Flags found only by the model are right far less often (31 of 141); treat them as a second pass after rule-proven flags. About 60% of flags are false alarms: a person must check. Drift signs: share flagged far from 3%, a new working calendar, new leave types. Refit with `python export_models.py`.
 
-**Version & owner** `iforest-rules-attendance-1.0`, exported 2026-11-01, card dated 2026-11-20. Owner: <your name>
+**Version & owner** `iforest-rules-attendance-1.0`, exported 2026-11-01, card dated 2026-11-20. Owner: Jeffy John Binu

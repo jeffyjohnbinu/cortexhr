@@ -21,4 +21,4 @@ Recall by type: double payment, negative net, role mismatch, stale salary, wrong
 
 **Limits & risks** A single payslip sent alone cannot be found to be a duplicate (needs the other payslip: use the batch endpoint). Misses a missing PF deduction. Money at risk is an estimate. Synthetic data with injected errors. Drift signs: share flagged far from 2.5%, new pay components, changed overtime policy.
 
-**Version & owner** `iforest-rules-payroll-1.0`, exported 2026-11-01, card dated 2026-11-20. Owner: <your name>
+**Version & owner** `iforest-rules-payroll-1.0`, exported 2026-11-01, card dated 2026-11-20. Owner: Jeffy John Binu

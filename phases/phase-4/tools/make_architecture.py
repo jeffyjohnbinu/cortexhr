@@ -31,7 +31,7 @@ box(ax, 0.2, 2.9, 3.0, 1.9, "VALIDATION VAULT", ["hidden labels, gender, age,", 
 box(ax, 0.2, 0.5, 3.0, 2.0, "CODE + TESTS", ["features.py (Task 2 pipeline)", "one module per model", "881 tests, notebook 16", "GitHub repository, tag v1.0.0"], fc="#f1f1f1", ec="#666", tc="#222")
 
 # column 2: models
-box(ax, 4.2, 4.5, 3.6, 3.4, "6 MODEL FAMILIES (models/)", ["attendance + payroll detectors (IsolationForest + rules)", "chatbot intent classifier (TF-IDF + logistic regression)", "resume ranker resume-rank-v1 (skills + similarity)", "attrition-v2 (LightGBM, calibrated) + SHAP reasons", "payband-v1 (linear, range low/mid/high)", "headcount-flow-v1 (forecast, 80% range)"], fc="#e8f5ea", ec="#2d6a3a", tc="#143d1e")
+box(ax, 4.2, 4.5, 3.6, 3.4, "6 MODEL CATEGORIES, 7 VERSIONS (models/)", ["2 detectors: attendance + payroll (IsolationForest + rules)", "chatbot intent classifier (TF-IDF + logistic regression)", "resume ranker resume-rank-v1 (skills + similarity)", "attrition-v2 (LightGBM, calibrated) + SHAP reasons", "payband-v1 (linear, range low/mid/high)", "headcount-flow-v1 (forecast, 80% range)"], fc="#e8f5ea", ec="#2d6a3a", tc="#143d1e")
 box(ax, 4.2, 2.2, 3.6, 1.9, "RELEASE MANIFEST", ["sha256 of every model file + data file", "library versions pinned", "service refuses a changed file"], fc="#f1f1f1", ec="#666", tc="#222")
 box(ax, 4.2, 0.5, 3.6, 1.4, "MONITOR (monitor.py)", ["PSI drift, twin resumes, pay gap", "GitHub Actions every Monday", "writes latest_status.json"], fc="#fff6d9", ec="#8a6d00", tc="#4d3c00")
 

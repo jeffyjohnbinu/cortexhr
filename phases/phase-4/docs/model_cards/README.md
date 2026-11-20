@@ -14,4 +14,4 @@ These cards supersede `models/MODEL_CARD.md`, `models/attrition-v2/MODEL_CARD.md
 | `payband-v1.md` | `payband-v1` | typical error 5.3%, group gaps 0.02 points | does not repair past pay bias |
 | `headcount-flow-v1.md` | `headcount-flow-v1` | company MAE 6.5 people | not best on the company total in the hold-out |
 
-Owner field: replace `<your name>` in every card before you submit (`grep -l "<your name>" docs/model_cards/*.md` lists the ones left).
+Owner field: all seven cards name Jeffy John Binu (`tests/test_final_audit.py` fails if a placeholder returns).

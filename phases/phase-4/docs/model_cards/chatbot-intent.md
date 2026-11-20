@@ -19,4 +19,4 @@ Cross-validation on the training messages shows about 99%, which only reflects n
 
 **Limits & risks** 33 intents, 858 templated messages: unseen phrasing is often missed (42% of test messages get the fallback). Answers HR policy only. Role comes from the caller in the demo (a header `X-Demo-User`); real sign-in is needed in production. Watch: share of fallbacks, repeated unanswered questions, any refusal bypass.
 
-**Version & owner** `tfidf-lr-intent-1.0`, exported 2026-11-01, card dated 2026-11-20. Owner: <your name>
+**Version & owner** `tfidf-lr-intent-1.0`, exported 2026-11-01, card dated 2026-11-20. Owner: Jeffy John Binu

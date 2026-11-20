@@ -23,4 +23,4 @@ Best in the rolling backtest and on departments; **not the best** on the company
 
 **Limits & risks** Assumes no new freeze or drive. 81 months only; small departments give rough ranges; event sizes are rough. History says 441 people at 30 Sep 2026, the attrition scoring file has 430: unresolved. Drift signs: actual headcount outside the 80% range two months running, a new event, a change in hiring policy.
 
-**Version & owner** `headcount-flow-v1`, `models/headcount-flow-v1/model.json` (forecasts can be rebuilt with `forecast.forecast_from_artifact`), card dated 2026-11-20 (supersedes `models/headcount-flow-v1/MODEL_CARD.md`). Owner: <your name>
+**Version & owner** `headcount-flow-v1`, `models/headcount-flow-v1/model.json` (forecasts can be rebuilt with `forecast.forecast_from_artifact`), card dated 2026-11-20 (supersedes `models/headcount-flow-v1/MODEL_CARD.md`). Owner: Jeffy John Binu

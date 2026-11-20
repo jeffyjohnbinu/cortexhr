@@ -2,9 +2,11 @@
 
     python final_audit.py            # writes reports/task20_final_evaluation.json and reports/task20_final_evaluation.csv
 
-Nothing is retrained and nothing is tuned here. The saved models (models/) are loaded exactly as the live service loads them, scored against the
-hidden labels or checked for fairness, and the numbers are written down. Cross-validation for attrition uses the fixed settings stored in
-models/attrition-v2/metadata.json (the nested tuning of Task 13 is not repeated; its stored result is quoted instead).
+The released production models (models/) are NOT retrained, replaced or tuned by this audit: they are loaded exactly as the live service loads
+them, scored against the hidden labels or checked for fairness, and the numbers are written down. The one place where models are fitted is the
+attrition cross-validation: to measure out-of-sample performance it fits separate, temporary models on each training fold (logistic regression
+and LightGBM with the fixed settings stored in models/attrition-v2/metadata.json) and a temporary calibrator on out-of-fold scores. These
+measurement models are discarded; nothing is written to models/. The nested tuning of Task 13 is not repeated; its stored result is quoted.
 Model cards (docs/model_cards/) quote these numbers. tests/test_final_audit.py checks that the cards and this file agree.
 """
 from __future__ import annotations
@@ -136,13 +138,40 @@ def attrition() -> dict:
     return out
 
 
-def _same_as_report(risk: pd.DataFrame, bands: pd.Series) -> dict:
-    """The saved 430-row risk report of Task 14 (served by the API) against a fresh scoring: same people, same bands."""
-    path = ROOT / "reports" / "task14_attrition_risk.csv"
+REPORT_PATH = ROOT / "reports" / "task14_attrition_risk.csv"
+REPORT_COLUMNS = ("employee_id", "risk_score_12m", "risk_band")
+SCORE_TOLERANCE = 0.0005 + 1e-9        # the saved report rounds the score to 3 decimals
+
+
+def compare_to_saved_report(saved: pd.DataFrame, risk: pd.DataFrame, bands: pd.Series) -> dict:
+    """Compare the saved Task 14 report with a fresh scoring, field by field: employee ids, row count, scores (to the report's 3 decimals) and bands.
+
+    `checked` is True only when this comparison really ran on all three fields. A file that merely exists, or has the right number of rows, never gives True.
+    `all_match` is True only when ids, row count, scores and bands all agree."""
+    missing_cols = [c for c in REPORT_COLUMNS if c not in saved.columns]
+    if missing_cols:
+        return {"checked": False, "reason": f"saved report lacks the columns {missing_cols}; nothing was compared"}
+    fresh = pd.DataFrame({"employee_id": risk["employee_id"].to_numpy(), "score": risk["probability"].to_numpy(), "band": np.asarray(bands)})
+    dup_saved, dup_fresh = int(saved["employee_id"].duplicated().sum()), int(fresh["employee_id"].duplicated().sum())
+    ids_saved, ids_fresh = set(saved["employee_id"]), set(fresh["employee_id"])
+    both = saved.merge(fresh, on="employee_id", how="inner")
+    diff = (both["risk_score_12m"] - both["score"]).abs()
+    out = {"checked": True, "rows_saved": int(len(saved)), "rows_fresh": int(len(fresh)), "row_count_matches": len(saved) == len(fresh),
+           "duplicate_ids_saved": dup_saved, "duplicate_ids_fresh": dup_fresh,
+           "ids_only_in_saved": len(ids_saved - ids_fresh), "ids_only_in_fresh": len(ids_fresh - ids_saved), "ids_compared": int(len(both)),
+           "max_abs_score_difference": None if both.empty else _r(diff.max(), 6), "scores_outside_tolerance": int((diff > SCORE_TOLERANCE).sum()),
+           "band_mismatches": int((both["risk_band"] != both["band"]).sum())}
+    out["all_match"] = bool(out["row_count_matches"] and dup_saved == 0 and dup_fresh == 0 and out["ids_only_in_saved"] == 0 and out["ids_only_in_fresh"] == 0
+                            and out["ids_compared"] > 0 and out["scores_outside_tolerance"] == 0 and out["band_mismatches"] == 0)
+    return out
+
+
+def _same_as_report(risk: pd.DataFrame, bands: pd.Series, path: Path | None = None) -> dict:
+    """The saved 430-row risk report of Task 14 against a fresh scoring (ids, row count, scores, bands). `checked: false` when the report is not here."""
+    path = REPORT_PATH if path is None else Path(path)
     if not path.exists():
         return {"checked": False, "reason": "reports/task14_attrition_risk.csv was archived with the Phase 3 evidence"}
-    rep = pd.read_csv(path)
-    return {"checked": True, "rows": int(len(rep))}
+    return compare_to_saved_report(pd.read_csv(path), risk, bands)
 
 
 # ------------------------------------------------------------------------------------------------ pay bands (Task 15)
