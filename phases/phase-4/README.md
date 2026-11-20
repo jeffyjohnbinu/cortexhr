@@ -6,13 +6,13 @@ The platform combines workforce analytics, machine learning, explainable AI, ano
 
 ## Live Application
 
-| Component                                 | Link                                                             |
+| Component | Link |
 | ----------------------------------------- | ---------------------------------------------------------------- |
-| **CortexHR HR Console**                   | [Open HR Console](https://cortexhr-console-u3i7.onrender.com/)   |
-| **FastAPI Backend**                       | [Backend Service](https://cortexhr.onrender.com)                 |
-| **API Health Check / Backend Activation** | [Activate Backend](https://cortexhr.onrender.com/v1/health)      |
-| **Interactive API Documentation**         | [Swagger UI](https://cortexhr.onrender.com/docs)                 |
-| **GitHub Repository**                     | [CortexHR Repository](https://github.com/jeffyjohnbinu/cortexhr) |
+| **CortexHR HR Console** | [Open HR Console](https://cortexhr-console-u3i7.onrender.com/) |
+| **FastAPI Backend** | [Backend Service](https://cortexhr.onrender.com) |
+| **API Health Check / Backend Activation** | [Activate Backend](https://cortexhr.onrender.com/v1/health) |
+| **Interactive API Documentation** | [Swagger UI](https://cortexhr.onrender.com/docs) |
+| **GitHub Repository** | [CortexHR Repository](https://github.com/jeffyjohnbinu/cortexhr) |
 
 The application uses a Streamlit frontend connected to a FastAPI backend. The backend is deployed separately from the frontend.
 
@@ -188,19 +188,19 @@ flowchart TB
 
 ## Technology Stack
 
-| Area                | Technologies            |
+| Area | Technologies |
 | ------------------- | ----------------------- |
-| Programming         | Python, SQL             |
-| Data Processing     | Pandas, NumPy           |
-| Machine Learning    | Scikit-learn, LightGBM  |
-| Explainable AI      | SHAP                    |
+| Programming | Python, SQL |
+| Data Processing | Pandas, NumPy |
+| Machine Learning | Scikit-learn, LightGBM |
+| Explainable AI | SHAP |
 | Deep Learning / NLP | TensorFlow, TF-IDF, NLP |
-| Backend             | FastAPI, Pydantic       |
-| Frontend            | Streamlit               |
-| Data Visualization  | Matplotlib              |
-| Testing             | Pytest                  |
-| Deployment          | Render, Docker          |
-| Version Control     | Git, GitHub             |
+| Backend | FastAPI, Pydantic |
+| Frontend | Streamlit |
+| Data Visualization | Matplotlib |
+| Testing | Pytest |
+| Deployment | Render, Docker |
+| Version Control | Git, GitHub |
 
 ## Repository Structure
 
@@ -235,6 +235,60 @@ Each phase includes its own implementation and validation work.
 Phase 4 includes automated tests covering API integration, service functionality, monitoring, and related application workflows.
 
 **Latest reported Phase 4 test result during development: 904 tests passed.** This is the reported local test-suite result and should be rechecked against the current repository before treating it as a fresh release verification.
+
+## Mentor Setup and Verification
+
+The following steps allow mentors to clone the repository, set up the local environment, and verify the Phase 4 implementation.
+
+### 1. Clone the repository
+
+```cmd
+git clone https://github.com/jeffyjohnbinu/cortexhr.git
+cd cortexhr
+cd phases\phase-4
+```
+
+Mentors must have access to the private GitHub repository.
+
+### 2. Check Python
+
+```cmd
+py -3.12 --version
+```
+
+### 3. Create and activate a virtual environment
+
+```cmd
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+python -m pip install --upgrade pip
+```
+
+### 4. Install dependencies
+
+Install the dependencies specified in the Phase 4 requirements files. Follow the project instructions for the API, models, and console environments.
+
+### 5. Run automated tests
+
+```cmd
+python -m pytest -v
+```
+
+### 6. Run the final evaluation audit
+
+```cmd
+python final_audit.py
+```
+
+Review the generated evaluation report and audit results. A missing historical comparison dataset may cause a comparison to remain unverified.
+
+### 7. Run the project workflow
+
+```cmd
+python run_all.py
+```
+
+Run this only if the required local datasets, model artifacts, and dependencies are available.
 
 ## Running the Application
 
@@ -273,6 +327,9 @@ The four development phases are maintained in the repository to preserve the pro
 ---
 
 **Repository:** [https://github.com/jeffyjohnbinu/cortexhr](https://github.com/jeffyjohnbinu/cortexhr)
+
 **Application:** [https://cortexhr-console-u3i7.onrender.com/](https://cortexhr-console-u3i7.onrender.com/)
+
 **Backend API:** [https://cortexhr.onrender.com](https://cortexhr.onrender.com)
+
 **Backend Health Check:** [https://cortexhr.onrender.com/v1/health](https://cortexhr.onrender.com/v1/health)
