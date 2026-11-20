@@ -266,6 +266,16 @@ python -m pip install --upgrade pip
 
 ### 4. Install dependencies
 
+From the `phases/phase-4` directory, install the required dependencies:
+
+```cmd
+python -m pip install -r requirements.txt
+python -m pip install -r requirements-api.txt
+python -m pip install -r requirements-models.txt
+```
+
+These commands install the Phase 4 project, API, and model dependencies before running the tests and final audit.
+
 Install the dependencies specified in the Phase 4 requirements files. Follow the project instructions for the API, models, and console environments.
 
 ### 5. Run automated tests
