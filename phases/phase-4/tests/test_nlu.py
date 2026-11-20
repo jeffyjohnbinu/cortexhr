@@ -196,3 +196,4 @@ def test_the_own_pay_rule_never_disagrees_with_a_labelled_message_and_the_two_pa
             ruled = nlu.own_pay_rule(text, bot.vocab_)
             assert ruled is None or ruled == label, (text, label, ruled)
     assert nlu.TOPIC["salary_query"] == "your salary" and "salary_query" not in nlu.FAQ_MAP and "salary_query" not in nlu.STATIC_INTENTS
+

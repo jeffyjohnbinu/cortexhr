@@ -11,6 +11,7 @@ from __future__ import annotations
 import ipaddress
 import os
 import re
+import time
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import quote, urlparse
@@ -22,6 +23,11 @@ URL_ENV, KEY_ENV, CODE_ENV = "CORTEXHR_API_URL", "CORTEXHR_API_KEY", "CONSOLE_AC
 MODE_ENV = "CONSOLE_ENV"      # set to "production" on a real deployment (a host that sets RENDER, like Render, counts as production without it)
 EMPLOYEE_ID = re.compile(r"^[A-Za-z0-9_\-]{1,30}$")        # the same rule as the API (EMPLOYEE_ID in schemas_v1)
 TIMEOUT = httpx.Timeout(connect=15.0, read=75.0, write=15.0, pool=15.0)      # a sleeping free host needs up to a minute to wake up
+
+WAKE_MAX_ENV, WAKE_INTERVAL_ENV = "CONSOLE_WAKE_MAX_SECONDS", "CONSOLE_WAKE_INTERVAL"
+WAKE_MAX_SECONDS, WAKE_INTERVAL, WAKE_ATTEMPT_TIMEOUT = 180.0, 5.0, 10.0      # a cold free host needs about a minute; each try is short so the page can say it is still waiting
+WAKING = "The service is waking up (free hosting sleeps when unused). This can take about a minute. Please wait: the console opens by itself."
+NOT_AWAKE = "The service did not wake up in time. Press Try again in a moment; if it keeps happening, tell the administrator."
 
 SLEEPING = "The service did not answer. It may be waking up (free hosting sleeps when unused) or be down. Wait a minute and try again."
 DENIED = "The console is not allowed to use the service (its access key is missing or wrong). Please tell the administrator."
@@ -74,6 +80,20 @@ def config_from_env(env=None) -> tuple[str | None, str | None, str | None]:
     if p.scheme == "http" and is_production(env) and not _is_local_host(p.hostname):
         return None, None, f"In production the address in {URL_ENV} must start with https:// (plain http is only allowed for localhost). Please tell the administrator."
     return raw.rstrip("/"), (env.get(KEY_ENV) or "").strip() or None, None
+
+
+def wake_settings(env=None) -> tuple[float, float]:
+    """(longest wait, pause between tries) in seconds from CONSOLE_WAKE_MAX_SECONDS / CONSOLE_WAKE_INTERVAL; a missing or bad value gives the default."""
+    env = os.environ if env is None else env
+
+    def num(name: str, default: float, low: float, high: float) -> float:
+        try:
+            v = float(env.get(name))
+        except (TypeError, ValueError):
+            return default
+        return min(max(v, low), high) if v == v else default
+
+    return num(WAKE_MAX_ENV, WAKE_MAX_SECONDS, 0.0, 600.0), num(WAKE_INTERVAL_ENV, WAKE_INTERVAL, 0.0, 60.0)
 
 
 def new_http_client() -> httpx.Client:
@@ -132,10 +152,11 @@ class CortexClient:
         self._http = http or new_http_client()
 
     # ------------------------------------------------------------------ one place that talks to the network
-    def _call(self, method: str, path: str, *, params=None, json=None, not_found: str | None = None) -> Result:
+    def _call(self, method: str, path: str, *, params=None, json=None, not_found: str | None = None, timeout: float | None = None) -> Result:
         headers = {"X-API-Key": self._key} if self._key else {}
+        extra = {} if timeout is None else {"timeout": timeout}
         try:
-            r = self._http.request(method, self.base_url + path, params=params, json=json, headers=headers)
+            r = self._http.request(method, self.base_url + path, params=params, json=json, headers=headers, **extra)
         except httpx.TimeoutException:
             return Result(False, message=SLEEPING)
         except (httpx.TransportError, httpx.InvalidURL):
@@ -162,6 +183,26 @@ class CortexClient:
     # ------------------------------------------------------------------ the endpoints the console uses
     def health(self) -> Result:
         return self._call("GET", "/v1/health")
+
+    def wake(self, max_wait: float = WAKE_MAX_SECONDS, interval: float = WAKE_INTERVAL, attempt_timeout: float = WAKE_ATTEMPT_TIMEOUT,
+             on_attempt=None, sleep=time.sleep, clock=time.monotonic) -> Result:
+        """Wake a sleeping host: call /v1/health until it answers, for at most `max_wait` seconds. Only /v1/health is called here.
+        No answer, a 5xx, 408, 429 or a page that is not the API's JSON (a host's 'waking up' page) means 'not yet': wait and try again.
+        Any other answer (a 401, 403, 404 ...) will not change by waiting, so it is returned at once. `on_attempt(n, seconds_waited)` lets the page show progress."""
+        start, n = clock(), 0
+        while True:
+            n += 1
+            if on_attempt:
+                on_attempt(n, clock() - start)
+            res = self._call("GET", "/v1/health", timeout=attempt_timeout)
+            if res.ok:
+                return res
+            if res.status is not None and 400 <= res.status < 500 and res.status not in (408, 429):
+                return res
+            left = max_wait - (clock() - start)
+            if left <= 0:
+                return Result(False, message=NOT_AWAKE, status=res.status)
+            sleep(min(interval, left))
 
     def monitoring(self) -> Result:
         return self._call("GET", "/v1/monitoring", not_found="No monitoring report is published yet.")

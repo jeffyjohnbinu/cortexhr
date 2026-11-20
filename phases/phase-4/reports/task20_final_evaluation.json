@@ -1,0 +1,305 @@
+{
+  "anomaly": {
+    "attendance_rows": 7339,
+    "payroll_rows": 7355,
+    "attendance_labels": 150,
+    "payroll_labels": 100,
+    "attendance_model_or_rules": {
+      "flagged": 238,
+      "injected": 150,
+      "caught": 90,
+      "precision": 0.378,
+      "recall": 0.6
+    },
+    "payroll_model_or_rules": {
+      "flagged": 230,
+      "injected": 100,
+      "caught": 81,
+      "precision": 0.352,
+      "recall": 0.81
+    },
+    "payroll_rules_only": {
+      "flagged": 78,
+      "injected": 100,
+      "caught": 78,
+      "precision": 1.0,
+      "recall": 0.78
+    },
+    "payroll_model_only": {
+      "flagged": 152,
+      "injected": 100,
+      "caught": 3,
+      "precision": 0.02,
+      "recall": 0.03
+    },
+    "attendance_recall_by_type": {
+      "IMPOSSIBLE_HOURS": 0.029,
+      "LATE_SPIKE": 0.133,
+      "ABSENCE_STREAK": 1.0,
+      "SUDDEN_DROP": 1.0,
+      "ZERO_ATTENDANCE": 1.0
+    },
+    "payroll_recall_by_type": {
+      "MISSED_DEDUCTION": 0.067,
+      "OVERTIME_SPIKE": 0.667,
+      "DOUBLE_PAYMENT": 1.0,
+      "NEGATIVE_NET": 1.0,
+      "ROLE_MISMATCH": 1.0,
+      "STALE_SALARY": 1.0,
+      "WRONG_DECIMAL": 1.0,
+      "ZERO_PAY": 1.0
+    }
+  },
+  "chatbot": {
+    "model_version": "tfidf-lr-intent-1.0",
+    "test_messages": 132,
+    "intents": 33,
+    "accuracy_best_guess": 0.803,
+    "answered": 77,
+    "answered_share": 0.583,
+    "precision_of_answered": 0.948,
+    "confident_wrong": 4,
+    "right_but_declined": 33,
+    "threshold": 0.6
+  },
+  "resume_ranker": {
+    "quality": {
+      "precision_at_5": 0.94,
+      "max_possible_precision_at_5": 0.96,
+      "ndcg_at_5": 0.977,
+      "recall_of_shortlist_in_top_10": 0.897,
+      "spearman_per_job_mean": 0.808,
+      "spearman_worst_job": 0.473,
+      "roc_auc_per_job_mean": 0.993,
+      "roc_auc_worst_job": 0.977,
+      "pairs": 555.0,
+      "jobs": 10.0
+    },
+    "random_precision_at_5": 0.17,
+    "twin": {
+      "pairs": 25,
+      "comparisons": 250,
+      "mean_abs_gap": 0.0,
+      "max_abs_gap": 0.0,
+      "twin_scored_higher": 0,
+      "twin_scored_lower": 0,
+      "scores_equal": 250,
+      "status": "OK"
+    }
+  },
+  "attrition": {
+    "rows": 2383,
+    "leavers": 349,
+    "base_rate": 0.1465,
+    "cv_logistic_regression": {
+      "roc_auc": 0.709,
+      "roc_auc_sd": 0.008,
+      "pr_auc": 0.318,
+      "precision_top10": 0.374,
+      "recall_top10": 0.255,
+      "lift_top10": 2.553
+    },
+    "cv_lightgbm_saved_settings": {
+      "roc_auc": 0.72,
+      "roc_auc_sd": 0.025,
+      "pr_auc": 0.341,
+      "precision_top10": 0.391,
+      "recall_top10": 0.266,
+      "lift_top10": 2.668
+    },
+    "calibration_out_of_fold": {
+      "brier": 0.1139,
+      "ece": 0.0155,
+      "slope": 1.0004,
+      "intercept": 0.0005,
+      "mean_predicted": 0.1465,
+      "base_rate": 0.1465
+    },
+    "stored_nested_cv": {
+      "roc_auc": 0.716,
+      "roc_auc_sd": 0.027,
+      "pr_auc": 0.342
+    },
+    "stored_gain_over_lr": {
+      "gain": 0.004,
+      "ci95": [
+        -0.02,
+        0.028
+      ],
+      "real": false
+    },
+    "scored_people": 430,
+    "bands": {
+      "High": 43,
+      "Medium": 86,
+      "Low": 301
+    },
+    "score_mean": 0.106,
+    "score_max": 0.4147,
+    "same_as_saved_report": {
+      "checked": false,
+      "reason": "reports/task14_attrition_risk.csv was archived with the Phase 3 evidence"
+    },
+    "fairness_of_scores": {
+      "people_with_attributes": 430,
+      "people_with_conflicting_gender_rows": 0,
+      "gender": {
+        "mean_score": {
+          "Female": 0.0991,
+          "Male": 0.1122,
+          "Other": 0.0897
+        },
+        "mean_score_gap": 0.0225,
+        "high_band_share": {
+          "Female": 0.093,
+          "Male": 0.106,
+          "Other": 0.083
+        },
+        "high_band_share_gap": 0.023,
+        "n": {
+          "Female": 183,
+          "Male": 235,
+          "Other": 12
+        }
+      },
+      "age_band": {
+        "mean_score": {
+          "25-34": 0.1071,
+          "35-44": 0.0928,
+          "45+": 0.1159,
+          "<25": 0.1299
+        },
+        "mean_score_gap": 0.0371,
+        "high_band_share": {
+          "25-34": 0.109,
+          "35-44": 0.056,
+          "45+": 0.0,
+          "<25": 0.156
+        },
+        "high_band_share_gap": 0.156,
+        "n": {
+          "25-34": 274,
+          "35-44": 107,
+          "45+": 4,
+          "<25": 45
+        }
+      },
+      "observed_leave_rate_in_training": {
+        "gender": {
+          "Female": 0.155,
+          "Male": 0.139,
+          "Other": 0.164
+        },
+        "age_band": {
+          "25-34": 0.144,
+          "35-44": 0.155,
+          "45+": 0.107,
+          "<25": 0.146
+        }
+      },
+      "observed_group_sizes_in_training": {
+        "gender": {
+          "Female": 1011,
+          "Male": 1311,
+          "Other": 61
+        },
+        "age_band": {
+          "25-34": 1468,
+          "35-44": 627,
+          "45+": 28,
+          "<25": 260
+        }
+      }
+    }
+  },
+  "pay_band": {
+    "cv_mae_inr": 53473.0,
+    "cv_r2": 0.9824,
+    "band_log_offsets": {
+      "low": -0.1053,
+      "high": 0.1006
+    },
+    "gender": {
+      "gap": 0.000242,
+      "status": "OK",
+      "groups": {
+        "Female": {
+          "n": 1222,
+          "recommended_mid_vs_band_mid": 0.9891
+        },
+        "Male": {
+          "n": 1652,
+          "recommended_mid_vs_band_mid": 0.9889
+        },
+        "Other": {
+          "n": 60,
+          "recommended_mid_vs_band_mid": 0.9883
+        }
+      }
+    },
+    "career_break": {
+      "gap": 0.000441,
+      "status": "OK",
+      "groups": {
+        "1 to 9 months": {
+          "n": 186,
+          "recommended_mid_vs_band_mid": 0.9893
+        },
+        "12 months or more": {
+          "n": 199,
+          "recommended_mid_vs_band_mid": 0.9889
+        },
+        "none": {
+          "n": 2549,
+          "recommended_mid_vs_band_mid": 0.9889
+        }
+      }
+    }
+  },
+  "forecast": {
+    "rolling_company_mae": {
+      "drift12": 7.42,
+      "ets_damped": 7.39,
+      "flow-v1": 6.51,
+      "naive": 12.81,
+      "sample_baseline": 19.39,
+      "seasonal_naive_drift": 9.18
+    },
+    "holdout_company_mae": {
+      "drift12": 5.88,
+      "ets_damped": 6.89,
+      "flow-v1": 6.49,
+      "naive": 12.67,
+      "sample_baseline": 8.21,
+      "seasonal_naive_drift": 5.5
+    },
+    "holdout_coverage_80": {
+      "company": 0.833,
+      "departments": 1.0
+    },
+    "forecast_rows": 72,
+    "forecast_columns": [
+      "forecast_id",
+      "metric",
+      "department_id",
+      "forecast_month",
+      "forecast_value",
+      "lower_80",
+      "upper_80",
+      "method",
+      "trained_through",
+      "model_version"
+    ],
+    "as_of": "2026-09-01",
+    "model_version": "headcount-flow-v1"
+  },
+  "monitor": {
+    "status": "ALERT",
+    "status_reasons": [
+      "drift: months_since_last_raise ALERT (PSI 3.8346)",
+      "drift: tenure_months WATCH (PSI 0.2086)",
+      "drift: wfh_share_3m WATCH (PSI 0.1058)",
+      "drift: comp_ratio WATCH (PSI 0.1038)"
+    ]
+  }
+}

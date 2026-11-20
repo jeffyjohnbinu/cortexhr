@@ -15,6 +15,12 @@ The console stores nothing: results live in the browser session only.
 | `CONSOLE_ACCESS_CODE` | **required in production** | The console asks for this code first. In production (`CONSOLE_ENV=production`, or any host that sets `RENDER`) a missing or empty code keeps the console closed and shows a setup message. Outside production, without it anyone with the link can use the API key through the console (the sidebar says so to the administrator). |
 | `CONSOLE_ENV` | on a real deployment | Set to `production`. In production `CORTEXHR_API_URL` must be `https://`; plain `http://` is allowed only for `localhost` and loopback addresses. |
 
+| `CONSOLE_WAKE_MAX_SECONDS` | no (default 180) | How long the console waits for a sleeping API to wake up, in seconds. |
+| `CONSOLE_WAKE_INTERVAL` | no (default 5) | Pause between tries, in seconds. |
+
+## Cold start (free hosting sleeps)
+When the console opens, it first calls `GET /v1/health`, shows "Waking up the service" and tries again until the API answers (each try waits at most 10 seconds). Only then does the page load its tabs and call anything else. If the API does not answer in time, one friendly sentence and a **Try again** button are shown, and no other endpoint is called. A 401, 403 or 404 on health is shown at once (waiting would not help). The answer is reused for 10 minutes; after that the next page load checks health again, because the host may have gone back to sleep.
+
 ## Run it on your machine
 ```
 cd console

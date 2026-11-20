@@ -40,6 +40,7 @@ def inject_style() -> None:
 inject_style()
 LABEL = cc.AI_LABEL
 STATUS_CACHE_SECONDS = 60
+AWAKE_SECONDS = 600       # the service is checked again when the last confirmation is older than this (a free host sleeps after about 15 quiet minutes)
 
 
 def ai_label(extra: str = "") -> None:
@@ -81,6 +82,38 @@ if access_code and not st.session_state.get("authed"):
     st.stop()
 
 
+# ---------------------------------------------------------------------------------------------------- wake the service: nothing else calls the API before /v1/health answers
+def ensure_awake() -> None:
+    """Free hosting sleeps. Ask /v1/health, show a waiting message and retry until it answers; only then does the page go on (every other call comes later).
+    If it does not wake in time, say so kindly and stop with a Try again button."""
+    last = st.session_state.get("api_awake_at")
+    if last and (datetime.now() - last).total_seconds() < AWAKE_SECONDS:
+        return
+    slot = st.empty()
+
+    def waiting(n: int, seconds: float) -> None:
+        with slot.container():
+            st.title("CortexHR Insights Console")
+            st.info(f"**Waking up the service.** {cc.WAKING}")
+            st.caption(f"Try {n}, {seconds:.0f} seconds so far.")
+
+    max_wait, interval = cc.wake_settings()
+    res = api.wake(max_wait=max_wait, interval=interval, on_attempt=waiting)
+    slot.empty()
+    if res.ok:
+        st.session_state.api_awake_at = datetime.now()
+        st.session_state.status_health = (datetime.now(), res)      # the sidebar reuses this answer instead of asking again
+        return
+    st.session_state.pop("api_awake_at", None)
+    st.title("CortexHR Insights Console")
+    st.error(res.message)
+    st.button("Try again", key="wake_retry")
+    st.stop()
+
+
+ensure_awake()
+
+
 # ---------------------------------------------------------------------------------------------------- sidebar: is the service up, are the models healthy
 def cached(name: str, fetch):
     """Keep a successful answer for a minute (every click reruns the page; a failure is never kept, so it is tried again)."""
@@ -93,21 +126,27 @@ def cached(name: str, fetch):
     return res
 
 
+def _check_again() -> None:
+    """Runs before the page reruns, so ensure_awake() sees the cleared state and asks /v1/health again (waking the service if it went back to sleep)."""
+    for name in ("api_awake_at", "status_health", "status_monitor"):
+        st.session_state.pop(name, None)
+
+
 def sidebar() -> None:
     with st.sidebar:
         st.header("Service status")
-        if st.button("Check again", key="status_refresh"):
-            st.session_state.pop("status_health", None)
-            st.session_state.pop("status_monitor", None)
+        st.button("Check again", key="status_refresh", on_click=_check_again)
         h = cached("status_health", api.health)
         if h.ok:
             st.success("The service is online.")
             st.caption(f"API version {h.data.get('api_version', '?')}")
         else:
             st.warning(h.message)
-        m = cached("status_monitor", api.monitoring)
         st.subheader("Model checks")
-        if m.ok:
+        m = cached("status_monitor", api.monitoring) if h.ok else None      # monitoring is asked only when health has just answered
+        if m is None:
+            st.caption("Model checks are shown when the service is online.")
+        elif m.ok:
             d = m.data
             line = f"Status **{d['status']}**, checked {d['report_age_days']:.0f} day(s) ago."
             {"OK": st.success, "WATCH": st.warning, "ALERT": st.error}[d["status"]](line)

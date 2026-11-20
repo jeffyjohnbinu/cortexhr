@@ -93,6 +93,84 @@ def test_network_problems_say_the_service_may_be_waking_up():
         assert not r.ok and r.message == cc.SLEEPING and "waking up" in r.message and "refused" not in r.message
 
 
+class Clock:
+    """A fake clock and sleep: waiting costs no real time."""
+    def __init__(self):
+        self.t, self.sleeps = 0.0, []
+
+    def now(self):
+        return self.t
+
+    def sleep(self, s):
+        self.sleeps.append(s)
+        self.t += s
+
+
+def test_wake_returns_at_once_when_the_service_is_up_and_calls_only_health():
+    cl, calls = fake(status(200, {"status": "ok", "api_version": "1"}))
+    c = Clock()
+    r = cl.wake(sleep=c.sleep, clock=c.now)
+    assert r.ok and r.data["status"] == "ok" and [x.url.path for x in calls] == ["/v1/health"] and c.sleeps == []
+
+
+def test_wake_retries_until_the_service_answers():
+    answers = iter([httpx.ConnectError("refused"), 503, 502, "page", httpx.ReadTimeout("slow"), 200])
+
+    def handler(request):
+        a = next(answers)
+        if isinstance(a, Exception):
+            raise a
+        if a == "page":
+            return httpx.Response(200, text="<html>Service waking up</html>")
+        return httpx.Response(a, json={"status": "ok"}) if a == 200 else httpx.Response(a, text="bad gateway")
+    cl, calls = fake(handler)
+    c, seen = Clock(), []
+    r = cl.wake(max_wait=120, interval=5, sleep=c.sleep, clock=c.now, on_attempt=lambda n, s: seen.append((n, s)))
+    assert r.ok and len(calls) == 6 and {x.url.path for x in calls} == {"/v1/health"}
+    assert c.sleeps == [5] * 5 and [n for n, _ in seen] == [1, 2, 3, 4, 5, 6] and seen[-1][1] == 25
+
+
+def test_wake_gives_up_after_the_longest_wait_with_one_friendly_sentence():
+    cl, calls = fake(lambda request: (_ for _ in ()).throw(httpx.ConnectError("[Errno 111] refused")))
+    c = Clock()
+    r = cl.wake(max_wait=20, interval=5, sleep=c.sleep, clock=c.now)
+    assert not r.ok and r.message == cc.NOT_AWAKE and "Errno" not in r.message and len(calls) == 5 and c.t == 20
+    cl, calls = fake(status(503, text="sleeping"))
+    c = Clock()
+    assert cl.wake(max_wait=10, interval=3, sleep=c.sleep, clock=c.now).message == cc.NOT_AWAKE and c.t == 10        # the last pause is cut to fit
+
+
+@pytest.mark.parametrize("code,expect", [(401, cc.DENIED), (403, cc.DENIED), (404, "That was not found in the service."), (400, "Please check the input and try again.")])
+def test_wake_does_not_wait_for_answers_that_waiting_cannot_change(code, expect):
+    cl, calls = fake(status(code, {"detail": "no"}))
+    c = Clock()
+    r = cl.wake(max_wait=60, interval=5, sleep=c.sleep, clock=c.now)
+    assert not r.ok and r.status == code and r.message == expect and len(calls) == 1 and c.sleeps == []
+
+
+def test_wake_tries_are_short_and_the_normal_timeout_is_untouched():
+    cl, calls = fake(status(200, {"status": "ok"}))
+    cl.wake(attempt_timeout=7)
+    assert calls[0].extensions["timeout"]["read"] == 7
+    cl.health()
+    assert calls[1].extensions["timeout"]["read"] == 5.0      # the Client's own timeout (httpx default in this fake) is used
+
+
+def test_wake_never_puts_the_key_in_a_message():
+    cl, _ = fake(lambda request: (_ for _ in ()).throw(httpx.ConnectError("refused")), key="secret-key-xyz")
+    c = Clock()
+    r = cl.wake(max_wait=5, interval=5, sleep=c.sleep, clock=c.now)
+    assert "secret-key-xyz" not in r.message and r.message == cc.NOT_AWAKE
+
+
+def test_wake_settings_have_safe_defaults_and_limits():
+    assert cc.wake_settings({}) == (180.0, 5.0)
+    assert cc.wake_settings({cc.WAKE_MAX_ENV: "90", cc.WAKE_INTERVAL_ENV: "2"}) == (90.0, 2.0)
+    assert cc.wake_settings({cc.WAKE_MAX_ENV: "abc", cc.WAKE_INTERVAL_ENV: ""}) == (180.0, 5.0)
+    assert cc.wake_settings({cc.WAKE_MAX_ENV: "99999", cc.WAKE_INTERVAL_ENV: "-4"}) == (600.0, 0.0)
+    assert cc.wake_settings({cc.WAKE_MAX_ENV: "nan"})[0] == 180.0
+
+
 def test_key_goes_only_in_the_header_and_never_into_a_message():
     c, calls = fake(status(401, {"detail": "invalid or missing API key"}), key=KEY)
     r = c.risk("EMP-0002")
@@ -447,21 +525,165 @@ def test_a_what_if_with_a_bad_window_gives_a_friendly_sentence(monkeypatch, tc):
 
 
 # ---- when the service is not there
-def test_when_the_service_cannot_be_reached_every_tab_says_so_kindly(monkeypatch):
+def test_when_the_service_cannot_be_woken_the_page_says_so_kindly_and_calls_nothing_else(monkeypatch):
+    """Cold-start fix: if /v1/health never answers, the console stops with one friendly sentence and a Try again button. No other endpoint is called."""
+    paths = []
+
     def down(request):
+        paths.append(request.url.path)
         raise httpx.ConnectError("[Errno 111] Connection refused")
-    dead = httpx.Client(transport=httpx.MockTransport(down))
-    at = boot(monkeypatch, dead)
+    monkeypatch.setenv(cc.WAKE_MAX_ENV, "0.3")
+    monkeypatch.setenv(cc.WAKE_INTERVAL_ENV, "0.05")
+    at = boot(monkeypatch, httpx.Client(transport=httpx.MockTransport(down)))
     refused(at)
     page = everything(at)
-    assert page.count("waking up") >= 2 and "Connection refused" not in page and "Errno" not in page and "Traceback" not in page
-    at.button(key="risk_ex_EMP-0002").click().run()
-    at.button(key="pay_go").click().run()
-    at.button(key="rs_fill").click().run()
-    at.button(key="rs_go").click().run()
-    at.button(key="chat_s_What is the leave policy?").click().run()
+    assert cc.NOT_AWAKE in page and "Connection refused" not in page and "Errno" not in page and "Traceback" not in page
+    assert len(paths) >= 2 and set(paths) == {"/v1/health"}                          # it retried, and only ever asked /v1/health
+    assert not at.tabs and at.button(key="wake_retry")                              # no tabs, no tool: just the message and Try again
+
+
+def test_try_again_wakes_the_service_and_the_console_opens(monkeypatch, tc):
+    state = {"up": False}
+
+    class Sleepy:
+        """The live API behind a host that is asleep until state['up']."""
+        paths = []
+
+        def request(self, method, url, **kw):
+            Sleepy.paths.append(url.split("testserver")[-1].split("?")[0])
+            if not state["up"]:
+                return httpx.Response(503, text="Service waking up")
+            return tc.request(method, url, **kw)
+    monkeypatch.setenv(cc.WAKE_MAX_ENV, "0.2")
+    monkeypatch.setenv(cc.WAKE_INTERVAL_ENV, "0.02")
+    at = boot(monkeypatch, Sleepy())
+    assert cc.NOT_AWAKE in everything(at) and not at.tabs
+    state["up"] = True
+    at.button(key="wake_retry").click().run()
     refused(at)
-    assert everything(at).count(cc.SLEEPING) >= 4 and "Errno" not in everything(at)
+    assert len(at.tabs) == 5 and cc.NOT_AWAKE not in everything(at)
+
+
+def test_cold_start_retries_health_and_runs_every_other_call_only_after_it_answers(monkeypatch, tc):
+    """A host that answers 503, a 'waking up' page and a dropped connection, then wakes: the console shows the waiting message (see test below), retries
+    /v1/health, and only after a good health answer asks for monitoring, risk, chat and the rest."""
+    log, fail = [], iter([503, "page", "drop", 502])
+
+    class Waking:
+        def request(self, method, url, **kw):
+            path = url.split("testserver")[-1].split("?")[0]
+            if path == "/v1/health":
+                try:
+                    step = next(fail)
+                except StopIteration:
+                    step = None
+                if step == "drop":
+                    log.append((path, "dropped"))
+                    raise httpx.ReadTimeout("slow")
+                if step == "page":
+                    log.append((path, "html"))
+                    return httpx.Response(200, text="<html>waking up</html>")
+                if step:
+                    log.append((path, step))
+                    return httpx.Response(step, text="bad gateway")
+                log.append((path, 200))
+            else:
+                log.append((path, "other"))
+            return tc.request(method, url, **kw)
+    monkeypatch.setenv(cc.WAKE_MAX_ENV, "30")
+    monkeypatch.setenv(cc.WAKE_INTERVAL_ENV, "0")
+    at = boot(monkeypatch, Waking())
+    refused(at)
+    assert len(at.tabs) == 5 and cc.NOT_AWAKE not in everything(at)
+    first_other = next(i for i, (_, what) in enumerate(log) if what == "other")
+    assert [p for p, _ in log[:first_other]] == ["/v1/health"] * 5 and log[first_other - 1] == ("/v1/health", 200)       # 4 failures, 1 success, then the rest
+    assert all(what != "other" for _, what in log[:first_other])
+    health_after = sum(1 for p, _ in log[first_other:] if p == "/v1/health")
+    assert health_after == 0                                                         # the sidebar reused the wake answer: no second health call
+
+
+def test_check_again_clears_the_awake_mark_and_asks_health_again(monkeypatch, tc):
+    log = []
+
+    class Spy:
+        def request(self, method, url, **kw):
+            log.append(url.split("testserver")[-1].split("?")[0])
+            return tc.request(method, url, **kw)
+    at = boot(monkeypatch, Spy())
+    refused(at)
+    assert log.count("/v1/health") == 1 and "api_awake_at" in at.session_state
+    first = at.session_state["api_awake_at"]
+    at.button(key="status_refresh").click().run()
+    refused(at)
+    assert log.count("/v1/health") == 2 and log.count("/v1/monitoring") == 2          # asked again, and monitoring only after that health answered
+    assert at.session_state["api_awake_at"] > first and len(at.tabs) == 5
+
+
+def test_check_again_wakes_a_service_that_went_back_to_sleep(monkeypatch, tc):
+    state = {"up": True}
+
+    class Sleepy:
+        def request(self, method, url, **kw):
+            if not state["up"]:
+                return httpx.Response(503, text="asleep")
+            return tc.request(method, url, **kw)
+    monkeypatch.setenv(cc.WAKE_MAX_ENV, "0.2")
+    monkeypatch.setenv(cc.WAKE_INTERVAL_ENV, "0.02")
+    at = boot(monkeypatch, Sleepy())
+    assert len(at.tabs) == 5
+    state["up"] = False
+    at.button(key="status_refresh").click().run()
+    assert cc.NOT_AWAKE in everything(at) and not at.tabs and "api_awake_at" not in at.session_state      # not shown as online from an old answer
+    state["up"] = True
+    at.button(key="wake_retry").click().run()
+    assert len(at.tabs) == 5 and "api_awake_at" in at.session_state
+
+
+def test_monitoring_is_asked_only_when_health_answered(monkeypatch, tc):
+    log, st_ = [], {"health_ok": True}
+
+    class Spy:
+        def request(self, method, url, **kw):
+            path = url.split("testserver")[-1].split("?")[0]
+            log.append(path)
+            if path == "/v1/health" and not st_["health_ok"]:
+                return httpx.Response(503, text="asleep")
+            return tc.request(method, url, **kw)
+    at = boot(monkeypatch, Spy())
+    assert log.count("/v1/monitoring") == 1 and "Model checks are shown when the service is online." not in everything(at)
+    # health answered at wake time, then the sidebar's own cached answer expires and health now fails: monitoring must not be called
+    at.session_state["status_health"] = (pd.Timestamp("2000-01-01").to_pydatetime(), at.session_state["status_health"][1])
+    at.session_state["status_monitor"] = (pd.Timestamp("2000-01-01").to_pydatetime(), at.session_state["status_monitor"][1])
+    st_["health_ok"] = False
+    before = log.count("/v1/monitoring")
+    at.run()
+    refused(at)
+    assert log.count("/v1/monitoring") == before and "Model checks are shown when the service is online." in everything(at)
+    assert "The service is online." not in "\n".join(texts(at, "success"))
+
+
+def test_the_waiting_message_is_shown_while_the_service_wakes(monkeypatch):
+    src = (CONSOLE / "app.py").read_text(encoding="utf-8")
+    assert "Waking up the service" in src and "cc.WAKING" in src and "ensure_awake()" in src
+    # the call that wakes the service comes before the first use of the client for anything else
+    wake_at, first_other = src.index("\nensure_awake()"), min(src.index("api.monitoring"), src.index("api.health"))
+    assert wake_at < first_other
+    assert "waking up" in cc.WAKING and "about a minute" in cc.WAKING
+
+
+def test_a_warm_service_opens_at_once_and_is_not_asked_again_while_fresh(monkeypatch, tc):
+    n = {"health": 0}
+
+    class Warm:
+        def request(self, method, url, **kw):
+            n["health"] += url.endswith("/v1/health")
+            return tc.request(method, url, **kw)
+    at = boot(monkeypatch, Warm())
+    refused(at)
+    assert len(at.tabs) == 5 and n["health"] == 1
+    at.button(key="risk_ex_EMP-0002").click().run()                                 # a normal click does not wake or ask health again
+    refused(at)
+    assert n["health"] == 1
 
 
 # ============================================================================== the folder itself
