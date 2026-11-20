@@ -6,26 +6,72 @@ The platform combines workforce analytics, machine learning, explainable AI, ano
 
 ## Live Application
 
-| Component                         | Link                                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------------------------ |
-| **CortexHR HR Console**           | [https://cortexhr-console-u3i7.onrender.com/](https://cortexhr-console-u3i7.onrender.com/) |
-| **FastAPI Backend**               | [https://cortexhr.onrender.com](https://cortexhr.onrender.com)                             |
-| **API Health Check**              | [https://cortexhr.onrender.com/v1/health](https://cortexhr.onrender.com/v1/health)         |
-| **Interactive API Documentation** | [https://cortexhr.onrender.com/docs](https://cortexhr.onrender.com/docs)                   |
-| **GitHub Repository**             | [https://github.com/jeffyjohnbinu/cortexhr](https://github.com/jeffyjohnbinu/cortexhr)     |
+| Component | Link |
+|---|---|
+| **CortexHR HR Console** | [Open HR Console](https://cortexhr-console-u3i7.onrender.com/) |
+| **FastAPI Backend** | [Backend Service](https://cortexhr.onrender.com) |
+| **API Health Check / Backend Activation** | [Activate Backend](https://cortexhr.onrender.com/v1/health) |
+| **Interactive API Documentation** | [Swagger UI](https://cortexhr.onrender.com/docs) |
+| **GitHub Repository** | [CortexHR Repository](https://github.com/jeffyjohnbinu/cortexhr) |
 
 The application uses a Streamlit frontend connected to a FastAPI backend. The backend is deployed separately from the frontend.
 
-**Deployment note:** The backend uses Render's free instance, which may sleep during periods of inactivity. The first request after inactivity can take additional time while the service starts. The frontend includes backend availability checks and loading feedback to handle this cold-start behavior.
+## Mentor Verification and Backend Activation
+
+**Important: Please follow these steps before accessing the application.**
+
+CortexHR's backend is hosted on Render's free instance. Free instances may automatically enter a sleep state after a period of inactivity. When this happens, the first request can take approximately 50–60 seconds or longer while the backend starts.
+
+The application includes automatic backend availability checks and wake-up handling. However, mentors can also manually activate the backend before opening the HR Console.
+
+### Recommended Access Procedure
+
+**Step 1: Activate the backend**
+
+Open the following link in your browser:
+
+[https://cortexhr.onrender.com/v1/health](https://cortexhr.onrender.com/v1/health)
+
+Wait until the backend responds with a successful JSON health-status response.
+
+If the service is sleeping, the first response may take approximately 50–60 seconds or longer. Please allow the page to finish loading.
+
+**Step 2: Open the CortexHR HR Console**
+
+After the backend health check succeeds, open:
+
+[https://cortexhr-console-u3i7.onrender.com/](https://cortexhr-console-u3i7.onrender.com/)
+
+**Step 3: Access the application**
+
+Enter the separately provided mentor verification access code when prompted.
+
+**Step 4: Explore the application**
+
+Mentors can review the available workforce analytics, employee risk insights, anomaly detection, recruitment intelligence, forecasting, monitoring, and conversational HR assistance features.
+
+### Automatic Backend Wake-Up
+
+The HR Console also attempts to wake the backend automatically when a user accesses the application.
+
+If the backend is sleeping, the Console displays a waiting/loading message while sending health-check requests. Once the backend becomes available, the application proceeds automatically.
+
+### If the Application Does Not Load
+
+If the Console displays a backend wake-up timeout message:
+
+1. Open the [Backend Health Check](https://cortexhr.onrender.com/v1/health) link manually.
+2. Wait until a successful JSON response appears.
+3. Return to the [CortexHR HR Console](https://cortexhr-console-u3i7.onrender.com/).
+4. Refresh the page or select **Try again** if prompted.
+
+**Note:** The backend activation link is a manual fallback. It does not replace the Console's automatic wake-up functionality.
 
 ### Team Verification Access
 
-The following credentials are provided for mentor evaluation and project verification.
+The mentor verification access code will be provided separately through the designated communication channel.
 
-- **Console URL:** [https://cortexhr-console-u3i7.onrender.com/](https://cortexhr-console-u3i7.onrender.com/)
-- **Console Password:** `@jeffy123`
-
-Please use these credentials to access and review the deployed CortexHR HR Console.
+For security, access credentials should not be stored in the public GitHub repository.
 
 ## Project Development
 
@@ -142,19 +188,19 @@ flowchart TB
 
 ## Technology Stack
 
-| Area                | Technologies            |
-| ------------------- | ----------------------- |
-| Programming         | Python, SQL             |
-| Data Processing     | Pandas, NumPy           |
-| Machine Learning    | Scikit-learn, LightGBM  |
-| Explainable AI      | SHAP                    |
+| Area | Technologies |
+|---|---|
+| Programming | Python, SQL |
+| Data Processing | Pandas, NumPy |
+| Machine Learning | Scikit-learn, LightGBM |
+| Explainable AI | SHAP |
 | Deep Learning / NLP | TensorFlow, TF-IDF, NLP |
-| Backend             | FastAPI, Pydantic       |
-| Frontend            | Streamlit               |
-| Data Visualization  | Matplotlib              |
-| Testing             | Pytest                  |
-| Deployment          | Render, Docker          |
-| Version Control     | Git, GitHub             |
+| Backend | FastAPI, Pydantic |
+| Frontend | Streamlit |
+| Data Visualization | Matplotlib |
+| Testing | Pytest |
+| Deployment | Render, Docker |
+| Version Control | Git, GitHub |
 
 ## Repository Structure
 
@@ -226,6 +272,7 @@ The four development phases are maintained in the repository to preserve the pro
 
 ---
 
-**Repository:** [https://github.com/jeffyjohnbinu/cortexhr](https://github.com/jeffyjohnbinu/cortexhr)
-**Application:** [https://cortexhr-console-u3i7.onrender.com/](https://cortexhr-console-u3i7.onrender.com/)
-**Backend API:** [https://cortexhr.onrender.com](https://cortexhr.onrender.com)
+**Repository:** [https://github.com/jeffyjohnbinu/cortexhr](https://github.com/jeffyjohnbinu/cortexhr)  
+**Application:** [https://cortexhr-console-u3i7.onrender.com/](https://cortexhr-console-u3i7.onrender.com/)  
+**Backend API:** [https://cortexhr.onrender.com](https://cortexhr.onrender.com)  
+**Backend Health Check:** [https://cortexhr.onrender.com/v1/health](https://cortexhr.onrender.com/v1/health)
