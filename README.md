@@ -42,7 +42,7 @@ After the health check succeeds, open:
 
 **Step 3: Access the application**
 
-Enter the mentor verification access code provided separately.
+Enter the mentor verification access code (@jeffy123)
 
 **Step 4: Review CortexHR**
 
