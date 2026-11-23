@@ -69,11 +69,6 @@ If the Console displays a backend wake-up timeout message:
 3. Return to the [CortexHR HR Console](https://cortexhr-console-u3i7.onrender.com/).
 4. Refresh the page or select **Try again** if prompted.
 
-### Team Verification Access
-
-The mentor verification access code will be provided separately through the designated communication channel.
-
-For security, access credentials should not be stored in the public GitHub repository.
 
 ## Project Development
 
